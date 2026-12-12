@@ -169,6 +169,38 @@ export const CLIPS = {
       { t: 1, pose: { y: 21, spine: 2, head: 4, legF: [87, 87], legB: [0, 90], armF: [40, 94], armB: [40, 94] } },
     ],
   },
+  // Seated high behind an instrument across the lap, seen from the front: the front hand plucks,
+  // the back hand presses. Play it slowly for hands resting on the strings.
+  pluck: {
+    duration: 0.9,
+    loop: true,
+    keys: [
+      { t: 0, pose: { y: 2, spine: 6, head: 10, legF: [88, 88], legB: [84, 86], armF: [34, 60], armB: [28, 56] } },
+      { t: 0.3, pose: { y: 2, spine: 7, head: 13, legF: [88, 88], legB: [84, 86], armF: [42, 44], armB: [28, 58] } },
+      { t: 0.6, pose: { y: 2, spine: 6, head: 10, legF: [88, 88], legB: [84, 86], armF: [32, 64], armB: [30, 50] } },
+      { t: 1, pose: { y: 2, spine: 6, head: 10, legF: [88, 88], legB: [84, 86], armF: [34, 60], armB: [28, 56] } },
+    ],
+  },
+  // Seated still, head bowed a little, listening.
+  listen: {
+    duration: 3.2,
+    loop: true,
+    keys: [
+      { t: 0, pose: { y: 21, spine: 2, head: 8, legF: [88, 88], legB: [84, 86], armF: [30, 50], armB: [24, 50] } },
+      { t: 0.5, pose: { y: 21.5, spine: 3, head: 13, legF: [88, 88], legB: [84, 86], armF: [30, 52], armB: [24, 52] } },
+      { t: 1, pose: { y: 21, spine: 2, head: 8, legF: [88, 88], legB: [84, 86], armF: [30, 50], armB: [24, 50] } },
+    ],
+  },
+  // Seated, chin on the front hand, eyes down: lost in thought.
+  ponder: {
+    duration: 3,
+    loop: true,
+    keys: [
+      { t: 0, pose: { y: 21, spine: 10, head: 14, legF: [88, 88], legB: [84, 86], armF: [40, 150], armB: [24, 50] } },
+      { t: 0.5, pose: { y: 21, spine: 11, head: 18, legF: [88, 88], legB: [84, 86], armF: [42, 148], armB: [24, 52] } },
+      { t: 1, pose: { y: 21, spine: 10, head: 14, legF: [88, 88], legB: [84, 86], armF: [40, 150], armB: [24, 50] } },
+    ],
+  },
   // Lift a cup high: hold `gear: 'cup'` in the front hand.
   toast: {
     duration: 0.8,

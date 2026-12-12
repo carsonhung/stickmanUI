@@ -48,6 +48,67 @@
     left: 2.5cqi;
   }
 
+  /* Verse: lines of a poem written onto the picture, top to bottom and right to left. */
+  .sk-stage-layer > .sk-verse {
+    top: 4cqi;
+    right: 4cqi;
+    display: flex;
+    gap: 0.6em;
+    writing-mode: vertical-rl;
+    max-height: calc(100% - 8cqi);
+    font-family: var(--font-sk-hand);
+    font-size: clamp(0.75rem, 2.6cqi, var(--sk-text-xl, 1.5rem));
+    line-height: 1.3;
+    letter-spacing: 0.12em;
+    color: var(--color-sk-ink);
+    pointer-events: none;
+  }
+
+  /* Each line sits on a strip of paper, so rain or hills drawn behind do not run through it. */
+  .sk-verse-line {
+    padding: 0.25em 0.1em;
+    background: var(--color-sk-paper);
+  }
+
+  .sk-stage-layer > .sk-verse[data-side="left"] {
+    right: auto;
+    left: 4cqi;
+  }
+
+  .sk-stage-layer > .sk-verse.is-across {
+    writing-mode: horizontal-tb;
+    flex-direction: column;
+    gap: 0.2em;
+    max-width: 45%;
+  }
+
+  .sk-verse-line {
+    margin: 0;
+  }
+
+  .sk-verse-line > .is-entering {
+    opacity: 0;
+    animation: sk-verse-in 380ms ease-out forwards;
+  }
+
+  @keyframes sk-verse-in {
+    from {
+      opacity: 0;
+      filter: blur(2px);
+    }
+    to {
+      opacity: 1;
+      filter: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sk-verse-line > .is-entering {
+      animation: none;
+      opacity: 1;
+    }
+  }
+
   .sk-stage-bar {
     display: flex;
     flex-wrap: wrap;

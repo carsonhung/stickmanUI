@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>聽陳蕾士的琴箏 · an animated book in lines</title>
+    <meta name="description" content="聽陳蕾士的琴箏 as an animated book drawn in lines with stickmanUI, with plucked strings made in the browser." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body class="sk-paper min-h-screen">
+    <main class="mx-auto flex max-w-5xl flex-col gap-6 px-6 py-8">
+      <header class="flex flex-wrap items-center justify-between gap-4">
+        <a class="sk-btn sk-btn-ghost sk-btn-sm" href="./" data-t="kit">← stickmanUI</a>
+        <div class="flex flex-wrap items-center gap-3">
+          <button class="sk-btn sk-btn-sm" type="button" aria-pressed="true" data-sound>Sound on</button>
+          <div class="sk-tabs" role="tablist" aria-label="Language">
+            <button class="sk-tab" role="tab" aria-selected="true" data-lang="en" lang="en">English</button>
+            <button class="sk-tab" role="tab" aria-selected="false" data-lang="zh-Hant" lang="zh-Hant">繁中</button>
+            <button class="sk-tab" role="tab" aria-selected="false" data-lang="zh-Hans" lang="zh-Hans">简中</button>
+          </div>
+        </div>
+      </header>
+
+      <article class="sk-book" data-book>
+        <div class="sk-cover" data-cover>
+          <span class="flex justify-center" data-cover-figure></span>
+          <h1 class="sk-display m-0" data-title></h1>
+          <p class="sk-hint m-0" data-author></p>
+          <p class="m-0 max-w-md" data-blurb></p>
+          <button class="sk-btn sk-btn-primary" type="button" data-open data-t="open">Open the book</button>
+          <p class="sk-hint m-0 max-w-md" data-t="soundHint"></p>
+        </div>
+
+        <div class="sk-page zheng-page" data-page hidden>
+          <div data-stage></div>
+          <p class="sk-page-text" data-text></p>
+          <div class="sk-stage-bar">
+            <button class="sk-btn sk-btn-sm" type="button" data-prev data-t="prevPage">Back</button>
+            <span class="sk-stage-count" data-count></span>
+            <button class="sk-btn sk-btn-primary sk-btn-sm" type="button" data-next>Turn the page</button>
+          </div>
+        </div>
+
+        <div class="sk-cover" data-end hidden>
+          <p class="sk-display m-0" data-t="theEnd">The end</p>
+          <button class="sk-btn" type="button" data-again data-t="again">Read again</button>
+        </div>
+      </article>
+      <p class="sk-hint m-0" data-hint hidden data-t="hint"></p>
+    </main>
+    <script type="module" src="/src/zheng.ts"></script>
+  </body>
+</html>

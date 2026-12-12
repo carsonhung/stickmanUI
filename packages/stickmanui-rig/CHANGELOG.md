@@ -1,5 +1,22 @@
 # stickmanui-rig changelog
 
+## Unreleased
+
+- Sound: plucked strings made in the browser (Karplus-Strong, no recordings). `setSound(true)`
+  inside a click turns it on; `pluckTone()` plays a pitch, `zhengFreq()` tunes a zheng's strings
+  to the D pentatonic. `stage.sound = false` silences one stage.
+- Prop `zheng`: a zheng from the front with thin strings and slanted 柱. Story action
+  `{ pluck: id, strings, gap?, bend? }` sounds strings one after another and makes each shimmer in
+  the accent pen while it rings; `bend` presses the string up (按音).
+- Flowing props `river`, `rain`, `geese`, `mist` and `ripple` loop on their own once set flowing:
+  `draw` takes `flow`, and the action `{ flow: id, speed }` changes or stops it. Also `mountain`
+  and `window`.
+- Props can sit in front of figures (`front: true`) and hide what is behind them with a paper
+  knockout (`KNOCKOUT`), and can carry a second, thin-pen path (`THIN`).
+- Story action `{ verse: text }` writes a line of a poem onto the picture, set vertically and a
+  character at a time; lines clear at the next page.
+- Clips `pluck` (seated behind an instrument), `listen` and `ponder` (seated).
+
 ## 0.6.0
 
 - Sound books: `StoryPlayer` takes `voice` and `autoplay` (both can be changed while playing),

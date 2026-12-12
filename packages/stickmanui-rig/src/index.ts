@@ -2,7 +2,8 @@ export { BONES, HIP_HEIGHT, REST, bodyParts, bodyPath, facePath, fillPose, mixPo
 export type { Face, Facing, Joints, Limb, Point, Pose, PoseInput } from './skeleton.js';
 export { CLIPS, keyPose, sample } from './clips.js';
 export type { Clip, ClipName } from './clips.js';
-export { LABEL_Y, PROPS, propPath } from './props.js';
+export { FLOWING, KNOCKOUT, knockoutPath, LABEL_Y, PROPS, propPath, THIN, thinPath, zhengGeometry } from './props.js';
+export { pluckTone, setSound, soundOn, zhengFreq } from './sound.js';
 export type { PropKind, PropOptions } from './props.js';
 export { Actor, Prop, Stage, mountFigure } from './stage.js';
 export type { ActorOptions, BubbleStyle, PropSpec, StageOptions, Tone } from './stage.js';

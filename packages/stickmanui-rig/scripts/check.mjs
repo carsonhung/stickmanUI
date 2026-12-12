@@ -1,6 +1,6 @@
 // Pure-geometry checks on the built rig: proportions hold, feet touch the ground at rest, mirroring
 // is exact, and every clip samples to finite numbers across its whole timeline.
-import { aim, BEARDS, horsePath, mountedPose, MOUNTS, BONES, CLIPS, costumePaths, GEAR, HATS, keyPose, REST, propPath, PROPS, sample, solve } from '../dist/index.js';
+import { aim, BEARDS, horsePath, mountedPose, MOUNTS, BONES, CLIPS, costumePaths, GEAR, HATS, keyPose, REST, propPath, PROPS, sample, solve, FLOWING, knockoutPath, thinPath, zhengFreq, zhengGeometry } from '../dist/index.js';
 
 const problems = [];
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
@@ -92,6 +92,24 @@ for (const facing of [1, -1]) {
 for (const kind of Object.keys(PROPS)) {
   const d = propPath(kind, { w: 100, h: 40 });
   if (!/^M/.test(d) || /NaN|undefined/.test(d)) problems.push(`prop ${kind}: bad path`);
+}
+
+// Flowing props stay finite all the way round their loop, and a zheng's strings sit inside its
+// board, its 柱 between their ends, and its tuning rises from the back string to the front one.
+for (const kind of FLOWING) {
+  for (let ph = 0; ph <= 1; ph += 0.05) {
+    if (/NaN|Infinity|undefined/.test(propPath(kind, { phase: ph }))) problems.push(`${kind} at phase ${ph.toFixed(2)} not finite`);
+  }
+}
+for (const n of [7, 13, 21]) {
+  const g = zhengGeometry({ n });
+  if (g.strings.length !== n) problems.push(`zheng n=${n} has ${g.strings.length} strings`);
+  for (const s of g.strings) {
+    if (!(s.x1 < s.bx && s.bx < s.x2)) problems.push(`zheng n=${n}: a 柱 at ${s.bx.toFixed(1)} is outside its string`);
+    if (!(s.y <= g.front && s.y >= g.back)) problems.push(`zheng n=${n}: a string at y=${s.y.toFixed(1)} is off the board`);
+  }
+  if (/NaN|Infinity|undefined/.test(thinPath('zheng', { n }) + knockoutPath('zheng', { n }))) problems.push(`zheng n=${n} strings not finite`);
+  for (let k = 1; k < n; k += 1) if (!(zhengFreq(k - 1, n) > zhengFreq(k, n))) problems.push(`zheng n=${n}: string ${k - 1} is not higher than ${k}`);
 }
 
 if (problems.length) {

@@ -9,6 +9,10 @@ export interface PropOptions {
   h?: number;
   /** Words for a sign; set as text, not strokes. */
   text?: string;
+  /** Strings on a zheng (default 13). */
+  n?: number;
+  /** Where a flowing prop (river, rain, mist, geese) is in its loop, 0..1. Advanced by `flow`. */
+  phase?: number;
 }
 
 type Draw = (o: PropOptions) => string;
@@ -107,7 +111,158 @@ export const PROPS = {
     const w = o.w ?? 40;
     return `M0 -70L${-w} -70M-6 -50L${-w - 10} -50M0 -30L${-w} -30`;
   },
+  // A zheng seen from the front, lying across the player's lap on a low stand: an arched board,
+  // the 岳山 (bridge rail) at the right end where the right hand plucks, and a row of movable
+  // 柱 (bridges) running on a slant. The strings are a second, thin path: see THIN.
+  zheng: (o) => {
+    const g = zhengGeometry(o);
+    const { l, r, front, back, skew } = g;
+    return (
+      `M${l} ${front}Q0 ${front - 4} ${r} ${front}L${r + skew} ${back}Q${skew / 2} ${back - 5} ${l + skew} ${back}Z` +
+      // The board's thickness, then the stand.
+      `M${l} ${front}L${l + 1} ${front + 5}Q0 ${front + 1} ${r - 1} ${front + 5}L${r} ${front}` +
+      `M${l + 8} ${front + 4}L${l + 4} 0M${r - 8} ${front + 4}L${r - 4} 0` +
+      `M${r - 16} ${front - 1}L${r - 16 + skew} ${back - 1}`
+    );
+  },
+  // Mountains in two ranges, the far one lower and drawn second, the way ink landscapes stack.
+  mountain: (o) => {
+    const w = o.w ?? 260;
+    const h = o.h ?? 150;
+    const x = (t: number) => (-w / 2 + w * t).toFixed(1);
+    return (
+      `M${x(0)} 0L${x(0.18)} ${-h * 0.55}L${x(0.27)} ${-h * 0.42}L${x(0.42)} ${-h}L${x(0.55)} ${-h * 0.62}L${x(0.66)} ${-h * 0.78}L${x(1)} 0` +
+      `M${x(0.36)} ${-h * 0.72}L${x(0.4)} ${-h * 0.6}M${x(0.45)} ${-h * 0.86}L${x(0.5)} ${-h * 0.7}` +
+      `M${x(0.6)} ${-h * 0.5}L${x(0.78)} ${-h * 0.4}L${x(0.88)} ${-h * 0.46}`
+    );
+  },
+  // A river in three bands of waves that slide along as `phase` runs.
+  river: (o) => {
+    const w = o.w ?? 300;
+    const ph = o.phase ?? 0;
+    let d = '';
+    for (let band = 0; band < 3; band += 1) {
+      const y = -4 - band * 9;
+      const len = 22 - band * 4;
+      const step = len * 1.6;
+      const shift = ((ph * (band % 2 ? -1 : 1) + band * 0.37) % 1 + 1) % 1;
+      for (let x = -w / 2 - step + shift * step; x < w / 2; x += step) {
+        const a = Math.max(-w / 2, x);
+        const b = Math.min(w / 2, x + len);
+        if (b - a < 4) continue;
+        d += `M${a.toFixed(1)} ${y}Q${((a + b) / 2).toFixed(1)} ${y - 5} ${b.toFixed(1)} ${y}`;
+      }
+    }
+    return d;
+  },
+  // Slanted rain, a field of short strokes falling as `phase` runs. Origin is the bottom middle.
+  rain: (o) => {
+    const w = o.w ?? 300;
+    const h = o.h ?? 200;
+    const ph = o.phase ?? 0;
+    let d = '';
+    const cols = Math.round(w / 22);
+    for (let c = 0; c < cols; c += 1) {
+      for (let r = 0; r < 4; r += 1) {
+        // A fixed scatter per drop, then the fall.
+        const jitter = ((c * 7 + r * 13) % 10) / 10;
+        const t = (((r + jitter) / 4 + ph) % 1 + 1) % 1;
+        const x = -w / 2 + (c + 0.5) * (w / cols) + t * 14;
+        const y = -h + t * h;
+        d += `M${x.toFixed(1)} ${y.toFixed(1)}l${-4} ${-12}`;
+      }
+    }
+    return d;
+  },
+  // A skein of five geese in a V, wings beating as `phase` runs.
+  geese: (o) => {
+    const ph = o.phase ?? 0;
+    let d = '';
+    [[0, 0], [-16, 9], [-32, 18], [-16, -9], [-32, -18]].forEach(([x, y], i) => {
+      const lift = Math.sin((ph + i * 0.13) * Math.PI * 2) * 4;
+      d += `M${x - 7} ${y - lift}Q${x - 3} ${y - 4} ${x} ${y}Q${x + 3} ${y - 4} ${x + 7} ${y - lift}`;
+    });
+    return d;
+  },
+  // Long low lines of mist that drift.
+  mist: (o) => {
+    const w = o.w ?? 260;
+    const ph = o.phase ?? 0;
+    let d = '';
+    [0, 12, 22].forEach((y, i) => {
+      const off = Math.sin((ph + i / 3) * Math.PI * 2) * 14;
+      const a = -w / 2 + i * 24 + off;
+      const b = w / 2 - i * 30 + off;
+      d += `M${a.toFixed(1)} ${-y}C${(a + (b - a) / 3).toFixed(1)} ${-y - 5} ${(a + (2 * (b - a)) / 3).toFixed(1)} ${-y + 5} ${b.toFixed(1)} ${-y}`;
+    });
+    return d;
+  },
+  // Rings spreading on water from a single drop.
+  ripple: (o) => {
+    const ph = o.phase ?? 0;
+    let d = '';
+    for (let i = 0; i < 3; i += 1) {
+      const t = (ph + i / 3) % 1;
+      const rx = 4 + t * 34;
+      const ry = rx * 0.28;
+      d += `M${-rx} 0a${rx} ${ry} 0 1 0 ${rx * 2} 0a${rx} ${ry} 0 1 0 ${-rx * 2} 0`;
+    }
+    return d;
+  },
+  // A lattice window on the wall of the room.
+  window: () => 'M-34 -150L34 -150L34 -80L-34 -80ZM0 -150L0 -80M-34 -115L34 -115M-17 -150L-17 -80M17 -150L17 -80',
 } satisfies Record<string, Draw>;
+
+/** A zheng's shape, shared by its drawing, its strings and plucking. */
+export function zhengGeometry(o: PropOptions = {}) {
+  const w = o.w ?? 150;
+  const n = Math.max(5, o.n ?? 13);
+  const l = -w / 2;
+  const r = w / 2;
+  // At lap height, tipped toward the reader so the strings spread apart.
+  const front = -10;
+  const back = -38;
+  const skew = 8;
+  // String 0 is nearest the player and highest in pitch, as on the instrument.
+  const strings = Array.from({ length: n }, (_, k) => {
+    const t = (k + 0.5) / n;
+    const y = front - 2 + t * (back - front + 4);
+    const x1 = l + 8 + t * skew;
+    const x2 = r - 16 + t * skew;
+    // The 柱 run on a slant, from right of centre at the front to left of centre at the back,
+    // with a little wander so they read as set by hand.
+    const bx = x1 + (x2 - x1) * (0.64 - t * 0.3 + (k % 2 ? 0.035 : 0));
+    return { x1, x2, y, bx };
+  });
+  return { w, n, l, r, front, back, skew, strings };
+}
+
+/** A second path drawn with the thin pen, for parts too fine for the regular one. */
+export const THIN: Partial<Record<string, Draw>> = {
+  // Strings, then a small Λ for each 柱 standing under its string.
+  zheng: (o) => {
+    const { strings } = zhengGeometry(o);
+    const f = (v: number) => v.toFixed(1);
+    return (
+      strings.map((s) => `M${f(s.x1)} ${f(s.y)}L${f(s.x2)} ${f(s.y)}`).join('') +
+      strings.map((s) => `M${f(s.bx - 1.6)} ${f(s.y + 1.1)}L${f(s.bx)} ${f(s.y - 0.9)}L${f(s.bx + 1.6)} ${f(s.y + 1.1)}`).join('')
+    );
+  },
+};
+
+/**
+ * The outline a prop hides what is behind it with, filled with paper: an instrument in front of
+ * its player covers the legs, as a table would. Still no fill you can see, only a gap in the lines.
+ */
+export const KNOCKOUT: Partial<Record<string, Draw>> = {
+  zheng: (o) => {
+    const { l, r, front, back, skew } = zhengGeometry(o);
+    return `M${l} ${front + 5}L${l} ${front}L${l + skew} ${back}L${r + skew} ${back}L${r} ${front}L${r} ${front + 5}Z`;
+  },
+};
+
+/** Props that move on their own when set flowing. */
+export const FLOWING = new Set<string>(['river', 'rain', 'geese', 'mist', 'ripple']);
 
 export type PropKind = keyof typeof PROPS;
 
@@ -116,4 +271,12 @@ export const LABEL_Y: Partial<Record<PropKind, number>> = { sign: -72, gate: -90
 
 export function propPath(kind: PropKind, o: PropOptions = {}): string {
   return (PROPS[kind] as Draw)(o);
+}
+
+export function knockoutPath(kind: PropKind, o: PropOptions = {}): string {
+  return KNOCKOUT[kind]?.(o) ?? '';
+}
+
+export function thinPath(kind: PropKind, o: PropOptions = {}): string {
+  return THIN[kind]?.(o) ?? '';
 }

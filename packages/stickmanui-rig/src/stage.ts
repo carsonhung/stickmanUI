@@ -4,7 +4,8 @@
 import { CLIPS, keyPose, sample, type Clip, type ClipName } from './clips.js';
 import { bodyParts, BONES, facePath, mixPose, REST, solve, type Face, type Facing, type Pose, type PoseInput, fillPose } from './skeleton.js';
 import { costumePaths, GALLOP, horseBob, mountedPose, mountPath, type Costume } from './costume.js';
-import { LABEL_Y, propPath, type PropKind, type PropOptions } from './props.js';
+import { FLOWING, knockoutPath, LABEL_Y, propPath, thinPath, zhengGeometry, type PropKind, type PropOptions } from './props.js';
+import { pluckTone, zhengFreq } from './sound.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -337,6 +338,15 @@ export interface PropSpec extends PropOptions {
   scale?: number;
   tone?: Tone;
   drawOn?: boolean;
+  /** Draw in front of the figures, e.g. an instrument across a player's lap. */
+  front?: boolean;
+}
+
+/** One plucked string still ringing: drawn as a wave that dies away. */
+interface Ring {
+  k: number;
+  t: number;
+  dur: number;
 }
 
 export class Prop {
@@ -347,6 +357,13 @@ export class Prop {
   readonly g: SVGGElement;
   private path: SVGPathElement;
   private label: SVGTextElement | null = null;
+  private thin: SVGPathElement | null = null;
+  private vib: SVGPathElement | null = null;
+  private rings: Ring[] = [];
+  /** Loops a second while flowing; 0 is still. */
+  flow = 0;
+  private phase = 0;
+  private lastFrame = -1;
   private flight: { from: { x: number; z: number }; to: { x: number; z: number }; h: number; t: number; dur: number; resolve: () => void } | null = null;
 
   constructor(private stage: Stage, readonly spec: PropSpec) {
@@ -356,8 +373,22 @@ export class Prop {
     this.z = spec.z ?? 0;
     this.g = el('g', { 'data-sk-prop': spec.id });
     this.g.style.color = toneColor[spec.tone ?? 'ink'];
-    this.path = el('path', { d: propPath(spec.kind, spec), pathLength: 1 });
+    this.phase = spec.phase ?? 0;
+    const ko = knockoutPath(spec.kind, spec);
+    if (ko) {
+      const k = el('path', { d: ko, 'data-sk-knockout': '' });
+      k.style.fill = 'var(--color-sk-paper, #fff)';
+      k.style.stroke = 'none';
+      this.g.append(k);
+    }
+    this.path = el('path', { d: propPath(spec.kind, { ...spec, phase: this.phase }), pathLength: 1 });
     this.g.append(this.path);
+    const thin = thinPath(spec.kind, spec);
+    if (thin) {
+      this.thin = el('path', { d: thin, pathLength: 1 });
+      this.thin.style.strokeWidth = '1px';
+      this.g.append(this.thin);
+    }
     if (spec.text) {
       this.label = el('text', {
         x: 0,
@@ -410,7 +441,68 @@ export class Prop {
     return d.promise;
   }
 
+  /**
+   * Pluck strings of a zheng, one after another `gap` ms apart: each sounds (when sound is on) and
+   * shimmers in the accent pen while it rings.
+   */
+  async pluck(strings: number[], o: { gap?: number; bend?: number; gain?: number } = {}) {
+    if (this.kind !== 'zheng' || this.stage.instant) return;
+    const n = zhengGeometry(this.spec).n;
+    const gap = o.gap ?? 220;
+    for (let i = 0; i < strings.length; i += 1) {
+      if (!this.g.isConnected) return;
+      const k = Math.max(0, Math.min(n - 1, strings[i]));
+      if (this.stage.sound) pluckTone(zhengFreq(k, n), { bend: o.bend, gain: o.gain });
+      if (!this.stage.reduced) {
+        this.rings = this.rings.filter((r) => r.k !== k);
+        this.rings.push({ k, t: 0, dur: 1.1 });
+      }
+      if (i < strings.length - 1) await new Promise((r) => setTimeout(r, gap));
+    }
+  }
+
+  private drawRings() {
+    if (!this.rings.length) {
+      this.vib?.remove();
+      this.vib = null;
+      return;
+    }
+    if (!this.vib) {
+      this.vib = el('path', { 'stroke-width': 'var(--sk-stroke-thin, 1.5px)' });
+      this.vib.style.color = toneColor.accent;
+      this.vib.style.stroke = 'currentColor';
+      this.g.append(this.vib);
+    }
+    const g = zhengGeometry(this.spec);
+    let d = '';
+    for (const r of this.rings) {
+      const s = g.strings[r.k];
+      // The string vibrates between its bridge and the 岳山: a standing wave, stepped on twos.
+      const amp = 2.4 * (1 - r.t / r.dur) * (Math.floor(r.t * this.stage.fps) % 2 ? 1 : -1);
+      const mid = (s.bx + s.x2) / 2;
+      d += `M${s.bx.toFixed(1)} ${s.y.toFixed(1)}Q${mid.toFixed(1)} ${(s.y + amp * 2).toFixed(1)} ${s.x2.toFixed(1)} ${s.y.toFixed(1)}`;
+      // The part left of the bridge rings faintly too.
+      const lm = (s.x1 + s.bx) / 2;
+      d += `M${s.x1.toFixed(1)} ${s.y.toFixed(1)}Q${lm.toFixed(1)} ${(s.y - amp * 0.6).toFixed(1)} ${s.bx.toFixed(1)} ${s.y.toFixed(1)}`;
+    }
+    this.vib.setAttribute('d', d);
+  }
+
   tick(dt: number) {
+    if (this.rings.length) {
+      for (const r of this.rings) r.t += dt;
+      this.rings = this.rings.filter((r) => r.t < r.dur);
+      this.drawRings();
+    }
+    if (this.flow && FLOWING.has(this.kind) && !this.stage.reduced) {
+      this.phase = (this.phase + dt * this.flow) % 1;
+      // Redrawn on the stage's beat, like the figures, not every display frame.
+      const frame = Math.floor(performance.now() / (1000 / this.stage.fps));
+      if (frame !== this.lastFrame) {
+        this.lastFrame = frame;
+        this.path.setAttribute('d', propPath(this.kind, { ...this.spec, phase: this.phase }));
+      }
+    }
     const f = this.flight;
     if (!f) return;
     f.t = Math.min(1, f.t + dt / f.dur);
@@ -467,6 +559,9 @@ export class Stage implements Tickable {
   instant = false;
   private forceReduced = false;
   drawMs = 600;
+  /** Plucked strings sound only when this is on (and `setSound(true)` has run). */
+  sound = true;
+  private verseEl: HTMLElement | null = null;
 
   constructor(readonly host: HTMLElement, o: StageOptions = {}) {
     this.width = o.width ?? 800;
@@ -534,8 +629,9 @@ export class Stage implements Tickable {
     this.props.get(spec.id)?.g.remove();
     const p = new Prop(this, spec);
     this.props.set(spec.id, p);
-    // Props go behind figures, so a figure can stand in front of a tree or a door.
-    this.world.insertBefore(p.g, this.groundEl.nextSibling);
+    // Props go behind figures, so a figure can stand in front of a tree or a door, unless `front`.
+    if (spec.front) this.world.append(p.g);
+    else this.world.insertBefore(p.g, this.groundEl.nextSibling);
     return p;
   }
 
@@ -594,6 +690,40 @@ export class Stage implements Tickable {
     this.captionEl = c;
   }
 
+  /**
+   * Write a line of verse on the page, set vertically, right to left, as Chinese poems are
+   * printed. Lines pile up until `verse(null)`; each writes in a character at a time.
+   */
+  verse(text: string | null, o: { side?: 'left' | 'right'; across?: boolean } = {}) {
+    if (text === null) {
+      this.verseEl?.remove();
+      this.verseEl = null;
+      return Promise.resolve();
+    }
+    if (!this.verseEl) {
+      this.verseEl = document.createElement('div');
+      this.verseEl.className = 'sk-verse';
+      this.layer.append(this.verseEl);
+    }
+    this.verseEl.dataset.side = o.side ?? 'right';
+    this.verseEl.classList.toggle('is-across', !!o.across);
+    const line = document.createElement('p');
+    line.className = 'sk-verse-line';
+    const chars = [...text];
+    const animate = !this.instant && !this.reduced;
+    chars.forEach((ch, i) => {
+      const c = document.createElement('span');
+      c.textContent = ch;
+      if (animate) {
+        c.className = 'is-entering';
+        c.style.animationDelay = `${i * 110}ms`;
+      }
+      line.append(c);
+    });
+    this.verseEl.append(line);
+    return this.wait(animate ? chars.length * 110 + 300 : 0);
+  }
+
   /** Pan the camera so stage x `x` is at the left edge. */
   pan(x: number, speed = 240): Promise<void> {
     this.cam.resolve?.();
@@ -621,6 +751,7 @@ export class Stage implements Tickable {
     this.props.clear();
     this.hush();
     this.caption(null);
+    this.verse(null);
     this.cam.x = this.cam.to = 0;
     this.cam.resolve?.();
     this.cam.resolve = null;
