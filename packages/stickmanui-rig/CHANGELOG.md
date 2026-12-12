@@ -63,6 +63,10 @@
 - Props `begonia` (white crab-apples in a pot), `incense` (a stick in a burner; `h` is how much is
   left, so drawing it again shorter shows time running out) and `poem` (a written sheet, for
   `throw`).
+- Hat `blossoms` (a headband with flowers stuck all over the head) and gear `chopsticks` (a long
+  pair held out ahead). Props `basket` (of melons and greens), `table` (dining, with dishes; `w`),
+  `egg` (a pigeon egg, for `throw`), `mirror` (tall, in a frame on a stand) and `bed` (a canopy bed
+  with curtains; `w`).
 - `speechVoice()` picks the most natural-sounding voice the device has for each language: neural
   voices such as Edge's "Online (Natural)" Cantonese and Mandarin first, then premium ones, then
   network voices, then the old built-in ones. `voiceQuality(voice)` gives the ranking.

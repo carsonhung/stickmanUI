@@ -2,6 +2,7 @@ import type { Story } from 'stickmanui-rig';
 import { DAIYU_ARRIVES } from './01-daiyu-arrives';
 import { BURYING_THE_BLOSSOMS } from './02-burying-the-blossoms';
 import { CRAB_APPLE_CLUB } from './03-crab-apple-club';
+import { GRANNY_LIU } from './04-granny-liu';
 import type { CastId } from './cast';
 
 export { CAST, type CastId, type Character } from './cast';
@@ -80,6 +81,7 @@ export const BOOKS: Book[] = [
       'zh-Hans': '老刘，老刘，食量大似牛，吃一个老母猪不抬头！',
     },
     cover: ['liulaolao', 'jiamu', 'xifeng'],
+    story: GRANNY_LIU,
   },
   {
     n: 5,

@@ -10,16 +10,18 @@ import { type Facing, type Joints, type Point, type Pose } from './skeleton.js';
  * buns either side of the crown (丫髻), for girls and maids. phoenix: a wide two-loop updo with a
  * fan of five phoenix spikes and strings of pearls (朝陽五鳳掛珠釵). circlet: a boy's small gold cap
  * on the crown and a band across the brow with a pearl (紫金冠、抹額). matron: an old lady's bun at
- * the back and a jewelled band across the brow. */
-export type Hat = 'none' | 'topknot' | 'scholar' | 'crown' | 'helmet' | 'band' | 'plumes' | 'bun' | 'updo' | 'twinbuns' | 'phoenix' | 'circlet' | 'matron';
+ * the back and a jewelled band across the brow. blossoms: a headband with flowers stuck all over
+ * the head, as on 劉姥姥 when 鳳姐 decorates her (插了一頭的花). */
+export type Hat = 'none' | 'topknot' | 'scholar' | 'crown' | 'helmet' | 'band' | 'plumes' | 'bun' | 'updo' | 'twinbuns' | 'phoenix' | 'circlet' | 'matron' | 'blossoms';
 /** long: a long flowing beard. spiky: short bristles round the jaw. whiskers: a thin moustache and goatee. */
 export type Beard = 'none' | 'long' | 'spiky' | 'whiskers';
 /** glaive: a long pole with a curved blade. spear: a long pole with a wavy point. halberd: a straight
  * point with a crescent blade either side. flag: a war banner. baby: a swaddled infant held in the arm. bow: an archer's bow, held upright.
  * hanky: a handkerchief hanging from the fingers. cane: a walking stick with a crook. hoe: a flower hoe
  * over the shoulder with a gauze bag hung on it (花鋤、紗囊). needle: a needle trailing a thread.
- * brush: a writing brush held upright, tip down. book: a book held open in front. */
-export type Gear = 'none' | 'glaive' | 'spear' | 'halberd' | 'sword' | 'fan' | 'cup' | 'flag' | 'baby' | 'bow' | 'broom' | 'hanky' | 'cane' | 'hoe' | 'needle' | 'brush' | 'book';
+ * brush: a writing brush held upright, tip down. book: a book held open in front. chopsticks: a
+ * long, heavy pair held out ahead (象牙鑲金的筷子). */
+export type Gear = 'none' | 'glaive' | 'spear' | 'halberd' | 'sword' | 'fan' | 'cup' | 'flag' | 'baby' | 'bow' | 'broom' | 'hanky' | 'cane' | 'hoe' | 'needle' | 'brush' | 'book' | 'chopsticks';
 
 /** horse: the figure rides; any clip still plays from the waist up. */
 export type Mount = 'none' | 'horse';
@@ -41,9 +43,9 @@ export interface Costume {
   charm?: Charm;
 }
 
-export const HATS = ['none', 'topknot', 'scholar', 'crown', 'helmet', 'band', 'plumes', 'bun', 'updo', 'twinbuns', 'phoenix', 'circlet', 'matron'] as const satisfies readonly Hat[];
+export const HATS = ['none', 'topknot', 'scholar', 'crown', 'helmet', 'band', 'plumes', 'bun', 'updo', 'twinbuns', 'phoenix', 'circlet', 'matron', 'blossoms'] as const satisfies readonly Hat[];
 export const BEARDS = ['none', 'long', 'spiky', 'whiskers'] as const satisfies readonly Beard[];
-export const GEAR = ['none', 'glaive', 'spear', 'halberd', 'sword', 'fan', 'cup', 'flag', 'baby', 'bow', 'broom', 'hanky', 'cane', 'hoe', 'needle', 'brush', 'book'] as const satisfies readonly Gear[];
+export const GEAR = ['none', 'glaive', 'spear', 'halberd', 'sword', 'fan', 'cup', 'flag', 'baby', 'bow', 'broom', 'hanky', 'cane', 'hoe', 'needle', 'brush', 'book', 'chopsticks'] as const satisfies readonly Gear[];
 export const MOUNTS = ['none', 'horse'] as const satisfies readonly Mount[];
 export const ROBES = ['none', 'skirt'] as const satisfies readonly Robe[];
 export const CHARMS = ['none', 'jade', 'lock'] as const satisfies readonly Charm[];
@@ -169,6 +171,16 @@ function hatPath(j: Joints, hat: Hat, facing: Facing): string {
         ? M(at(c, [up, 6.5], [fwd, -6.2]), at(c, [up, 6.5], [fwd, 3.4]))
         : M(at(c, [up, 6.5], [r, -6.2]), at(c, [up, 6.5], [r, -2.6])) + M(at(c, [up, 6.5], [r, 2.6]), at(c, [up, 6.5], [r, 6.2]));
       return ring(bun, 4.6) + band + M(at(jewel, [up, 2.4]), at(jewel, [r, side ? 0 : 2.4], [fwd, side ? 2 : 0]), at(jewel, [up, -2.4]), at(jewel, [r, side ? 0 : -2.4], [fwd, side ? -2 : 0]), at(jewel, [up, 2.4]));
+    }
+    case 'blossoms': {
+      // The headband, and flowers on short stems poking up all over the crown, every which way.
+      const band = M(at(c, [up, 3.5], [r, -8.3]), at(c, [up, 3.5], [r, 8.3]));
+      return (
+        band +
+        ([[-10, 9], [-5, 13], [1, 15], [6, 12], [11, 8]] as const)
+          .map(([k, h]) => M(at(c, [up, 6], [r, k * 0.6]), at(c, [up, h], [r, k])) + ring(at(c, [up, h + 2.4], [r, k * 1.08]), 2.4))
+          .join('')
+      );
     }
     case 'band':
       return (
@@ -343,6 +355,11 @@ function gearPath(shoulder: V, elbow: V, hand: V, gear: Gear, s: 1 | -1): string
     const page = (k: number) =>
       `M${pt(b)}Q${pt(at(b, [{ x: 5 * k, y: -3 }, 1]))} ${pt(at(b, [{ x: 10 * k, y: -1 }, 1]))}L${pt(at(b, [{ x: 10 * k, y: 9 }, 1]))}Q${pt(at(b, [{ x: 5 * k, y: 7 }, 1]))} ${pt(at(b, [{ x: 0, y: 10 }, 1]))}Z`;
     return page(1) + page(-1);
+  }
+  // A long pair of chopsticks held out ahead, a little apart at the tips.
+  if (gear === 'chopsticks') {
+    const k = s;
+    return M(at(hand, [{ x: -4 * k, y: 3 }, 1]), at(hand, [{ x: 20 * k, y: -9 }, 1])) + M(at(hand, [{ x: -4 * k, y: 5 }, 1]), at(hand, [{ x: 21 * k, y: -4 }, 1]));
   }
   if (gear === 'cup') return M(at(hand, [{ x: -3, y: -7 }, 1]), at(hand, [{ x: -2, y: -1 }, 1]), at(hand, [{ x: 2, y: -1 }, 1]), at(hand, [{ x: 3, y: -7 }, 1]));
   const a = norm({ x: hand.x - elbow.x, y: hand.y - elbow.y });

@@ -404,6 +404,38 @@ export const PROPS = {
   },
   // A sheet with a poem on it, written in columns.
   poem: () => 'M-10 -28L10 -28L10 0L-10 0ZM6 -24L6 -6M2 -24L2 -10M-2 -24L-2 -4M-6 -24L-6 -14',
+  // A country basket with a handle, two gourds and a melon in it (瓜菜), for 劉姥姥 to bring.
+  basket: () =>
+    'M-16 -14L-12 0L12 0L16 -14ZM-16 -14L16 -14M-14 -7L14 -7M-16 -14C-14 -36 14 -36 16 -14' +
+    'M-10 -14C-14 -20 -8 -26 -4 -22C-2 -26 4 -24 2 -18' + circle(7, -18, 5) + 'M7 -23L8 -26',
+  // A dining table with dishes on it: bowls, a plate and a little dish of eggs.
+  table: (o) => {
+    const w = o.w ?? 120;
+    return (
+      `M${-w / 2} -34L${w / 2} -34M${-w / 2 + 6} -34L${-w / 2 + 6} 0M${w / 2 - 6} -34L${w / 2 - 6} 0M${-w / 2 + 6} -24L${w / 2 - 6} -24` +
+      'M-40 -34C-40 -42 -24 -42 -24 -34M-36 -42L-28 -42' +
+      'M-12 -34L-14 -37L14 -37L12 -34' +
+      'M24 -34C24 -42 40 -42 40 -34M28 -42L36 -42' +
+      'M-6 -37C-6 -41 -2 -41 -2 -37M1 -37C1 -41 5 -41 5 -37'
+    );
+  },
+  // A pigeon egg (鴿子蛋), small enough to chase round a plate; `throw` it.
+  egg: () => 'M-2.4 -3C-2.4 -7.4 2.4 -7.4 2.4 -3C2.4 0.4 -2.4 0.4 -2.4 -3Z',
+  // A tall mirror in a carved frame on a stand, as in 寶玉's room, that 劉姥姥 takes for a doorway.
+  mirror: () =>
+    'M-30 0L-24 -8L24 -8L30 0M-26 -8L-26 -124L26 -124L26 -8M-20 -14L-20 -118L20 -118L20 -14Z' +
+    'M-26 -124Q0 -138 26 -124M-14 -100L-6 -108M-14 -88L4 -106',
+  // A canopy bed: a low base, posts, a canopy and curtains tied back at either side.
+  bed: (o) => {
+    const w = o.w ?? 150;
+    const l = -w / 2;
+    const r = w / 2;
+    return (
+      `M${l} -10L${r} -10M${l} -2L${r} -2M${l} 0L${l} -140M${r} 0L${r} -140M${l - 6} -140L${r + 6} -140M${l} -130L${r} -130` +
+      `M${l} -130Q${l + 18} -90 ${l + 6} -40M${l + 4} -80L${l + 14} -80M${r} -130Q${r - 18} -90 ${r - 6} -40M${r - 4} -80L${r - 14} -80` +
+      `M${l + 10} -10L${l + 10} -18L${l + 34} -18L${l + 34} -10`
+    );
+  },
   // A folding screen (屏風): four panels with a branch of plum blossom painted across them.
   screen: (o) => {
     const w = o.w ?? 160;
