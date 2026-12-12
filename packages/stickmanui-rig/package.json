@@ -1,6 +1,6 @@
 {
   "name": "stickmanui-rig",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Line-only stick figure rig for the browser: poses, clips, props, a stage with speech bubbles, and a beat-by-beat story player. No dependencies.",
   "license": "Apache-2.0",
   "author": "Carson Hung (https://github.com/carsonhung)",
