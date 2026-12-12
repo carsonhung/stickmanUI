@@ -1,6 +1,6 @@
 // Pure-geometry checks on the built rig: proportions hold, feet touch the ground at rest, mirroring
 // is exact, and every clip samples to finite numbers across its whole timeline.
-import { aim, BEARDS, CHARMS, ROBES, horsePath, mountedPose, MOUNTS, BONES, CLIPS, costumePaths, GEAR, HATS, keyPose, REST, propPath, PROPS, sample, solve, FLOWING, knockoutPath, liveText, splitPages, thinPath, zhengFreq, zhengGeometry } from '../dist/index.js';
+import { aim, BEARDS, CHARMS, ROBES, horsePath, mountedPose, MOUNTS, BONES, CLIPS, costumePaths, GEAR, HATS, keyPose, REST, propPath, PROPS, sample, solve, FLOWING, knockoutPath, liveText, splitPages, thinPath, voiceQuality, zhengFreq, zhengGeometry } from '../dist/index.js';
 
 const problems = [];
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
@@ -126,6 +126,14 @@ for (const n of [7, 13, 21]) {
   if (/NaN|Infinity|undefined/.test(thinPath('zheng', { n }) + knockoutPath('zheng', { n }))) problems.push(`zheng n=${n} strings not finite`);
   for (let k = 1; k < n; k += 1) if (!(zhengFreq(k - 1, n) > zhengFreq(k, n))) problems.push(`zheng n=${n}: string ${k - 1} is not higher than ${k}`);
 }
+
+// Natural voices are picked over the old built-in ones.
+const ranked = [
+  { name: 'Microsoft HiuMaan Online (Natural) - Chinese (Hong Kong)', localService: false },
+  { name: 'Google 粵語（香港）', localService: false },
+  { name: 'Microsoft Tracy - Chinese (Traditional, Hong Kong SAR)', localService: true },
+].map(voiceQuality);
+if (!(ranked[0] > ranked[1] && ranked[1] > ranked[2])) problems.push(`voiceQuality ranks ${ranked.join(' ')}`);
 
 if (problems.length) {
   console.error(problems.join('\n'));

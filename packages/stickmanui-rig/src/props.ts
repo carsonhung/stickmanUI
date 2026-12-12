@@ -325,6 +325,131 @@ export const PROPS = {
     'M0 -22L0 -10M-3 -13L0 -8L3 -13',
   // A jade pendant on its cord, the size it is in the hand: throw it, or set it on the floor.
   jade: () => 'M-3 -6a3 4.5 0 1 0 6 0a3 4.5 0 1 0 -6 0M0 -10.5C-6 -18 6 -18 0 -10.5M3 -3L9 0M8 -2L10 2',
+  // Petals drifting down from a tree in blossom; set flowing, they fall and come round again from
+  // the top, turning as they go. `w` sets how wide they spread.
+  petals: (o) => {
+    const ph = o.phase ?? 0;
+    const w = o.w ?? 160;
+    return [[-0.4, -150], [0.05, -125], [0.35, -165], [-0.15, -85], [0.25, -60], [-0.35, -40], [0.1, -20]]
+      .map(([fx, y0], i) => {
+        const y = ((((y0 + 170 + ph * 175) % 175) + 175) % 175) - 170;
+        const x = fx * w + (Math.sin(ph * Math.PI * 2 + i * 1.7) - Math.sin(i * 1.7)) * 9;
+        const a = ph * Math.PI * 4 + i;
+        const c = Math.cos(a) * 3.5;
+        const s = Math.sin(a) * 3.5;
+        const f = (v: number) => v.toFixed(1);
+        return `M${f(x - c)} ${f(y - s)}Q${f(x - s * 0.8)} ${f(y + c * 0.8)} ${f(x + c)} ${f(y + s)}Q${f(x + s * 0.8)} ${f(y - c * 0.8)} ${f(x - c)} ${f(y - s)}Z`;
+      })
+      .join('');
+  },
+  // A pair of butterflies; set flowing, their wings beat. Draw with `z` for their height.
+  butterfly: (o) => {
+    const ph = o.phase ?? 0;
+    const f = (v: number) => v.toFixed(1);
+    return [[0, 0], [22, -12]]
+      .map(([x, y], i) => {
+        const k = 0.25 + 0.75 * Math.abs(Math.cos((ph * 6 + i * 0.37) * Math.PI));
+        const wing = (d: number) =>
+          `M${x} ${y}Q${f(x + d * 11 * k)} ${y - 13} ${f(x + d * 10 * k)} ${y - 2}Q${f(x + d * 8 * k)} ${y + 7} ${x} ${y + 2}`;
+        return wing(1) + wing(-1) + `M${x} ${y - 3}L${x} ${y + 5}M${x} ${y - 3}L${x - 3} ${y - 8}M${x} ${y - 3}L${x + 3} ${y - 8}`;
+      })
+      .join('');
+  },
+  // A flower grave (花冢): a low mound of earth with a small stone at its head and petals on it.
+  grave: () =>
+    'M-44 0Q-30 -24 0 -26Q30 -24 44 0M-28 -14L-28 -44Q-22 -49 -16 -44L-16 -17' +
+    'M2 -24Q5 -28 8 -24Q5 -21 2 -24ZM16 -18Q19 -22 22 -18Q19 -15 16 -18ZM-6 -14Q-3 -18 0 -14Q-3 -11 -6 -14Z',
+  // Ribbons tied along a branch for the flower gods' farewell (芒種節); set flowing, they sway.
+  // The branch is at the prop's base: draw it with `z` at branch height, and the ribbons hang below.
+  ribbons: (o) => {
+    const w = o.w ?? 90;
+    const ph = o.phase ?? 0;
+    const f = (v: number) => v.toFixed(1);
+    let d = `M${-w / 2 - 6} 4Q0 -6 ${w / 2 + 6} 2`;
+    for (let i = 0; i < 5; i += 1) {
+      const x = -w / 2 + (w / 4) * i;
+      const y = -2 + Math.abs(i - 2) * 1.5;
+      const sway = Math.sin((ph + i * 0.21) * Math.PI * 2) * 7;
+      const len = 34 + (i % 2) * 12;
+      d += `M${f(x - 3)} ${f(y - 3)}L${f(x + 3)} ${f(y + 3)}M${f(x + 3)} ${f(y - 3)}L${f(x - 3)} ${f(y + 3)}`;
+      d += `M${f(x)} ${f(y)}C${f(x + sway)} ${f(y + len * 0.4)} ${f(x - sway)} ${f(y + len * 0.7)} ${f(x + sway * 0.8)} ${f(y + len)}`;
+    }
+    return d;
+  },
+  // White crab-apple (白海棠) in a pot: a rimmed pot, stems and five-petalled blossoms.
+  begonia: () => {
+    const blossom = (x: number, y: number) => {
+      let d = circle(x, y, 1.5);
+      for (let i = 0; i < 5; i += 1) {
+        const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+        d += circle(+(x + Math.cos(a) * 4.5).toFixed(1), +(y + Math.sin(a) * 4.5).toFixed(1), 3);
+      }
+      return d;
+    };
+    return (
+      'M-16 -22L16 -22M-14 -22L-11 0L11 0L14 -22M-13 -16L13 -16' +
+      'M-4 -22L-14 -44M0 -22L2 -58M4 -22L16 -40M-8 -32L-20 -34M2 -42L10 -50' +
+      blossom(-15, -49) + blossom(2, -63) + blossom(17, -45) + blossom(-21, -35) + blossom(11, -53)
+    );
+  },
+  // A stick of incense in a three-legged burner, with a wisp at its tip. `h` is how much of the
+  // stick is left (default 40): draw it again shorter to show time running out.
+  incense: (o) => {
+    const top = -14 - (o.h ?? 40);
+    return (
+      'M-14 -14L14 -14M-12 -14C-12 -2 12 -2 12 -14M-7 -4L-10 0M7 -4L10 0M0 -3L0 0' +
+      `M0 -14L0 ${top}` +
+      `M0 ${top - 3}C-5 ${top - 9} 5 ${top - 15} 0 ${top - 21}C-4 ${top - 26} 3 ${top - 30} 0 ${top - 34}`
+    );
+  },
+  // A sheet with a poem on it, written in columns.
+  poem: () => 'M-10 -28L10 -28L10 0L-10 0ZM6 -24L6 -6M2 -24L2 -10M-2 -24L-2 -4M-6 -24L-6 -14',
+  // A country basket with a handle, two gourds and a melon in it (瓜菜), for 劉姥姥 to bring.
+  basket: () =>
+    'M-16 -14L-12 0L12 0L16 -14ZM-16 -14L16 -14M-14 -7L14 -7M-16 -14C-14 -36 14 -36 16 -14' +
+    'M-10 -14C-14 -20 -8 -26 -4 -22C-2 -26 4 -24 2 -18' + circle(7, -18, 5) + 'M7 -23L8 -26',
+  // A dining table with dishes on it: bowls, a plate and a little dish of eggs.
+  table: (o) => {
+    const w = o.w ?? 120;
+    return (
+      `M${-w / 2} -34L${w / 2} -34M${-w / 2 + 6} -34L${-w / 2 + 6} 0M${w / 2 - 6} -34L${w / 2 - 6} 0M${-w / 2 + 6} -24L${w / 2 - 6} -24` +
+      'M-40 -34C-40 -42 -24 -42 -24 -34M-36 -42L-28 -42' +
+      'M-12 -34L-14 -37L14 -37L12 -34' +
+      'M24 -34C24 -42 40 -42 40 -34M28 -42L36 -42' +
+      'M-6 -37C-6 -41 -2 -41 -2 -37M1 -37C1 -41 5 -41 5 -37'
+    );
+  },
+  // A pigeon egg (鴿子蛋), small enough to chase round a plate; `throw` it.
+  egg: () => 'M-2.4 -3C-2.4 -7.4 2.4 -7.4 2.4 -3C2.4 0.4 -2.4 0.4 -2.4 -3Z',
+  // A tall mirror in a carved frame on a stand, as in 寶玉's room, that 劉姥姥 takes for a doorway.
+  mirror: () =>
+    'M-30 0L-24 -8L24 -8L30 0M-26 -8L-26 -124L26 -124L26 -8M-20 -14L-20 -118L20 -118L20 -14Z' +
+    'M-26 -124Q0 -138 26 -124M-14 -100L-6 -108M-14 -88L4 -106',
+  // A canopy bed: a low base, posts, a canopy and curtains tied back at either side.
+  bed: (o) => {
+    const w = o.w ?? 150;
+    const l = -w / 2;
+    const r = w / 2;
+    return (
+      `M${l} -10L${r} -10M${l} -2L${r} -2M${l} 0L${l} -140M${r} 0L${r} -140M${l - 6} -140L${r + 6} -140M${l} -130L${r} -130` +
+      `M${l} -130Q${l + 18} -90 ${l + 6} -40M${l + 4} -80L${l + 14} -80M${r} -130Q${r - 18} -90 ${r - 6} -40M${r - 4} -80L${r - 14} -80` +
+      `M${l + 10} -10L${l + 10} -18L${l + 34} -18L${l + 34} -10`
+    );
+  },
+  // A red plum (紅梅) in the snow: a gnarled trunk and crooked branches, blossoms along them as
+  // rings, and caps of snow lying on the branches.
+  plum: () =>
+    'M-6 0C-2 -20 -12 -34 -4 -52C2 -64 -8 -76 -2 -90M6 0C10 -18 2 -30 8 -46' +
+    'M-4 -52C-18 -58 -26 -70 -44 -74M8 -46C20 -52 26 -66 44 -70M-2 -90C10 -98 14 -112 26 -118M-2 -90C-12 -100 -14 -110 -26 -120M-30 -64L-34 -54M26 -60L32 -50' +
+    'M-44 -76Q-38 -80 -30 -76M44 -72Q38 -76 30 -72M26 -120Q20 -124 14 -118M-26 -122Q-20 -126 -14 -120M-4 -55Q2 -58 8 -54' +
+    [[-40, -80], [-24, -72], [-34, -52], [40, -76], [22, -64], [32, -48], [24, -124], [12, -110], [-26, -126], [-12, -104], [4, -96], [-8, -70], [14, -86]]
+      .map(([x, y]) => circle(x, y, 3.4))
+      .join(''),
+  // A brazier on legs with an iron grate over it and pieces of venison grilling (燒鹿肉).
+  grill: () =>
+    'M-22 -24C-20 -8 20 -8 22 -24ZM-14 -12L-18 0M14 -12L18 0M0 -10L0 0' +
+    'M-24 -24L24 -24M-24 -28L24 -28M-16 -28L-16 -24M-6 -28L-6 -24M4 -28L4 -24M14 -28L14 -24' +
+    'M-16 -28C-16 -35 -6 -35 -6 -28M2 -28C2 -33 12 -34 13 -28',
   // A folding screen (屏風): four panels with a branch of plum blossom painted across them.
   screen: (o) => {
     const w = o.w ?? 160;
@@ -470,7 +595,7 @@ export const KNOCKOUT: Partial<Record<string, Draw>> = {
 };
 
 /** Props that move on their own when set flowing. */
-export const FLOWING = new Set<string>(['river', 'rain', 'geese', 'mist', 'ripple', 'snow', 'fire', 'smoke', 'wind']);
+export const FLOWING = new Set<string>(['river', 'rain', 'geese', 'mist', 'ripple', 'snow', 'fire', 'smoke', 'wind', 'petals', 'butterfly', 'ribbons']);
 
 export type PropKind = keyof typeof PROPS;
 

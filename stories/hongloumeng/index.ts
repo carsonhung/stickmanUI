@@ -1,5 +1,9 @@
 import type { Story } from 'stickmanui-rig';
 import { DAIYU_ARRIVES } from './01-daiyu-arrives';
+import { BURYING_THE_BLOSSOMS } from './02-burying-the-blossoms';
+import { CRAB_APPLE_CLUB } from './03-crab-apple-club';
+import { GRANNY_LIU } from './04-granny-liu';
+import { RED_PLUM_IN_THE_SNOW } from './05-red-plum-in-the-snow';
 import type { CastId } from './cast';
 
 export { CAST, type CastId, type Character } from './cast';
@@ -46,7 +50,7 @@ export const BOOKS: Book[] = [
   },
   {
     n: 2,
-    chapters: [23, 27],
+    chapters: [23, 28],
     title: { en: 'Burying the Blossoms', 'zh-Hant': '黛玉葬花', 'zh-Hans': '黛玉葬花' },
     blurb: {
       en: 'Petals fall all over the garden, and Daiyu gathers them with a hoe and a bag, so they need not be trodden into the mud.',
@@ -54,6 +58,7 @@ export const BOOKS: Book[] = [
       'zh-Hans': '花谢花飞花满天，红消香断有谁怜？',
     },
     cover: ['daiyu', 'baoyu'],
+    story: BURYING_THE_BLOSSOMS,
   },
   {
     n: 3,
@@ -61,10 +66,11 @@ export const BOOKS: Book[] = [
     title: { en: 'The Crab-Apple Poetry Club', 'zh-Hant': '海棠詩社', 'zh-Hans': '海棠诗社' },
     blurb: {
       en: 'Tanchun starts a poetry club. Everyone picks a pen name, and they all write about the white crab-apple flower.',
-      'zh-Hant': '探春搞咗個詩社，個個改個雅號，一齊寫白海棠。',
+      'zh-Hant': '探春搞咗個詩社，個個改個雅號，仲要趕住喺一支香燒完之前寫好白海棠。',
       'zh-Hans': '秋爽斋偶结海棠社，众人各起别号，咏白海棠。',
     },
     cover: ['tanchun', 'baochai', 'daiyu'],
+    story: CRAB_APPLE_CLUB,
   },
   {
     n: 4,
@@ -76,6 +82,7 @@ export const BOOKS: Book[] = [
       'zh-Hans': '老刘，老刘，食量大似牛，吃一个老母猪不抬头！',
     },
     cover: ['liulaolao', 'jiamu', 'xifeng'],
+    story: GRANNY_LIU,
   },
   {
     n: 5,
@@ -87,6 +94,7 @@ export const BOOKS: Book[] = [
       'zh-Hans': '琉璃世界白雪红梅，脂粉香娃割腥啖膻。',
     },
     cover: ['xiangyun', 'baoyu', 'baochai'],
+    story: RED_PLUM_IN_THE_SNOW,
   },
   {
     n: 6,

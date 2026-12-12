@@ -74,8 +74,11 @@
     pointer-events: none;
   }
 
-  /* Each line sits on a strip of paper, so rain or hills drawn behind do not run through it. */
+  /* Each line sits on a strip of paper, so rain or hills drawn behind do not run through it. The
+     strip is only as long as its words, so it leaves the ground line under a short line alone. */
   .sk-verse-line {
+    inline-size: fit-content;
+    max-inline-size: 100%;
     padding: 0.25em 0.1em;
     background: var(--color-sk-paper);
   }

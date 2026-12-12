@@ -57,6 +57,25 @@
 - Props `moongate` (a garden wall with a round gate and a name plaque), `pavilion`, `desk` (paper,
   inkstone and brushes), `peony`, `lantern` (`h` sets its cord), `jade` (a pendant, for `throw`)
   and `screen` (a four-panel folding screen).
+- Gear `book` (held open). Clip `dig` (a hoe swung up and down into the ground). Props `petals`
+  (flowing: petals drifting down from a tree, turning as they fall), `butterfly` (flowing: a pair
+  with beating wings, for `throw`), `ribbons` (flowing: streamers tied along a branch) and `grave`
+  (a flower grave).
+- Props `begonia` (white crab-apples in a pot), `incense` (a stick in a burner; `h` is how much is
+  left, so drawing it again shorter shows time running out) and `poem` (a written sheet, for
+  `throw`).
+- Hat `blossoms` (a headband with flowers stuck all over the head) and gear `chopsticks` (a long
+  pair held out ahead). Props `basket` (of melons and greens), `table` (dining, with dishes; `w`),
+  `egg` (a pigeon egg, for `throw`), `mirror` (tall, in a frame on a stand) and `bed` (a canopy bed
+  with curtains; `w`).
+- Robe `cloak` (a long hooded cape for the snow; side-on it hangs out behind) and gear `plum` (a
+  branch of plum blossom held up). Props `plum` (a red plum tree with snow on its branches) and
+  `grill` (a brazier with venison on the grate).
+- `speechVoice()` picks the most natural-sounding voice the device has for each language: neural
+  voices such as Edge's "Online (Natural)" Cantonese and Mandarin first, then premium ones, then
+  network voices, then the old built-in ones. `voiceQuality(voice)` gives the ranking.
+- A `verse` with no Chinese characters in it, such as an English translation, runs across unless
+  the step sets `across`.
 
 ## 0.6.0
 
