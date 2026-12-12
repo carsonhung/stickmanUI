@@ -56,6 +56,12 @@
 - Props `moongate` (a garden wall with a round gate and a name plaque), `pavilion`, `desk` (paper,
   inkstone and brushes), `peony`, `lantern` (`h` sets its cord), `jade` (a pendant, for `throw`)
   and `screen` (a four-panel folding screen).
+- Gear `book` (held open). Clip `dig` (a hoe swung up and down into the ground). Props `petals`
+  (flowing: petals drifting down from a tree, turning as they fall), `butterfly` (flowing: a pair
+  with beating wings, for `throw`), `ribbons` (flowing: streamers tied along a branch) and `grave`
+  (a flower grave).
+- A `verse` with no Chinese characters in it, such as an English translation, runs across unless
+  the step sets `across`.
 
 ## 0.6.0
 

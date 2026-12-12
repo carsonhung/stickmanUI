@@ -28,6 +28,11 @@ house, mostly girls and women, so:
   `march`, `battle` and `heroic` for the rare scene that needs them.
 - 繁中 is told as for the 三國演義 books, as a Hong Kong parent at bedtime; 简中 keeps to the
   novel's own words.
+- A poem the characters write or sing goes on the picture with `verse`: the novel's lines in
+  Chinese, read top to bottom, and two short lines of plain English, which run across. Keep the
+  English short, or it reaches down to the figures.
+- A child's speech bubble starts lower than a grown-up's head, so when it grows sideways it can
+  cover that head. Stand children right of centre, where their bubbles grow left.
 
 How the books are told:
 

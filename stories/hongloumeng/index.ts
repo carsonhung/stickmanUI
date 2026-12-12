@@ -1,5 +1,6 @@
 import type { Story } from 'stickmanui-rig';
 import { DAIYU_ARRIVES } from './01-daiyu-arrives';
+import { BURYING_THE_BLOSSOMS } from './02-burying-the-blossoms';
 import type { CastId } from './cast';
 
 export { CAST, type CastId, type Character } from './cast';
@@ -46,7 +47,7 @@ export const BOOKS: Book[] = [
   },
   {
     n: 2,
-    chapters: [23, 27],
+    chapters: [23, 28],
     title: { en: 'Burying the Blossoms', 'zh-Hant': '黛玉葬花', 'zh-Hans': '黛玉葬花' },
     blurb: {
       en: 'Petals fall all over the garden, and Daiyu gathers them with a hoe and a bag, so they need not be trodden into the mud.',
@@ -54,6 +55,7 @@ export const BOOKS: Book[] = [
       'zh-Hans': '花谢花飞花满天，红消香断有谁怜？',
     },
     cover: ['daiyu', 'baoyu'],
+    story: BURYING_THE_BLOSSOMS,
   },
   {
     n: 3,

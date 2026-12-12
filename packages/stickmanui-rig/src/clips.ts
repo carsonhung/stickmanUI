@@ -96,6 +96,17 @@ export const CLIPS = {
       { t: 1, pose: { spine: 8, head: 16, armF: [44, 150], armB: [-6, 30] } },
     ],
   },
+  // Digging with a hoe: both hands up on the handle, then down into the ground, over and over.
+  dig: {
+    duration: 1.3,
+    loop: true,
+    keys: [
+      { t: 0, pose: { spine: 6, head: 4, armF: [140, 30], armB: [125, 40], legF: [14, 6], legB: [-10, 4] } },
+      { t: 0.45, pose: { y: 3, spine: 24, head: 14, armF: [62, 14], armB: [52, 22], legF: [16, 14], legB: [-10, 8] } },
+      { t: 0.6, pose: { y: 3, spine: 24, head: 14, armF: [60, 16], armB: [50, 24], legF: [16, 14], legB: [-10, 8] } },
+      { t: 1, pose: { spine: 6, head: 4, armF: [140, 30], armB: [125, 40], legF: [14, 6], legB: [-10, 4] } },
+    ],
+  },
   sit: {
     duration: 0.8,
     loop: false,

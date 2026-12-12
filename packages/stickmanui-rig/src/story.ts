@@ -99,7 +99,9 @@ async function run(stage: Stage, a: Action, lang: string, voice?: Voice): Promis
     return;
   }
   if ('verse' in a) {
-    await stage.verse(pick(a.verse, lang), { side: a.side, across: a.across });
+    // Chinese is set top to bottom; a verse with no Chinese characters (an English translation) runs across.
+    const text = pick(a.verse, lang);
+    await stage.verse(text, { side: a.side, across: a.across ?? !/[\u3400-\u9fff]/.test(text) });
     return;
   }
   if ('dress' in a) {

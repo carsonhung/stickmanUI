@@ -325,6 +325,57 @@ export const PROPS = {
     'M0 -22L0 -10M-3 -13L0 -8L3 -13',
   // A jade pendant on its cord, the size it is in the hand: throw it, or set it on the floor.
   jade: () => 'M-3 -6a3 4.5 0 1 0 6 0a3 4.5 0 1 0 -6 0M0 -10.5C-6 -18 6 -18 0 -10.5M3 -3L9 0M8 -2L10 2',
+  // Petals drifting down from a tree in blossom; set flowing, they fall and come round again from
+  // the top, turning as they go. `w` sets how wide they spread.
+  petals: (o) => {
+    const ph = o.phase ?? 0;
+    const w = o.w ?? 160;
+    return [[-0.4, -150], [0.05, -125], [0.35, -165], [-0.15, -85], [0.25, -60], [-0.35, -40], [0.1, -20]]
+      .map(([fx, y0], i) => {
+        const y = ((((y0 + 170 + ph * 175) % 175) + 175) % 175) - 170;
+        const x = fx * w + (Math.sin(ph * Math.PI * 2 + i * 1.7) - Math.sin(i * 1.7)) * 9;
+        const a = ph * Math.PI * 4 + i;
+        const c = Math.cos(a) * 3.5;
+        const s = Math.sin(a) * 3.5;
+        const f = (v: number) => v.toFixed(1);
+        return `M${f(x - c)} ${f(y - s)}Q${f(x - s * 0.8)} ${f(y + c * 0.8)} ${f(x + c)} ${f(y + s)}Q${f(x + s * 0.8)} ${f(y - c * 0.8)} ${f(x - c)} ${f(y - s)}Z`;
+      })
+      .join('');
+  },
+  // A pair of butterflies; set flowing, their wings beat. Draw with `z` for their height.
+  butterfly: (o) => {
+    const ph = o.phase ?? 0;
+    const f = (v: number) => v.toFixed(1);
+    return [[0, 0], [22, -12]]
+      .map(([x, y], i) => {
+        const k = 0.25 + 0.75 * Math.abs(Math.cos((ph * 6 + i * 0.37) * Math.PI));
+        const wing = (d: number) =>
+          `M${x} ${y}Q${f(x + d * 11 * k)} ${y - 13} ${f(x + d * 10 * k)} ${y - 2}Q${f(x + d * 8 * k)} ${y + 7} ${x} ${y + 2}`;
+        return wing(1) + wing(-1) + `M${x} ${y - 3}L${x} ${y + 5}M${x} ${y - 3}L${x - 3} ${y - 8}M${x} ${y - 3}L${x + 3} ${y - 8}`;
+      })
+      .join('');
+  },
+  // A flower grave (花冢): a low mound of earth with a small stone at its head and petals on it.
+  grave: () =>
+    'M-44 0Q-30 -24 0 -26Q30 -24 44 0M-28 -14L-28 -44Q-22 -49 -16 -44L-16 -17' +
+    'M2 -24Q5 -28 8 -24Q5 -21 2 -24ZM16 -18Q19 -22 22 -18Q19 -15 16 -18ZM-6 -14Q-3 -18 0 -14Q-3 -11 -6 -14Z',
+  // Ribbons tied along a branch for the flower gods' farewell (芒種節); set flowing, they sway.
+  // The branch is at the prop's base: draw it with `z` at branch height, and the ribbons hang below.
+  ribbons: (o) => {
+    const w = o.w ?? 90;
+    const ph = o.phase ?? 0;
+    const f = (v: number) => v.toFixed(1);
+    let d = `M${-w / 2 - 6} 4Q0 -6 ${w / 2 + 6} 2`;
+    for (let i = 0; i < 5; i += 1) {
+      const x = -w / 2 + (w / 4) * i;
+      const y = -2 + Math.abs(i - 2) * 1.5;
+      const sway = Math.sin((ph + i * 0.21) * Math.PI * 2) * 7;
+      const len = 34 + (i % 2) * 12;
+      d += `M${f(x - 3)} ${f(y - 3)}L${f(x + 3)} ${f(y + 3)}M${f(x + 3)} ${f(y - 3)}L${f(x - 3)} ${f(y + 3)}`;
+      d += `M${f(x)} ${f(y)}C${f(x + sway)} ${f(y + len * 0.4)} ${f(x - sway)} ${f(y + len * 0.7)} ${f(x + sway * 0.8)} ${f(y + len)}`;
+    }
+    return d;
+  },
   // A folding screen (屏風): four panels with a branch of plum blossom painted across them.
   screen: (o) => {
     const w = o.w ?? 160;
@@ -464,7 +515,7 @@ export const KNOCKOUT: Partial<Record<string, Draw>> = {
 };
 
 /** Props that move on their own when set flowing. */
-export const FLOWING = new Set<string>(['river', 'rain', 'geese', 'mist', 'ripple', 'snow', 'fire', 'smoke', 'wind']);
+export const FLOWING = new Set<string>(['river', 'rain', 'geese', 'mist', 'ripple', 'snow', 'fire', 'smoke', 'wind', 'petals', 'butterfly', 'ribbons']);
 
 export type PropKind = keyof typeof PROPS;
 
