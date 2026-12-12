@@ -122,6 +122,12 @@ export const PROPS = {
     'M-36 0L-24 -40M36 0L24 -40M-46 -40L46 -40L46 -110L-46 -110Z' +
     'M-40 -88Q-10 -80 8 -92Q22 -100 40 -96M4 -90Q0 -66 12 -46M-40 -60Q-22 -66 4 -70' +
     'M-30 -100L-20 -100M18 -66L28 -66M-28 -50L-18 -50',
+  // A well: a stone curb, a frame over it and a rope down to the water.
+  well: () =>
+    'M-30 0L-30 -30L30 -30L30 0M-30 -22L30 -22M-30 -12L30 -12M-10 -30L-10 -22M12 -22L12 -12M-4 -12L-4 0' +
+    'M-24 -30L-24 -80M24 -30L24 -80M-30 -80L30 -80M0 -80L0 -46M-5 -46L5 -46L4 -38L-4 -38Z',
+  // A swaddled baby lying down, set down on the ground.
+  baby: () => 'M-12 0Q-14 -9 -2 -9L8 -7Q10 0 0 0Z' + circle(13, -5, 4) + 'M-6 -8L-3 0',
   // A puff of dust kicked up behind a runner or a horse.
   dust: () => 'M-14 0C-20 -6 -12 -14 -6 -10C-4 -18 8 -18 8 -10C14 -14 20 -6 14 0M-24 -4L-30 -4M-22 -12L-27 -15',
   speedlines: (o) => {

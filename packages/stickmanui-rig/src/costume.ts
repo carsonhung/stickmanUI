@@ -5,13 +5,13 @@ import { type Facing, type Joints, type Point, type Pose } from './skeleton.js';
 
 /** topknot: a hair bun. scholar: a soft cloth cap with a ribbon. crown: an official's cap with a
  * flat board. helmet: a domed helmet with a crest. band: a headband tied at the back. plumes: a helmet
- * with two long pheasant feathers sweeping back. */
-export type Hat = 'none' | 'topknot' | 'scholar' | 'crown' | 'helmet' | 'band' | 'plumes';
+ * with two long pheasant feathers sweeping back. bun: hair gathered low at the back with a hairpin. */
+export type Hat = 'none' | 'topknot' | 'scholar' | 'crown' | 'helmet' | 'band' | 'plumes' | 'bun';
 /** long: a long flowing beard. spiky: short bristles round the jaw. whiskers: a thin moustache and goatee. */
 export type Beard = 'none' | 'long' | 'spiky' | 'whiskers';
 /** glaive: a long pole with a curved blade. spear: a long pole with a wavy point. halberd: a straight
- * point with a crescent blade either side. flag: a war banner. */
-export type Gear = 'none' | 'glaive' | 'spear' | 'halberd' | 'sword' | 'fan' | 'cup' | 'flag';
+ * point with a crescent blade either side. flag: a war banner. baby: a swaddled infant held in the arm. */
+export type Gear = 'none' | 'glaive' | 'spear' | 'halberd' | 'sword' | 'fan' | 'cup' | 'flag' | 'baby';
 
 /** horse: the figure rides; any clip still plays from the waist up. */
 export type Mount = 'none' | 'horse';
@@ -26,9 +26,9 @@ export interface Costume {
   mount?: Mount;
 }
 
-export const HATS = ['none', 'topknot', 'scholar', 'crown', 'helmet', 'band', 'plumes'] as const satisfies readonly Hat[];
+export const HATS = ['none', 'topknot', 'scholar', 'crown', 'helmet', 'band', 'plumes', 'bun'] as const satisfies readonly Hat[];
 export const BEARDS = ['none', 'long', 'spiky', 'whiskers'] as const satisfies readonly Beard[];
-export const GEAR = ['none', 'glaive', 'spear', 'halberd', 'sword', 'fan', 'cup', 'flag'] as const satisfies readonly Gear[];
+export const GEAR = ['none', 'glaive', 'spear', 'halberd', 'sword', 'fan', 'cup', 'flag', 'baby'] as const satisfies readonly Gear[];
 export const MOUNTS = ['none', 'horse'] as const satisfies readonly Mount[];
 
 type V = Point;
@@ -87,6 +87,12 @@ function hatPath(j: Joints, hat: Hat, facing: Facing): string {
         Q(at(c, [up, 1], [r, -10.5]), at(c, [up, 21]), at(c, [up, 1], [r, 10.5])) +
         (side ? feather(1, 0) + feather(0.7, 6) : feather(1, 0) + feather(-1, 0))
       );
+    }
+    case 'bun': {
+      // Side-on the bun sits low at the back of the head; from the front it shows above the crown.
+      const bun = side ? at(c, [up, 5], [fwd, -11]) : at(c, [up, 12]);
+      const pin = side ? fwd : r;
+      return ring(bun, 4.2) + M(at(bun, [pin, -7], [up, 1.5]), at(bun, [pin, 7], [up, -1.5]));
     }
     case 'band':
       return (
@@ -158,6 +164,17 @@ function spikes(c: V, d: V, toward: V, angles: number[]): string {
  */
 function gearPath(shoulder: V, elbow: V, hand: V, gear: Gear, s: 1 | -1): string {
   if (gear === 'none') return '';
+  // A bundle held level against the body whatever the arm does, its small head toward the front.
+  if (gear === 'baby') {
+    const b = at(hand, [{ x: 0, y: -3 }, 1]);
+    const k = s === 1 ? 1 : -1;
+    return (
+      `M${pt(at(b, [{ x: -9 * k, y: 0 }, 1]))}Q${pt(at(b, [{ x: -8 * k, y: -8 }, 1]))} ${pt(at(b, [{ x: 2 * k, y: -6 }, 1]))}` +
+      `L${pt(at(b, [{ x: 4 * k, y: 3 }, 1]))}Q${pt(at(b, [{ x: -6 * k, y: 6 }, 1]))} ${pt(at(b, [{ x: -9 * k, y: 0 }, 1]))}` +
+      ring(at(b, [{ x: 6 * k, y: -6 }, 1]), 3.6) +
+      M(at(b, [{ x: -4 * k, y: -6 }, 1]), at(b, [{ x: -1 * k, y: 4 }, 1]))
+    );
+  }
   if (gear === 'cup') return M(at(hand, [{ x: -3, y: -7 }, 1]), at(hand, [{ x: -2, y: -1 }, 1]), at(hand, [{ x: 2, y: -1 }, 1]), at(hand, [{ x: 3, y: -7 }, 1]));
   const a = norm({ x: hand.x - elbow.x, y: hand.y - elbow.y });
   const u = norm({ x: elbow.x - shoulder.x, y: elbow.y - shoulder.y });

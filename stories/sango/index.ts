@@ -2,6 +2,7 @@ import type { Story } from 'stickmanui-rig';
 import { PEACH_GARDEN_OATH } from './01-peach-garden-oath';
 import { THREE_HEROES_AGAINST_LU_BU } from './02-three-heroes-against-lu-bu';
 import { THREE_VISITS_TO_THE_COTTAGE } from './03-three-visits-to-the-cottage';
+import { CHANGBAN } from './04-changban';
 import type { CastId } from './cast';
 
 export { CAST, type CastId, type Character } from './cast';
@@ -72,14 +73,15 @@ export const BOOKS: Book[] = [
   },
   {
     n: 4,
-    chapters: [41],
+    chapters: [41, 42],
     title: { en: 'Alone Through the Army at Changban', 'zh-Hant': '長坂坡', 'zh-Hans': '长坂坡' },
     blurb: {
-      en: 'Zhao Yun rides back into Cao Cao’s army for Liu Bei’s infant son.',
-      'zh-Hant': '趙子龍單騎救主，七進七出。',
-      'zh-Hans': '赵子龙单骑救主，七进七出。',
+      en: 'Zhao Yun rides back into Cao Cao’s army for Liu Bei’s infant son, and Zhang Fei holds the bridge alone.',
+      'zh-Hant': '趙雲一個人一匹馬，衝入幾十萬大軍救阿斗；張飛喺橋頭大叫一聲，嚇走曹兵。',
+      'zh-Hans': '赵子龙单骑救主，张翼德大闹长坂桥。',
     },
     cover: ['zhao', 'cao'],
+    story: CHANGBAN,
   },
   {
     n: 5,

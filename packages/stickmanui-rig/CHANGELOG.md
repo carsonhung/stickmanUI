@@ -25,6 +25,8 @@
 - Props `cottage` (a thatched hut with an open front), `snow` (a scatter of flakes) and `map` (a map on
   a stand, cut three ways).
 - Story `enter` takes `scale`, for children and other small figures.
+- Hat `bun` (hair gathered low with a hairpin) and gear `baby` (a swaddled infant held in the arm).
+- Props `well` and `baby` (a swaddled baby set down).
 
 ## 0.6.0
 
