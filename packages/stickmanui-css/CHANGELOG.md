@@ -6,6 +6,9 @@
   long caption no longer hides the top of the drawing or a speech bubble there.
 - On a small stage a bubble's tail sits nearer its end, so a speaker near the right edge keeps the
   whole bubble on the picture.
+- On a phone-sized stage, bubbles and verse keep shrinking with the picture, so they no longer
+  cover heads or run off its edges. Bubble text goes down to 8px, verse to 9px, and a bubble's tail
+  shrinks too. From about 600px wide up, bubbles look as before.
 - Verse (`.sk-verse` in a stage's layer): lines of a poem written on the picture, top to bottom and
   right to left (`data-side="left"`, `.is-across` for horizontal), each character fading in; set a
   little larger inside a book's `.sk-page`. Each line's paper strip is only as long as its words.
