@@ -101,10 +101,30 @@ export const CAST = {
     style: { en: 'Zijing', 'zh-Hant': '子敬', 'zh-Hans': '子敬' },
     note: {
       en: 'Wu’s kind, honest adviser, forever caught between Zhou Yu and Zhuge Liang.',
-      'zh-Hant': '東吴忠厚長者，夾喺周瑜同孔明中間。',
+      'zh-Hant': '東吳忠厚長者，夾喺周瑜同孔明中間。',
       'zh-Hans': '东吴忠厚长者，夹在周瑜与孔明之间。',
     },
     costume: { hat: 'crown', beard: 'long', gear: 'none' },
+  },
+  huanggai: {
+    name: { en: 'Huang Gai', 'zh-Hant': '黃蓋', 'zh-Hans': '黄盖' },
+    style: { en: 'Gongfu', 'zh-Hant': '公覆', 'zh-Hans': '公覆' },
+    note: {
+      en: 'An old general of Wu who took a beating to fool Cao Cao, then sailed the fire boats in.',
+      'zh-Hant': '東吳老將。苦肉計，周瑜打黃蓋，一個願打，一個願捱。',
+      'zh-Hans': '东吴老将。苦肉计，周瑜打黄盖，一个愿打，一个愿挨。',
+    },
+    costume: { hat: 'helmet', beard: 'long', gear: 'sword' },
+  },
+  pangtong: {
+    name: { en: 'Pang Tong', 'zh-Hant': '龐統', 'zh-Hans': '庞统' },
+    style: { en: 'Shiyuan', 'zh-Hant': '士元', 'zh-Hans': '士元' },
+    note: {
+      en: 'The Fledgling Phoenix, as wise as the Sleeping Dragon, who talked Cao Cao into chaining his fleet.',
+      'zh-Hant': '鳳雛先生。臥龍鳳雛，得一可安天下。',
+      'zh-Hans': '凤雏先生。卧龙凤雏，得一可安天下。',
+    },
+    costume: { hat: 'scholar', beard: 'spiky', gear: 'none' },
   },
   lu: {
     name: { en: 'Lü Bu', 'zh-Hant': '呂布', 'zh-Hans': '吕布' },

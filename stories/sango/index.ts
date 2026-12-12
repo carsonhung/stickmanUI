@@ -4,6 +4,7 @@ import { THREE_HEROES_AGAINST_LU_BU } from './02-three-heroes-against-lu-bu';
 import { THREE_VISITS_TO_THE_COTTAGE } from './03-three-visits-to-the-cottage';
 import { CHANGBAN } from './04-changban';
 import { BORROWING_ARROWS } from './05-borrowing-arrows';
+import { RED_CLIFFS } from './06-red-cliffs';
 import type { CastId } from './cast';
 
 export { CAST, type CastId, type Character } from './cast';
@@ -98,14 +99,15 @@ export const BOOKS: Book[] = [
   },
   {
     n: 6,
-    chapters: [49, 50],
+    chapters: [46, 50],
     title: { en: 'Fire at Red Cliffs', 'zh-Hant': '火燒赤壁', 'zh-Hans': '火烧赤壁' },
     blurb: {
-      en: 'An east wind, a chained fleet and one spark decide the three kingdoms.',
-      'zh-Hant': '東風一起，連環戰船付諸一炬。',
-      'zh-Hans': '东风一起，连环战船付诸一炬。',
+      en: 'A beaten general, a chained fleet, a borrowed wind and one spark decide the three kingdoms.',
+      'zh-Hant': '苦肉計、連環計、借東風，一把火燒到曹操八十萬大軍走晒。',
+      'zh-Hans': '苦肉计、连环计、借东风，一把火烧得曹军大败。',
     },
-    cover: ['zhou', 'cao', 'sun'],
+    cover: ['zhou', 'zhuge', 'cao'],
+    story: RED_CLIFFS,
   },
   {
     n: 7,

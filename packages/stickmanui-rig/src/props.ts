@@ -287,6 +287,83 @@ export const PROPS = {
     });
     return d;
   },
+  // Flames along a burning deck or bank: tongues of fire that leap and sway as `phase` runs.
+  fire: (o) => {
+    const w = o.w ?? 60;
+    const ph = o.phase ?? 0;
+    const n = Math.max(1, Math.round(w / 22));
+    let d = '';
+    for (let i = 0; i < n; i += 1) {
+      const x = n === 1 ? 0 : -w / 2 + 10 + ((w - 20) / (n - 1)) * i;
+      const a = (ph + i * 0.37) * Math.PI * 2;
+      const h = 34 + Math.sin(a) * 9 + (i % 2) * 8;
+      const sway = Math.sin(a * 2 + i) * 5;
+      const f = (v: number) => v.toFixed(1);
+      d += `M${f(x - 9)} 0C${f(x - 14)} ${f(-h * 0.45)} ${f(x - 3)} ${f(-h * 0.6)} ${f(x + sway)} ${f(-h)}C${f(x + 5)} ${f(-h * 0.6)} ${f(x + 14)} ${f(-h * 0.45)} ${f(x + 9)} 0`;
+      d += `M${f(x - 4)} 0C${f(x - 6)} ${f(-h * 0.25)} ${f(x)} ${f(-h * 0.35)} ${f(x + sway * 0.5)} ${f(-h * 0.55)}C${f(x + 2)} ${f(-h * 0.35)} ${f(x + 6)} ${f(-h * 0.25)} ${f(x + 4)} 0`;
+    }
+    return d;
+  },
+  // Smoke rising in curls that swell as they climb, as `phase` runs.
+  smoke: (o) => {
+    const ph = o.phase ?? 0;
+    let d = '';
+    for (let i = 0; i < 4; i += 1) {
+      const t = (ph + i / 4) % 1;
+      const y = -30 - t * 110;
+      const x = Math.sin((t + i * 0.3) * Math.PI * 2) * 10 + t * 18;
+      const r = 5 + t * 12;
+      d += `M${(x - r).toFixed(1)} ${y.toFixed(1)}C${(x - r).toFixed(1)} ${(y - r).toFixed(1)} ${(x + r).toFixed(1)} ${(y - r).toFixed(1)} ${(x + r).toFixed(1)} ${y.toFixed(1)}C${(x + r).toFixed(1)} ${(y + r * 0.6).toFixed(1)} ${x.toFixed(1)} ${(y + r * 0.6).toFixed(1)} ${x.toFixed(1)} ${(y - r * 0.2).toFixed(1)}`;
+    }
+    return d;
+  },
+  // Gusts of wind: streaks that each end in a curl, sweeping along as `phase` runs. They blow to
+  // the right; a negative `w` turns them to blow to the left.
+  wind: (o) => {
+    const w = o.w ?? 180;
+    const dir = w < 0 ? -1 : 1;
+    const len = Math.abs(w);
+    const ph = o.phase ?? 0;
+    let d = '';
+    [0, 22, 44].forEach((y, i) => {
+      const run = ((ph + i * 0.31) % 1) * len * 0.35;
+      const a = -len / 2 + i * 14 + run;
+      const b = a + len * 0.6;
+      const X = (v: number) => (v * dir).toFixed(1);
+      d += `M${X(a)} ${-y}C${X(a + (b - a) / 3)} ${-y - 6} ${X(a + (2 * (b - a)) / 3)} ${-y + 6} ${X(b)} ${-y}`;
+      d += `C${X(b + 10)} ${-y} ${X(b + 12)} ${-y - 10} ${X(b + 4)} ${-y - 10}C${X(b - 2)} ${-y - 10} ${X(b)} ${-y - 4} ${X(b + 4)} ${-y - 5}`;
+    });
+    return d;
+  },
+  // Iron chain hung between boats: oval links, one flat and one edge-on in turn, along `w`.
+  chain: (o) => {
+    const w = o.w ?? 120;
+    const n = Math.max(2, Math.round(w / 12));
+    const step = w / n;
+    let d = '';
+    for (let i = 0; i < n; i += 1) {
+      const x = -w / 2 + step * i + step / 2;
+      const sag = Math.sin((i / (n - 1)) * Math.PI) * 6;
+      d +=
+        i % 2
+          ? `M${(x - step * 0.6).toFixed(1)} ${(sag - 1).toFixed(1)}L${(x + step * 0.6).toFixed(1)} ${(sag - 1).toFixed(1)}`
+          : `M${(x - step * 0.7).toFixed(1)} ${sag.toFixed(1)}a${(step * 0.7).toFixed(1)} 3.5 0 1 0 ${(step * 1.4).toFixed(1)} 0a${(step * 0.7).toFixed(1)} 3.5 0 1 0 ${(-step * 1.4).toFixed(1)} 0`;
+    }
+    return d;
+  },
+  // A warship of the northern fleet: hull, and a mast toward the stern with a square sail, battened.
+  ship: (o) => {
+    const w = o.w ?? 200;
+    const h = w / 2;
+    const m = w / 4;
+    return (
+      `M${-h} -28L${h} -28L${h + 12} -42M${-h} -28L${-h + 20} 0L${h - 20} 0L${h} -28M${-h + 14} -16L${h - 14} -16` +
+      `M${m} -28L${m} -150M${m - 30} -140L${m + 30} -140L${m + 26} -50L${m - 26} -50ZM${m - 29} -110L${m + 29} -110M${m - 28} -80L${m + 28} -80` +
+      `M${m} -150L${m + 14} -144L${m} -138`
+    );
+  },
+  // A folded letter tied with a band.
+  letter: () => 'M-14 -2L14 -2L14 -20L-14 -20ZM-14 -20L0 -11L14 -20M-4 -2L-4 -20M4 -2L4 -20',
   // A lattice window on the wall of the room.
   window: () => 'M-34 -150L34 -150L34 -80L-34 -80ZM0 -150L0 -80M-34 -115L34 -115M-17 -150L-17 -80M17 -150L17 -80',
 } satisfies Record<string, Draw>;
@@ -340,7 +417,7 @@ export const KNOCKOUT: Partial<Record<string, Draw>> = {
 };
 
 /** Props that move on their own when set flowing. */
-export const FLOWING = new Set<string>(['river', 'rain', 'geese', 'mist', 'ripple', 'snow']);
+export const FLOWING = new Set<string>(['river', 'rain', 'geese', 'mist', 'ripple', 'snow', 'fire', 'smoke', 'wind']);
 
 export type PropKind = keyof typeof PROPS;
 
