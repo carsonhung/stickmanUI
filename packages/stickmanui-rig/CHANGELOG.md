@@ -16,6 +16,11 @@
 - Story action `{ verse: text }` writes a line of a poem onto the picture, set vertically and a
   character at a time; lines clear at the next page.
 - Clips `pluck` (seated behind an instrument), `listen` and `ponder` (seated).
+- Placed hands: `actor.reach('F' | 'B', point)` puts a hand on a point whatever the clip does, and
+  `actor.armsOver` draws the arms above props in front of the figure. Story action
+  `{ seat: actor, at: prop }` seats a player at a zheng, whose `pluck` then moves the right hand to
+  each string and flicks it off, and presses with the left for a bend.
+- `verse` takes several lines at once, separated by line breaks; an empty verse writes nothing.
 
 ## 0.6.0
 

@@ -52,10 +52,12 @@
   .sk-stage-layer > .sk-verse {
     top: 4cqi;
     right: 4cqi;
-    display: flex;
-    gap: 0.6em;
+    /* Block, not flex: in vertical writing the lines then stack right to left by themselves. */
+    display: block;
     writing-mode: vertical-rl;
-    max-height: calc(100% - 8cqi);
+    /* A set height, not a maximum: a vertical box in a horizontal page would otherwise be sized
+       from the wrong axis and wrap every few characters. */
+    height: calc(100% - 8cqi);
     font-family: var(--font-sk-hand);
     font-size: clamp(0.75rem, 2.6cqi, var(--sk-text-xl, 1.5rem));
     line-height: 1.3;
@@ -77,13 +79,16 @@
 
   .sk-stage-layer > .sk-verse.is-across {
     writing-mode: horizontal-tb;
-    flex-direction: column;
-    gap: 0.2em;
+    height: auto;
     max-width: 45%;
   }
 
   .sk-verse-line {
     margin: 0;
+  }
+
+  .sk-verse-line + .sk-verse-line {
+    margin-block-start: 0.5em;
   }
 
   .sk-verse-line > .is-entering {

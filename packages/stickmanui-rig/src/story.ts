@@ -26,6 +26,7 @@ export type Action =
   | { flow: string; speed: number }
   | { pluck: string; strings: number | number[]; gap?: number; bend?: number; gain?: number }
   | { verse: Text; side?: 'left' | 'right'; across?: boolean }
+  | { seat: string; at: string }
   | { erase: string }
   | { throw: string; to: number; z?: number; h?: number; duration?: number }
   | { ground: [number, number][] }
@@ -87,6 +88,10 @@ async function run(stage: Stage, a: Action, lang: string, voice?: Voice): Promis
     return;
   }
   if ('pluck' in a) return stage.prop(a.pluck).pluck(Array.isArray(a.strings) ? a.strings : [a.strings], { gap: a.gap, bend: a.bend, gain: a.gain });
+  if ('seat' in a) {
+    stage.prop(a.at).seat(stage.actor(a.seat));
+    return;
+  }
   if ('verse' in a) {
     await stage.verse(pick(a.verse, lang), { side: a.side, across: a.across });
     return;
