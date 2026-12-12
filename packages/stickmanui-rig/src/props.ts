@@ -362,6 +362,12 @@ export const PROPS = {
       `M${m} -150L${m + 14} -144L${m} -138`
     );
   },
+  // Zhuge Liang's four-wheeled carriage (四輪車): a low seat with a back on the left, an arm rail,
+  // two spoked wheels and push handles behind. Someone sitting in it faces right; enter them at z 4.
+  cart: () =>
+    'M-34 -26L30 -26M-30 -26L-30 -70M-30 -46L24 -46L24 -26M-30 -70L-44 -76' +
+    circle(-18, -13, 13) + circle(18, -13, 13) +
+    'M-18 -26L-18 0M-31 -13L-5 -13M18 -26L18 0M5 -13L31 -13',
   // A folded letter tied with a band.
   letter: () => 'M-14 -2L14 -2L14 -20L-14 -20ZM-14 -20L0 -11L14 -20M-4 -2L-4 -20M4 -2L4 -20',
   // A lattice window on the wall of the room.
