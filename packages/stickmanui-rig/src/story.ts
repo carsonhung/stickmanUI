@@ -22,7 +22,10 @@ export type Action =
   | { tone: string; is: Tone }
   | { say: string; text: Text; style?: BubbleStyle; accent?: boolean }
   | { hush?: string; all?: true }
-  | { draw: string; kind: PropKind; x: number; z?: number; w?: number; h?: number; scale?: number; tone?: Tone; text?: Text }
+  | { draw: string; kind: PropKind; x: number; z?: number; w?: number; h?: number; n?: number; scale?: number; tone?: Tone; text?: Text; front?: boolean; flow?: number }
+  | { flow: string; speed: number }
+  | { pluck: string; strings: number | number[]; gap?: number; bend?: number; gain?: number }
+  | { verse: Text; side?: 'left' | 'right'; across?: boolean }
   | { erase: string }
   | { throw: string; to: number; z?: number; h?: number; duration?: number }
   | { ground: [number, number][] }
@@ -75,8 +78,18 @@ async function run(stage: Stage, a: Action, lang: string, voice?: Voice): Promis
   if ('move' in a) return stage.actor(a.move).moveTo(a.to, { clip: a.clip, speed: a.speed, then: a.then });
   if ('play' in a) return stage.actor(a.play).play(a.clip, a.speed);
   if ('draw' in a) {
-    stage.addProp({ id: a.draw, kind: a.kind, x: a.x, z: a.z, w: a.w, h: a.h, scale: a.scale, tone: a.tone, text: pick(a.text, lang) || undefined });
+    const p = stage.addProp({ id: a.draw, kind: a.kind, x: a.x, z: a.z, w: a.w, h: a.h, n: a.n, scale: a.scale, tone: a.tone, front: a.front, text: pick(a.text, lang) || undefined });
+    if (a.flow) p.flow = a.flow;
     return stage.wait(stage.drawMs);
+  }
+  if ('flow' in a) {
+    stage.prop(a.flow).flow = a.speed;
+    return;
+  }
+  if ('pluck' in a) return stage.prop(a.pluck).pluck(Array.isArray(a.strings) ? a.strings : [a.strings], { gap: a.gap, bend: a.bend, gain: a.gain });
+  if ('verse' in a) {
+    await stage.verse(pick(a.verse, lang), { side: a.side, across: a.across });
+    return;
   }
   if ('dress' in a) {
     stage.actor(a.dress).costume = a.costume;
@@ -174,6 +187,7 @@ export class StoryPlayer {
   private async runBeat(i: number, token: number) {
     const beat = this.story.beats[i];
     this.stage.hush();
+    this.stage.verse(null);
     const caption = pick(beat.caption, this.lang);
     this.stage.caption(caption || null);
     // The narrator reads the caption while the picture starts to move; lines queue after it.

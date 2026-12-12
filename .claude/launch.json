@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--workspace=stickmanui-demo"],
       "port": 5396
+    },
+    {
+      "name": "stickmanui-demo-alt",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--workspace=stickmanui-demo", "--", "--port", "5397"],
+      "port": 5397
     }
   ]
 }
