@@ -60,6 +60,9 @@
   (flowing: petals drifting down from a tree, turning as they fall), `butterfly` (flowing: a pair
   with beating wings, for `throw`), `ribbons` (flowing: streamers tied along a branch) and `grave`
   (a flower grave).
+- Props `begonia` (white crab-apples in a pot), `incense` (a stick in a burner; `h` is how much is
+  left, so drawing it again shorter shows time running out) and `poem` (a written sheet, for
+  `throw`).
 - A `verse` with no Chinese characters in it, such as an English translation, runs across unless
   the step sets `across`.
 

@@ -87,6 +87,16 @@ export const CAST = {
     },
     costume: { hat: 'updo', robe: 'skirt', gear: 'brush' },
   },
+  liwan: {
+    name: { en: 'Li Wan', 'zh-Hant': '李紈', 'zh-Hans': '李纨' },
+    alias: { en: 'the Old Farmer of Paddy Sweet', 'zh-Hant': '稻香老農', 'zh-Hans': '稻香老农' },
+    note: {
+      en: 'Baoyu’s widowed sister-in-law, quiet and kind, who looks after the girls and judges the poetry club.',
+      'zh-Hant': '寶玉嘅大嫂，守寡帶住個仔，為人好好，照顧住班妹妹，詩社就係佢做社長同評判。',
+      'zh-Hans': '宝玉的寡嫂，槁木死灰一般，只知侍亲养子，陪侍小姑等针黹诵读。海棠社社长。',
+    },
+    costume: { hat: 'bun', robe: 'skirt', gear: 'book' },
+  },
   xiangyun: {
     name: { en: 'Shi Xiangyun', 'zh-Hant': '史湘雲', 'zh-Hans': '史湘云' },
     alias: { en: 'the Old Friend of the Dawn Clouds', 'zh-Hant': '枕霞舊友', 'zh-Hans': '枕霞旧友' },

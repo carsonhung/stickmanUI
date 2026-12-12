@@ -27,7 +27,9 @@ house, mostly girls and women, so:
 - Choose gentle moods: `calm`, `warm`, `sad`, `comic` and `mystery` carry most pages; keep
   `march`, `battle` and `heroic` for the rare scene that needs them.
 - 繁中 is told as for the 三國演義 books, as a Hong Kong parent at bedtime; 简中 keeps to the
-  novel's own words.
+  novel's own words. Make it sound like Hong Kong, not written Chinese with 嘅 swapped in: end
+  sentences with particles (喎、囉、㗎嘛、吖、啫、咋), use the words people say (琴晚, 亂噏, 扯晒火,
+  蛇王, 包尾, 靜雞雞, 講拜拜, 早唞), and speak to the child (你估吓……, 係咪好犀利呀？).
 - A poem the characters write or sing goes on the picture with `verse`: the novel's lines in
   Chinese, read top to bottom, and two short lines of plain English, which run across. Keep the
   English short, or it reaches down to the figures.

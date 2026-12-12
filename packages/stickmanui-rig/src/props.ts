@@ -376,6 +376,34 @@ export const PROPS = {
     }
     return d;
   },
+  // White crab-apple (白海棠) in a pot: a rimmed pot, stems and five-petalled blossoms.
+  begonia: () => {
+    const blossom = (x: number, y: number) => {
+      let d = circle(x, y, 1.5);
+      for (let i = 0; i < 5; i += 1) {
+        const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+        d += circle(+(x + Math.cos(a) * 4.5).toFixed(1), +(y + Math.sin(a) * 4.5).toFixed(1), 3);
+      }
+      return d;
+    };
+    return (
+      'M-16 -22L16 -22M-14 -22L-11 0L11 0L14 -22M-13 -16L13 -16' +
+      'M-4 -22L-14 -44M0 -22L2 -58M4 -22L16 -40M-8 -32L-20 -34M2 -42L10 -50' +
+      blossom(-15, -49) + blossom(2, -63) + blossom(17, -45) + blossom(-21, -35) + blossom(11, -53)
+    );
+  },
+  // A stick of incense in a three-legged burner, with a wisp at its tip. `h` is how much of the
+  // stick is left (default 40): draw it again shorter to show time running out.
+  incense: (o) => {
+    const top = -14 - (o.h ?? 40);
+    return (
+      'M-14 -14L14 -14M-12 -14C-12 -2 12 -2 12 -14M-7 -4L-10 0M7 -4L10 0M0 -3L0 0' +
+      `M0 -14L0 ${top}` +
+      `M0 ${top - 3}C-5 ${top - 9} 5 ${top - 15} 0 ${top - 21}C-4 ${top - 26} 3 ${top - 30} 0 ${top - 34}`
+    );
+  },
+  // A sheet with a poem on it, written in columns.
+  poem: () => 'M-10 -28L10 -28L10 0L-10 0ZM6 -24L6 -6M2 -24L2 -10M-2 -24L-2 -4M-6 -24L-6 -14',
   // A folding screen (屏風): four panels with a branch of plum blossom painted across them.
   screen: (o) => {
     const w = o.w ?? 160;

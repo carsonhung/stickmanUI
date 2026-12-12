@@ -1,6 +1,7 @@
 import type { Story } from 'stickmanui-rig';
 import { DAIYU_ARRIVES } from './01-daiyu-arrives';
 import { BURYING_THE_BLOSSOMS } from './02-burying-the-blossoms';
+import { CRAB_APPLE_CLUB } from './03-crab-apple-club';
 import type { CastId } from './cast';
 
 export { CAST, type CastId, type Character } from './cast';
@@ -63,10 +64,11 @@ export const BOOKS: Book[] = [
     title: { en: 'The Crab-Apple Poetry Club', 'zh-Hant': '海棠詩社', 'zh-Hans': '海棠诗社' },
     blurb: {
       en: 'Tanchun starts a poetry club. Everyone picks a pen name, and they all write about the white crab-apple flower.',
-      'zh-Hant': '探春搞咗個詩社，個個改個雅號，一齊寫白海棠。',
+      'zh-Hant': '探春搞咗個詩社，個個改個雅號，仲要趕住喺一支香燒完之前寫好白海棠。',
       'zh-Hans': '秋爽斋偶结海棠社，众人各起别号，咏白海棠。',
     },
     cover: ['tanchun', 'baochai', 'daiyu'],
+    story: CRAB_APPLE_CLUB,
   },
   {
     n: 4,
