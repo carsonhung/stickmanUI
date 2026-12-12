@@ -2,7 +2,8 @@ import { type Story, CLIPS, figureSVG, injectBoil, mountFigure, pick, renderComi
 import { TEXT, type Locale } from './i18n';
 import { mountPoseEditor } from './pose-editor';
 import { THE_GAP } from './story-data';
-import { CAST, PEACH_GARDEN_OATH } from '../../stories/peach-garden-oath';
+import { PEACH_GARDEN_OATH } from '../../stories/sango/01-peach-garden-oath';
+import { CAST } from '../../stories/sango/cast';
 
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel)!;
 const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
@@ -222,6 +223,8 @@ mountPoseEditor($('[data-pose-editor]'), t);
 
 function applyLang(next: Locale) {
   lang = next;
+  // Shared with the 三國演義 books page, so the language follows the reader across pages.
+  localStorage.setItem('stickmanui-lang', next);
   document.documentElement.lang = next;
   $$('[data-lang]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.lang === next)));
   $$('[data-i18n]').forEach((n) => (n.textContent = t(n.dataset.i18n!)));
@@ -236,6 +239,8 @@ function applyLang(next: Locale) {
   if (!comicHost.hidden) void renderComic(story, comicHost, lang, { cols: 2 });
 }
 $$('[data-lang]').forEach((b) => b.addEventListener('click', () => applyLang(b.dataset.lang as Locale)));
+const savedLang = localStorage.getItem('stickmanui-lang') as Locale | null;
+if (savedLang && savedLang !== 'en' && savedLang in TEXT) applyLang(savedLang);
 
 $$('[data-theme-group] button').forEach((b) =>
   b.addEventListener('click', () => {

@@ -1,5 +1,10 @@
 # stickmanui-rig changelog
 
+## 0.5.0
+
+- Hat `plumes`: a helmet with two long pheasant feathers.
+- Gear `halberd`: a straight point with a crescent blade either side.
+
 ## 0.4.0
 
 - Costumes: `costume: { hat, beard, gear, gearB }` on `addActor()`, `mountFigure()`, `figureSVG()`

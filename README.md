@@ -12,9 +12,9 @@ The design brief is [docs/BRIEF.md](docs/BRIEF.md).
 | Package | What it is |
 | --- | --- |
 | `packages/stickmanui-css` | Tokens, type and one CSS file per component (`sk-btn`, `sk-card`, `sk-tabs`, `sk-switch`, `sk-check`, `sk-input`, `sk-progress`, `sk-stepper`, `sk-badge`, `sk-alert`, `sk-toast`, `sk-tooltip`, `sk-dialog`, `sk-bubble`, `sk-stage`, `sk-comic`, `sk-spinner`, `sk-quest`, `sk-versus` and more). Light paper and `data-sk-theme="chalk"`. |
-| `packages/stickmanui-rig` | Dependency-free TypeScript: a stick-figure skeleton seen side-on or from the front, 19 clips (idle, walk, run, jump, wave, cheer, think, sit, fall, point, push, shrug, draw, bow, salute, kneel, toast, guard, strike), costumes (hats, beards and held gear: glaive, spear, sword, fan, cup, banner), 27 line props, a `Stage` with speech bubbles and a camera, a beat-by-beat `StoryPlayer`, and `renderComic()` to turn a story into a strip, and `aim()` to pose a figure by moving a joint. |
-| `stories` | Stories as data, one file each. First: 桃園結義 (The Oath of the Peach Garden), chapter 1 of 三國演義. |
-| `demo` | One page on port 5396: the stories "The Gap" and 桃園結義, the rig playground with costumes, a pose editor that exports clips, and every component, in English, 繁中 (Cantonese) and 简中. |
+| `packages/stickmanui-rig` | Dependency-free TypeScript: a stick-figure skeleton seen side-on or from the front, 19 clips (idle, walk, run, jump, wave, cheer, think, sit, fall, point, push, shrug, draw, bow, salute, kneel, toast, guard, strike), costumes (hats, beards and held gear: glaive, spear, halberd, sword, fan, cup, banner), 27 line props, a `Stage` with speech bubbles and a camera, a beat-by-beat `StoryPlayer`, and `renderComic()` to turn a story into a strip, and `aim()` to pose a figure by moving a joint. |
+| `stories` | Stories as data, one file each. `stories/sango` is 三國演義 as a series of animated books: the cast, the list of books, and Book 1, 桃園結義. |
+| `demo` | Two pages on port 5396. `sango.html` is the 三國演義 bookshelf: covers, pages that animate as you turn them, and the cast. `index.html` shows the stories "The Gap" and 桃園結義, the rig playground with costumes, a pose editor that exports clips, and every component, in English, 繁中 (Cantonese) and 简中. |
 
 ## Use
 

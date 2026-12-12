@@ -1,0 +1,113 @@
+import type { Story } from 'stickmanui-rig';
+import { PEACH_GARDEN_OATH } from './01-peach-garden-oath';
+import type { CastId } from './cast';
+
+export { CAST, type CastId, type Character } from './cast';
+
+type T = Record<'en' | 'zh-Hant' | 'zh-Hans', string>;
+
+export interface Book {
+  /** Book number in the series. */
+  n: number;
+  /** The novel's chapters (回) this book retells. */
+  chapters: [number, number?];
+  title: T;
+  /** One line for the shelf and the cover. */
+  blurb: T;
+  /** Who is on the cover. */
+  cover: CastId[];
+  /** Missing until the book is written: it shows on the shelf as coming soon. */
+  story?: Story;
+}
+
+export const SERIES = {
+  title: { en: 'Romance of the Three Kingdoms', 'zh-Hant': '三國演義', 'zh-Hans': '三国演义' } as T,
+  subtitle: { en: 'An animated book in lines', 'zh-Hant': '一筆一劃動畫書', 'zh-Hans': '一笔一划动画书' } as T,
+  opening: {
+    en: 'The empire, long divided, must unite; long united, must divide.',
+    'zh-Hant': '話說天下大勢，分久必合，合久必分。',
+    'zh-Hans': '话说天下大势，分久必合，合久必分。',
+  } as T,
+};
+
+// In story order. Add a book by writing its story file and setting `story` here.
+export const BOOKS: Book[] = [
+  {
+    n: 1,
+    chapters: [1],
+    title: { en: 'The Oath of the Peach Garden', 'zh-Hant': '桃園結義', 'zh-Hans': '桃园结义' },
+    blurb: {
+      en: 'Three strangers meet over a recruiting notice and swear to be brothers.',
+      'zh-Hant': '一張榜文，三個陌生人，結為異姓兄弟。',
+      'zh-Hans': '一张榜文，三个陌生人，结为异姓兄弟。',
+    },
+    cover: ['guan', 'liu', 'zhang'],
+    story: PEACH_GARDEN_OATH,
+  },
+  {
+    n: 2,
+    chapters: [5],
+    title: { en: 'Three Heroes Against Lü Bu', 'zh-Hant': '三英戰呂布', 'zh-Hans': '三英战吕布' },
+    blurb: {
+      en: 'At Hulao Pass, the brothers take on the fiercest warrior alive, together.',
+      'zh-Hant': '虎牢關前，三兄弟合戰天下第一猛將。',
+      'zh-Hans': '虎牢关前，三兄弟合战天下第一猛将。',
+    },
+    cover: ['zhang', 'lu', 'guan'],
+  },
+  {
+    n: 3,
+    chapters: [37, 38],
+    title: { en: 'Three Visits to the Thatched Cottage', 'zh-Hant': '三顧茅廬', 'zh-Hans': '三顾茅庐' },
+    blurb: {
+      en: 'Liu Bei calls three times on a hermit in the hills: Zhuge Liang.',
+      'zh-Hant': '劉備三上隆中，請出臥龍諸葛亮。',
+      'zh-Hans': '刘备三上隆中，请出卧龙诸葛亮。',
+    },
+    cover: ['liu', 'zhuge'],
+  },
+  {
+    n: 4,
+    chapters: [41],
+    title: { en: 'Alone Through the Army at Changban', 'zh-Hant': '長坂坡', 'zh-Hans': '长坂坡' },
+    blurb: {
+      en: 'Zhao Yun rides back into Cao Cao’s army for Liu Bei’s infant son.',
+      'zh-Hant': '趙子龍單騎救主，七進七出。',
+      'zh-Hans': '赵子龙单骑救主，七进七出。',
+    },
+    cover: ['zhao', 'cao'],
+  },
+  {
+    n: 5,
+    chapters: [46],
+    title: { en: 'Borrowing Arrows with Straw Boats', 'zh-Hant': '草船借箭', 'zh-Hans': '草船借箭' },
+    blurb: {
+      en: 'Asked for a hundred thousand arrows in ten days, Zhuge Liang needs three, and some fog.',
+      'zh-Hant': '十日要十萬枝箭，孔明只要三日，同一場大霧。',
+      'zh-Hans': '十日要十万支箭，孔明只要三日，和一场大雾。',
+    },
+    cover: ['zhuge', 'zhou'],
+  },
+  {
+    n: 6,
+    chapters: [49, 50],
+    title: { en: 'Fire at Red Cliffs', 'zh-Hant': '火燒赤壁', 'zh-Hans': '火烧赤壁' },
+    blurb: {
+      en: 'An east wind, a chained fleet and one spark decide the three kingdoms.',
+      'zh-Hant': '東風一起，連環戰船付諸一炬。',
+      'zh-Hans': '东风一起，连环战船付诸一炬。',
+    },
+    cover: ['zhou', 'cao', 'sun'],
+  },
+  {
+    n: 7,
+    chapters: [95],
+    title: { en: 'The Empty City', 'zh-Hant': '空城計', 'zh-Hans': '空城计' },
+    blurb: {
+      en: 'No army left, the gates wide open, and Zhuge Liang playing the zither on the wall.',
+      'zh-Hant': '城中無兵，四門大開，孔明城樓撫琴。',
+      'zh-Hans': '城中无兵，四门大开，孔明城楼抚琴。',
+    },
+    cover: ['zhuge'],
+  },
+];

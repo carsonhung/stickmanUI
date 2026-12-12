@@ -68,8 +68,8 @@ as the end of `fall`, read best side-on.
 
 Characters are told apart by what they wear and hold, not by colour or fill: a hat, a beard and
 something in each hand, a few strokes each, worked out from the joints so they follow every pose
-and view. Hats: topknot, scholar's cap, official's crown, helmet, headband. Beards: long, spiky,
-whiskers. Gear: glaive, spear, sword, feather fan, cup, banner. A fist grips across the forearm,
+and view. Hats: topknot, scholar's cap, official's crown, helmet, headband, plumed helmet. Beards: long, spiky,
+whiskers. Gear: glaive, spear, halberd, sword, feather fan, cup, banner. A fist grips across the forearm,
 so a held thing runs perpendicular to it: pole arms lean toward upright, blades sit between, and
 a cup stays level. Hats and beards use the thin pen; gear the regular one, drawn behind the body
 when it is in the back hand.
@@ -81,6 +81,14 @@ drawings (tree, door, box, ball, sign, bridge, cloud, sun) that draw on and eras
 list of beats; each beat runs its actions together (enter, move, play a clip, say, draw a prop,
 pan) and then waits for the reader. Back steps replay instantly to the previous beat, so a story
 can be scrubbed like a comic. Comic panels (`.sk-comic`) lay out still frames of the same stage.
+
+## Animated books
+
+A book is a story read a page at a time: one beat per page, the picture animating above and the
+beat's caption set below it as the page's words, in the hand font. A cover opens it (title, the
+chapters it retells, the characters on it), a page slides in when turned, and an end page leads
+to the next book. The shelf shows every book in the series; ones not yet drawn sit there dashed,
+marked coming soon. The first series is 三國演義 (`demo/sango.html`).
 
 ## Motion
 

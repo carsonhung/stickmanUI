@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>三國演義 · Romance of the Three Kingdoms in lines</title>
+    <meta name="description" content="Romance of the Three Kingdoms as a series of animated books, drawn in lines with stickmanUI. English, 繁中 and 简中." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body class="sk-paper min-h-screen">
+    <main class="mx-auto flex max-w-5xl flex-col gap-10 px-6 py-8">
+      <header class="flex flex-wrap items-center justify-between gap-4">
+        <a class="sk-btn sk-btn-ghost sk-btn-sm" href="./" data-t="kit">← stickmanUI</a>
+        <div class="sk-tabs" role="tablist" aria-label="Language" data-lang-tabs>
+          <button class="sk-tab" role="tab" aria-selected="true" data-lang="en" lang="en">English</button>
+          <button class="sk-tab" role="tab" aria-selected="false" data-lang="zh-Hant" lang="zh-Hant">繁中</button>
+          <button class="sk-tab" role="tab" aria-selected="false" data-lang="zh-Hans" lang="zh-Hans">简中</button>
+        </div>
+      </header>
+
+      <!-- The shelf: every book in the series, then the cast. -->
+      <div class="flex flex-col gap-12" data-view="shelf">
+        <section class="flex flex-col items-center gap-3 text-center">
+          <span class="flex justify-center" data-hero></span>
+          <h1 class="sk-display m-0" data-series-title>Romance of the Three Kingdoms</h1>
+          <p class="sk-heading m-0" data-series-subtitle>An animated book in lines</p>
+          <p class="sk-hint m-0 max-w-xl" data-series-opening></p>
+        </section>
+
+        <section class="flex flex-col gap-4" aria-labelledby="shelf-h">
+          <h2 class="sk-title m-0" id="shelf-h" data-t="shelf">The books</h2>
+          <div class="sango-shelf" data-shelf></div>
+        </section>
+
+        <section class="flex flex-col gap-4" aria-labelledby="cast-h">
+          <h2 class="sk-title m-0" id="cast-h" data-t="cast">Who’s who</h2>
+          <p class="sk-hint m-0" data-t="castHint">Everyone is one pen: tell them apart by hat, beard and what they carry.</p>
+          <div class="sango-cast" data-cast></div>
+        </section>
+      </div>
+
+      <!-- One book: its cover, then a page per beat, then the end. -->
+      <div class="flex flex-col gap-4" data-view="book" hidden>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button class="sk-btn sk-btn-ghost sk-btn-sm" type="button" data-to-shelf data-t="toShelf">← All books</button>
+          <div class="sk-segmented" role="group" aria-label="View" data-mode-group>
+            <button type="button" aria-pressed="true" data-mode="read" data-t="read">Read</button>
+            <button type="button" aria-pressed="false" data-mode="pages" data-t="allPages">All pages</button>
+          </div>
+        </div>
+
+        <article class="sango-book" data-book>
+          <div class="sango-cover" data-cover>
+            <p class="sk-label m-0" data-cover-number></p>
+            <h1 class="sk-display m-0" data-cover-title></h1>
+            <p class="sk-hint m-0" data-cover-chapters></p>
+            <div class="sango-cover-cast" data-cover-cast></div>
+            <p class="m-0 max-w-md" data-cover-blurb></p>
+            <button class="sk-btn sk-btn-primary" type="button" data-open data-t="open">Open the book</button>
+          </div>
+
+          <div class="sango-page" data-page hidden>
+            <div data-stage></div>
+            <p class="sango-text" data-text></p>
+            <div class="sk-stage-bar">
+              <button class="sk-btn sk-btn-sm" type="button" data-prev data-t="prevPage">Back</button>
+              <span class="sk-stage-count" data-count></span>
+              <button class="sk-btn sk-btn-primary sk-btn-sm" type="button" data-next>Turn the page</button>
+            </div>
+          </div>
+
+          <div class="sango-cover" data-end hidden>
+            <p class="sk-display m-0" data-t="theEnd">The end</p>
+            <p class="sk-hint m-0" data-end-note></p>
+            <div class="flex flex-wrap justify-center gap-3">
+              <button class="sk-btn" type="button" data-again data-t="again">Read again</button>
+              <button class="sk-btn sk-btn-primary" type="button" data-next-book></button>
+            </div>
+          </div>
+        </article>
+        <p class="sk-hint m-0" data-hint data-t="hint">Click the picture, press Space or → to turn the page. ← goes back.</p>
+
+        <div data-all-pages hidden></div>
+      </div>
+    </main>
+    <script type="module" src="/src/sango.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,222 @@
+// 三國演義 as a series of animated books: a shelf of volumes, then each book read page by page.
+// A page is one beat of the book's story: the picture animates, the words sit underneath.
+import { figureSVG, pick, renderComic, Stage, StoryPlayer, type ClipName } from 'stickmanui-rig';
+import { BOOKS, CAST, SERIES, type Book, type CastId, type Character } from '../../stories/sango';
+
+type Locale = 'en' | 'zh-Hant' | 'zh-Hans';
+
+const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel)!;
+const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
+
+// Cantonese in 繁中, as in the rest of the demo.
+const TEXT: Record<Locale, Record<string, string>> = {
+  en: {
+    kit: '← stickmanUI', shelf: 'The books', cast: 'Who’s who', castHint: 'Everyone is one pen: tell them apart by hat, beard and what they carry.',
+    toShelf: '← All books', read: 'Read', allPages: 'All pages', open: 'Open the book', prevPage: 'Back', nextPage: 'Turn the page', lastPage: 'Close the book',
+    theEnd: 'The end', again: 'Read again', nextBook: 'Next: {t}', soon: 'Coming soon', readBook: 'Read', book: 'Book {n}',
+    chapter: 'Chapter {a}', chapters: 'Chapters {a}–{b}', pageOf: 'Page {i} of {n}', endNote: 'Book {n} of {total}. More are on the shelf, being drawn.',
+    hint: 'Click the picture, press Space or → to turn the page. ← goes back.', courtesy: 'also called {s}',
+  },
+  'zh-Hant': {
+    kit: '← stickmanUI', shelf: '書架', cast: '人物', castHint: '人人都係一枝筆畫出嚟：睇頂帽、把鬚同手上拎住乜嘢就分得出。',
+    toShelf: '← 返書架', read: '睇書', allPages: '全部頁', open: '打開本書', prevPage: '上一頁', nextPage: '揭頁', lastPage: '合埋本書',
+    theEnd: '完', again: '再睇一次', nextBook: '下一本：{t}', soon: '即將出版', readBook: '睇', book: '第{n}冊',
+    chapter: '第{a}回', chapters: '第{a}至{b}回', pageOf: '第{i}頁，共{n}頁', endNote: '全套第{n}冊，共{total}冊。其餘幾本仲畫緊。',
+    hint: '撳幅畫、空白鍵或者 → 揭頁，← 返轉頭。', courtesy: '字{s}',
+  },
+  'zh-Hans': {
+    kit: '← stickmanUI', shelf: '书架', cast: '人物', castHint: '人人都是一支笔画出来的：看帽子、胡子和手上拿着什么就能分辨。',
+    toShelf: '← 回书架', read: '阅读', allPages: '全部页面', open: '打开这本书', prevPage: '上一页', nextPage: '翻页', lastPage: '合上书',
+    theEnd: '完', again: '再读一遍', nextBook: '下一本：{t}', soon: '即将出版', readBook: '阅读', book: '第{n}册',
+    chapter: '第{a}回', chapters: '第{a}至{b}回', pageOf: '第{i}页，共{n}页', endNote: '全套第{n}册，共{total}册。其余几本正在绘制中。',
+    hint: '点击画面、按空格键或 → 翻页，← 返回。', courtesy: '字{s}',
+  },
+};
+
+const NUM_HANT = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+const KEY = 'stickmanui-lang';
+let lang: Locale = (localStorage.getItem(KEY) as Locale) || 'en';
+const t = (key: string, vars: Record<string, string | number> = {}) =>
+  (TEXT[lang][key] ?? TEXT.en[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
+/** Chinese numerals for book and chapter numbers in 繁中 and 简中 (up to 99). */
+const num = (n: number) => {
+  if (lang === 'en') return String(n);
+  if (n <= 10) return NUM_HANT[n];
+  const tens = Math.floor(n / 10);
+  return `${tens > 1 ? NUM_HANT[tens] : ''}十${NUM_HANT[n % 10]}`;
+};
+const chapterLabel = (b: Book) =>
+  b.chapters[1] ? t('chapters', { a: num(b.chapters[0]), b: num(b.chapters[1]) }) : t('chapter', { a: num(b.chapters[0]) });
+
+/** A character drawn on their own, in costume. */
+const portrait = (id: CastId, clip: ClipName = 'guard', facing: 0 | 1 | -1 = 0) =>
+  figureSVG(clip, { face: 'calm', facing, costume: CAST[id].costume, label: pick(CAST[id].name, lang) }).replace(
+    'class="sk-svg sk-figure"',
+    `class="sk-svg sango-figure${(CAST[id] as Character).tone === 'accent' ? ' text-sk-accent' : ''}"`,
+  );
+
+// ---------------------------------------------------------------- shelf
+
+function renderShelf() {
+  $('[data-hero]').innerHTML = portrait('liu', 'salute', 1);
+  $('[data-series-title]').textContent = pick(SERIES.title, lang);
+  $('[data-series-subtitle]').textContent = pick(SERIES.subtitle, lang);
+  $('[data-series-opening]').textContent = pick(SERIES.opening, lang);
+  $('[data-shelf]').innerHTML = BOOKS.map((b) => {
+    const ready = !!b.story;
+    return `<a class="sango-spine${ready ? '' : ' is-soon'}" ${ready ? `href="#book-${b.n}"` : 'aria-disabled="true"'}>
+      <span class="sk-label">${t('book', { n: num(b.n) })} · ${chapterLabel(b)}</span>
+      <span class="sango-spine-cast">${b.cover.map((id) => portrait(id)).join('')}</span>
+      <strong class="sk-heading">${pick(b.title, lang)}</strong>
+      <span class="sk-hint">${pick(b.blurb, lang)}</span>
+      ${ready ? `<span class="sk-btn sk-btn-sm sk-btn-primary self-start">${t('readBook')}</span>` : `<span class="sk-badge self-start">${t('soon')}</span>`}
+    </a>`;
+  }).join('');
+  $('[data-cast]').innerHTML = (Object.keys(CAST) as CastId[])
+    .map(
+      (id) => `<div class="sango-person">
+        ${portrait(id, 'guard', 1)}
+        <div class="flex flex-col gap-1">
+          <strong class="sk-heading">${pick(CAST[id].name, lang)}</strong>
+          <span class="sk-label">${t('courtesy', { s: pick(CAST[id].style, lang) })}</span>
+          <span class="sk-hint">${pick(CAST[id].note, lang)}</span>
+        </div>
+      </div>`,
+    )
+    .join('');
+}
+
+// ---------------------------------------------------------------- book
+
+const stageHost = $('[data-stage]');
+const stage = new Stage(stageHost, { width: 800, height: 340, groundY: 300, label: 'Book page' });
+let book: Book | null = null;
+let player: StoryPlayer | null = null;
+const page = $('[data-page]');
+
+type Part = 'cover' | 'page' | 'end';
+function show(part: Part) {
+  $('[data-cover]').hidden = part !== 'cover';
+  page.hidden = part !== 'page';
+  $('[data-end]').hidden = part !== 'end';
+  $('[data-hint]').hidden = part !== 'page';
+}
+
+function renderCover(b: Book) {
+  $('[data-cover-number]').textContent = `${pick(SERIES.title, lang)} · ${t('book', { n: num(b.n) })}`;
+  $('[data-cover-title]').textContent = pick(b.title, lang);
+  $('[data-cover-chapters]').textContent = chapterLabel(b);
+  $('[data-cover-cast]').innerHTML = b.cover.map((id) => portrait(id)).join('');
+  $('[data-cover-blurb]').textContent = pick(b.blurb, lang);
+  const next = BOOKS.find((x) => x.n === b.n + 1);
+  const nb = $<HTMLButtonElement>('[data-next-book]');
+  nb.hidden = !next;
+  if (next) {
+    nb.textContent = next.story ? t('nextBook', { t: pick(next.title, lang) }) : `${t('nextBook', { t: pick(next.title, lang) })} · ${t('soon')}`;
+    nb.disabled = !next.story;
+  }
+  $('[data-end-note]').textContent = t('endNote', { n: num(b.n), total: num(BOOKS.length) });
+}
+
+function openBook(b: Book) {
+  player?.stop();
+  book = b;
+  stage.clear();
+  player = new StoryPlayer(stage, b.story!, {
+    lang: () => lang,
+    onBeat: (i, total) => {
+      $('[data-count]').textContent = t('pageOf', { i: num(i + 1), n: num(total) });
+      $('[data-text]').textContent = pick(b.story!.beats[i].caption, lang);
+      $<HTMLButtonElement>('[data-prev]').disabled = i === 0;
+      $('[data-next]').textContent = i === total - 1 ? t('lastPage') : t('nextPage');
+      // A page turn: the new page slides in, unless motion is reduced.
+      page.classList.remove('is-turning');
+      void page.offsetWidth;
+      page.classList.add('is-turning');
+    },
+  });
+  renderCover(b);
+  setMode('read');
+  show('cover');
+}
+
+const turn = () => {
+  if (!player) return;
+  if (player.index === player.total - 1 && !player.playing) {
+    player.stop();
+    show('end');
+    return;
+  }
+  void player.next();
+};
+$('[data-open]').addEventListener('click', () => {
+  show('page');
+  void player?.goto(0);
+});
+$('[data-next]').addEventListener('click', turn);
+stageHost.addEventListener('click', turn);
+$('[data-prev]').addEventListener('click', () => void player?.prev());
+$('[data-again]').addEventListener('click', () => {
+  show('page');
+  void player?.goto(0);
+});
+$('[data-next-book]').addEventListener('click', () => {
+  if (book) location.hash = `book-${book.n + 1}`;
+});
+$('[data-to-shelf]').addEventListener('click', () => (location.hash = ''));
+document.addEventListener('keydown', (e) => {
+  if (page.hidden || /INPUT|TEXTAREA|SELECT|BUTTON/.test((e.target as HTMLElement).tagName)) return;
+  if (e.key === 'ArrowRight' || e.key === ' ') {
+    e.preventDefault();
+    turn();
+  } else if (e.key === 'ArrowLeft') {
+    e.preventDefault();
+    void player?.prev();
+  }
+});
+
+const allPages = $('[data-all-pages]');
+function setMode(mode: 'read' | 'pages') {
+  $$('[data-mode-group] button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.mode === mode)));
+  $('[data-book]').hidden = mode !== 'read';
+  allPages.hidden = mode !== 'pages';
+  if (mode === 'pages') {
+    $('[data-hint]').hidden = true;
+    if (book?.story) void renderComic(book.story, allPages, lang, { cols: 2 });
+  } else if (!page.hidden) $('[data-hint]').hidden = false;
+}
+$$('[data-mode-group] button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode as 'read' | 'pages')));
+
+// ---------------------------------------------------------------- routes and language
+
+function route() {
+  const m = /^#book-(\d+)$/.exec(location.hash);
+  const b = m ? BOOKS.find((x) => x.n === Number(m[1]) && x.story) : undefined;
+  $('[data-view="shelf"]').hidden = !!b;
+  $('[data-view="book"]').hidden = !b;
+  if (b) openBook(b);
+  else {
+    player?.stop();
+    book = null;
+  }
+  window.scrollTo({ top: 0 });
+}
+window.addEventListener('hashchange', route);
+
+function applyLang(next: Locale) {
+  lang = next;
+  localStorage.setItem(KEY, next);
+  document.documentElement.lang = next;
+  $$('[data-lang]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.lang === next)));
+  $$('[data-t]').forEach((n) => (n.textContent = t(n.dataset.t!)));
+  renderShelf();
+  if (book) {
+    renderCover(book);
+    if (!page.hidden && player && player.index >= 0) void player.goto(player.index, false);
+    if (!allPages.hidden && book.story) void renderComic(book.story, allPages, lang, { cols: 2 });
+  }
+}
+$$('[data-lang]').forEach((b) => b.addEventListener('click', () => applyLang(b.dataset.lang as Locale)));
+
+applyLang(lang);
+route();

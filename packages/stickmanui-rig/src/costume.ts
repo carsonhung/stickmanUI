@@ -4,12 +4,14 @@
 import { type Facing, type Joints, type Point } from './skeleton.js';
 
 /** topknot: a hair bun. scholar: a soft cloth cap with a ribbon. crown: an official's cap with a
- * flat board. helmet: a domed helmet with a crest. band: a headband tied at the back. */
-export type Hat = 'none' | 'topknot' | 'scholar' | 'crown' | 'helmet' | 'band';
+ * flat board. helmet: a domed helmet with a crest. band: a headband tied at the back. plumes: a helmet
+ * with two long pheasant feathers sweeping back. */
+export type Hat = 'none' | 'topknot' | 'scholar' | 'crown' | 'helmet' | 'band' | 'plumes';
 /** long: a long flowing beard. spiky: short bristles round the jaw. whiskers: a thin moustache and goatee. */
 export type Beard = 'none' | 'long' | 'spiky' | 'whiskers';
-/** glaive: a long pole with a curved blade. spear: a long pole with a wavy point. flag: a war banner. */
-export type Gear = 'none' | 'glaive' | 'spear' | 'sword' | 'fan' | 'cup' | 'flag';
+/** glaive: a long pole with a curved blade. spear: a long pole with a wavy point. halberd: a straight
+ * point with a crescent blade either side. flag: a war banner. */
+export type Gear = 'none' | 'glaive' | 'spear' | 'halberd' | 'sword' | 'fan' | 'cup' | 'flag';
 
 export interface Costume {
   hat?: Hat;
@@ -20,9 +22,9 @@ export interface Costume {
   gearB?: Gear;
 }
 
-export const HATS = ['none', 'topknot', 'scholar', 'crown', 'helmet', 'band'] as const satisfies readonly Hat[];
+export const HATS = ['none', 'topknot', 'scholar', 'crown', 'helmet', 'band', 'plumes'] as const satisfies readonly Hat[];
 export const BEARDS = ['none', 'long', 'spiky', 'whiskers'] as const satisfies readonly Beard[];
-export const GEAR = ['none', 'glaive', 'spear', 'sword', 'fan', 'cup', 'flag'] as const satisfies readonly Gear[];
+export const GEAR = ['none', 'glaive', 'spear', 'halberd', 'sword', 'fan', 'cup', 'flag'] as const satisfies readonly Gear[];
 
 type V = Point;
 const f = (n: number) => Math.round(n * 10) / 10;
@@ -71,6 +73,16 @@ function hatPath(j: Joints, hat: Hat, facing: Facing): string {
         M(at(c, [up, 11]), at(c, [up, 17])) +
         Q(at(c, [up, 17]), at(c, [up, 21], side ? [fwd, -4] : [r, 0]), at(c, [up, 19], side ? [fwd, -9] : [r, 0]))
       );
+    case 'plumes': {
+      // Two feathers rise from the crown and arc back (side-on) or out to both sides (front).
+      const back = side ? fwd : r;
+      const feather = (k: number, lift: number) =>
+        Q(at(c, [up, 10], [back, k * -1]), at(c, [up, 34 + lift], [back, k * -6]), at(c, [up, 22 + lift], [back, k * -26]));
+      return (
+        Q(at(c, [up, 1], [r, -10.5]), at(c, [up, 21]), at(c, [up, 1], [r, 10.5])) +
+        (side ? feather(1, 0) + feather(0.7, 6) : feather(1, 0) + feather(-1, 0))
+      );
+    }
     case 'band':
       return (
         M(at(c, [up, 3.5], [r, -8.3]), at(c, [up, 3.5], [r, 8.3])) +
@@ -175,6 +187,11 @@ function gearPath(elbow: V, hand: V, gear: Gear, s: 1 | -1): string {
       M(at(B, [q, -3.5]), at(B, [q, 3.5])) +
       Q(at(B, [p, -1]), at(B, [p, -6], [q, -6]), at(B, [p, -11], [q, -3]))
     );
+  }
+  if (gear === 'halberd') {
+    const B = at(h, [p, 44]);
+    const blade = (k: number) => `M${pt(at(B, [p, 2]))}Q${pt(at(B, [p, 6], [q, 11 * k]))} ${pt(at(B, [p, 13], [q, 4 * k]))}`;
+    return M(at(h, [p, -28]), at(B, [p, 18])) + blade(1) + blade(-1) + M(at(B, [p, -1], [q, -4]), at(B, [p, -1], [q, 4]));
   }
   const T = at(h, [p, 88]);
   return M(at(h, [p, -14]), T, at(T, [q, -24]), at(T, [p, -17], [q, -24]), at(T, [p, -17]));

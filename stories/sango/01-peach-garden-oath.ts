@@ -1,14 +1,8 @@
-import type { Costume, Story } from 'stickmanui-rig';
+import type { Story } from 'stickmanui-rig';
+import { CAST } from './cast';
 
 // 三國演義 · 第一回「宴桃園豪傑三結義」, retold in nine beats. The novel is public domain; the lines
 // below follow it closely in 繁中 and 简中, with an English rendering.
-
-/** Who is who, by line alone: each brother has his own hat, beard and weapon. */
-export const CAST: Record<'liu' | 'guan' | 'zhang', { name: Record<string, string>; costume: Costume }> = {
-  liu: { name: { en: 'Liu Bei', 'zh-Hant': '劉備', 'zh-Hans': '刘备' }, costume: { hat: 'topknot', beard: 'whiskers' } },
-  guan: { name: { en: 'Guan Yu', 'zh-Hant': '關羽', 'zh-Hans': '关羽' }, costume: { hat: 'scholar', beard: 'long' } },
-  zhang: { name: { en: 'Zhang Fei', 'zh-Hant': '張飛', 'zh-Hans': '张飞' }, costume: { hat: 'band', beard: 'spiky' } },
-};
 
 export const PEACH_GARDEN_OATH: Story = {
   title: { en: 'The Oath of the Peach Garden', 'zh-Hant': '桃園結義', 'zh-Hans': '桃园结义' },
@@ -22,7 +16,7 @@ export const PEACH_GARDEN_OATH: Story = {
       },
       steps: [
         { draw: 'notice', kind: 'sign', x: 400, w: 80, text: { en: 'Recruits', 'zh-Hant': '招兵榜', 'zh-Hans': '招兵榜' } },
-        { enter: 'liu', name: CAST.liu.name, from: -60, x: 330, tone: 'accent', face: 'calm', costume: CAST.liu.costume },
+        { enter: 'liu', name: CAST.liu.name, from: -60, x: 330, tone: CAST.liu.tone, face: 'calm', costume: { ...CAST.liu.costume, gear: 'none', gearB: 'none' } },
         { play: 'liu', clip: 'think' },
         { face: 'liu', is: 'sad' },
         { say: 'liu', text: { en: '(sighs deeply)', 'zh-Hant': '（慨然長歎）', 'zh-Hans': '（慨然长叹）' }, style: 'thought' },
@@ -32,7 +26,7 @@ export const PEACH_GARDEN_OATH: Story = {
       caption: { en: 'A voice booms behind him.', 'zh-Hant': '隨後一人厲聲言曰——', 'zh-Hans': '随后一人厉声言曰——' },
       steps: [
         { hush: 'liu' },
-        { enter: 'zhang', name: CAST.zhang.name, from: 880, x: 540, clip: 'run', face: 'angry', costume: CAST.zhang.costume },
+        { enter: 'zhang', name: CAST.zhang.name, from: 880, x: 540, clip: 'run', face: 'angry', costume: { ...CAST.zhang.costume, gear: 'none' } },
         { play: 'zhang', clip: 'point' },
         {
           say: 'zhang',
@@ -90,7 +84,7 @@ export const PEACH_GARDEN_OATH: Story = {
         ],
         { turn: 'zhang', facing: -1 },
         { draw: 'jar', kind: 'jar', x: 350 },
-        { enter: 'guan', name: CAST.guan.name, from: 900, x: 600, face: 'calm', costume: CAST.guan.costume },
+        { enter: 'guan', name: CAST.guan.name, from: 900, x: 600, face: 'calm', costume: { ...CAST.guan.costume, gear: 'none' } },
         {
           say: 'guan',
           style: 'shout',
