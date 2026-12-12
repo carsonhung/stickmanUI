@@ -280,8 +280,14 @@ export class StoryPlayer {
     return Promise.resolve();
   }
 
-  prev() {
-    return this.goto(this.index - 1, false);
+  /** Back one beat. It lands finished, like a comic, unless `animate`, which plays it again. */
+  prev(animate = false) {
+    return this.goto(this.index - 1, animate);
+  }
+
+  /** Play the current beat again from its start, sound and all. */
+  replay() {
+    return this.goto(this.index);
   }
 
   restart() {
