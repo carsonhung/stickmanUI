@@ -1,5 +1,12 @@
 # stickmanui-css changelog
 
+## 0.2.0
+
+- Animated books (`components/book.css`): `.sk-shelf` of `.sk-spine` volumes (`.is-soon` for ones
+  not written yet), `.sk-book` with `.sk-cover`, `.sk-page` (`.is-turning` slides a page in;
+  `.sk-page-text` sets the words under the picture), and `.sk-cast` of `.sk-person` with
+  `.sk-portrait` figures. Page turns and hover lifts stop under reduced motion.
+
 ## 0.1.0
 
 - First release. Tokens (`--color-sk-*`, `--sk-stroke`, `--sk-motion-*`) with a light paper theme and

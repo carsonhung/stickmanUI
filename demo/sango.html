@@ -30,13 +30,13 @@
 
         <section class="flex flex-col gap-4" aria-labelledby="shelf-h">
           <h2 class="sk-title m-0" id="shelf-h" data-t="shelf">The books</h2>
-          <div class="sango-shelf" data-shelf></div>
+          <div class="sk-shelf" data-shelf></div>
         </section>
 
         <section class="flex flex-col gap-4" aria-labelledby="cast-h">
           <h2 class="sk-title m-0" id="cast-h" data-t="cast">Who’s who</h2>
           <p class="sk-hint m-0" data-t="castHint">Everyone is one pen: tell them apart by hat, beard and what they carry.</p>
-          <div class="sango-cast" data-cast></div>
+          <div class="sk-cast" data-cast></div>
         </section>
       </div>
 
@@ -44,25 +44,29 @@
       <div class="flex flex-col gap-4" data-view="book" hidden>
         <div class="flex flex-wrap items-center justify-between gap-3">
           <button class="sk-btn sk-btn-ghost sk-btn-sm" type="button" data-to-shelf data-t="toShelf">← All books</button>
+        <div class="flex flex-wrap items-center gap-4" data-sound-controls>
+          <label class="sk-field-row"><input type="checkbox" class="sk-switch" data-autoplay /><span data-t="autoplay">Autoplay</span></label>
+          <label class="sk-field-row"><input type="checkbox" class="sk-switch" data-sound /><span data-t="sound">Read aloud</span></label>
+        </div>
           <div class="sk-segmented" role="group" aria-label="View" data-mode-group>
             <button type="button" aria-pressed="true" data-mode="read" data-t="read">Read</button>
             <button type="button" aria-pressed="false" data-mode="pages" data-t="allPages">All pages</button>
           </div>
         </div>
 
-        <article class="sango-book" data-book>
-          <div class="sango-cover" data-cover>
+        <article class="sk-book" data-book>
+          <div class="sk-cover" data-cover>
             <p class="sk-label m-0" data-cover-number></p>
             <h1 class="sk-display m-0" data-cover-title></h1>
             <p class="sk-hint m-0" data-cover-chapters></p>
-            <div class="sango-cover-cast" data-cover-cast></div>
+            <div class="sk-cover-cast" data-cover-cast></div>
             <p class="m-0 max-w-md" data-cover-blurb></p>
             <button class="sk-btn sk-btn-primary" type="button" data-open data-t="open">Open the book</button>
           </div>
 
-          <div class="sango-page" data-page hidden>
+          <div class="sk-page" data-page hidden>
             <div data-stage></div>
-            <p class="sango-text" data-text></p>
+            <p class="sk-page-text" data-text></p>
             <div class="sk-stage-bar">
               <button class="sk-btn sk-btn-sm" type="button" data-prev data-t="prevPage">Back</button>
               <span class="sk-stage-count" data-count></span>
@@ -70,7 +74,7 @@
             </div>
           </div>
 
-          <div class="sango-cover" data-end hidden>
+          <div class="sk-cover" data-end hidden>
             <p class="sk-display m-0" data-t="theEnd">The end</p>
             <p class="sk-hint m-0" data-end-note></p>
             <div class="flex flex-wrap justify-center gap-3">

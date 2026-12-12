@@ -6,6 +6,7 @@ import type { Costume } from './costume.js';
 import type { PropKind } from './props.js';
 import type { Face, Facing } from './skeleton.js';
 import { Stage, type BubbleStyle, type StageOptions, type Tone } from './stage.js';
+import { readingTime, type Voice } from './voice.js';
 
 /** Words in one language, or a table of them by locale (first entry is the fallback). */
 export type Text = string | Record<string, string>;
@@ -47,7 +48,7 @@ export function pick(t: Text | undefined, lang: string): string {
   return t[lang] ?? Object.values(t)[0] ?? '';
 }
 
-async function run(stage: Stage, a: Action, lang: string): Promise<void> {
+async function run(stage: Stage, a: Action, lang: string, voice?: Voice): Promise<void> {
   if ('enter' in a) {
     const actor = stage.addActor({
       id: a.enter,
@@ -91,7 +92,10 @@ async function run(stage: Stage, a: Action, lang: string): Promise<void> {
     return;
   }
   if ('say' in a) {
-    stage.say(a.say, pick(a.text, lang), { style: a.style, accent: a.accent });
+    const text = pick(a.text, lang);
+    stage.say(a.say, text, { style: a.style, accent: a.accent });
+    // With a voice, the line is said before the story goes on.
+    if (voice && !stage.instant && !stage.reduced) await voice.speak(text, { lang, who: a.say });
     return;
   }
   if ('hush' in a || 'all' in a) {
@@ -110,14 +114,54 @@ export interface PlayerOptions {
   /** Called when a beat starts, with its index and whether it is still animating. */
   onBeat?: (index: number, total: number) => void;
   onSettle?: (index: number) => void;
+  /** Called when autoplay finishes the last beat. */
+  onEnd?: () => void;
+  /** Reads captions and speech bubbles aloud (see `speechVoice()`). */
+  voice?: Voice;
+  /** Turn to the next beat by itself once a beat has played and been read. */
+  autoplay?: boolean;
+  /** Pause between beats under autoplay, in ms (default 900). With no voice, reading time is added. */
+  pause?: number;
 }
 
 export class StoryPlayer {
   index = -1;
   playing = false;
   private token = 0;
+  private waiting = 0;
+  private autoOn: boolean;
+  voice: Voice | undefined;
 
-  constructor(readonly stage: Stage, readonly story: Story, private o: PlayerOptions = {}) {}
+  constructor(readonly stage: Stage, readonly story: Story, private o: PlayerOptions = {}) {
+    this.voice = o.voice;
+    this.autoOn = !!o.autoplay;
+  }
+
+  /** Autoplay: turning it on while a beat sits finished moves on after the usual pause. */
+  get autoplay() {
+    return this.autoOn;
+  }
+
+  set autoplay(on: boolean) {
+    this.autoOn = on;
+    if (on && !this.playing && this.index >= 0) void this.advanceLater(this.token);
+  }
+
+  /** Words a beat shows: its caption and every line said in it, for pacing without a voice. */
+  private beatText(i: number) {
+    const lang = this.lang;
+    const lines = this.story.beats[i].steps.flat().map((a) => ('say' in a ? pick(a.text, lang) : ''));
+    return [pick(this.story.beats[i].caption, lang), ...lines].join(' ').trim();
+  }
+
+  private async advanceLater(token: number) {
+    const wait = ++this.waiting;
+    const extra = this.voice ? 0 : readingTime(this.beatText(this.index));
+    await new Promise((r) => setTimeout(r, (this.o.pause ?? 900) + extra));
+    if (token !== this.token || wait !== this.waiting || !this.autoOn || this.playing) return;
+    if (this.index < this.total - 1) void this.goto(this.index + 1);
+    else this.o.onEnd?.();
+  }
 
   get total() {
     return this.story.beats.length;
@@ -130,18 +174,24 @@ export class StoryPlayer {
   private async runBeat(i: number, token: number) {
     const beat = this.story.beats[i];
     this.stage.hush();
-    this.stage.caption(pick(beat.caption, this.lang) || null);
+    const caption = pick(beat.caption, this.lang);
+    this.stage.caption(caption || null);
+    // The narrator reads the caption while the picture starts to move; lines queue after it.
+    const voice = this.stage.instant ? undefined : this.voice;
+    const narration = voice && caption && !this.stage.reduced ? voice.speak(caption, { lang: this.lang }) : Promise.resolve();
     for (const step of beat.steps) {
       if (token !== this.token) return;
-      if (Array.isArray(step)) await Promise.all(step.map((a) => run(this.stage, a, this.lang)));
-      else await run(this.stage, step, this.lang);
+      if (Array.isArray(step)) await Promise.all(step.map((a) => run(this.stage, a, this.lang, voice)));
+      else await run(this.stage, step, this.lang, voice);
     }
+    await narration;
   }
 
   /** Jump to beat `i`: replay everything before it instantly, then play it. */
   async goto(i: number, animate = true) {
     const target = Math.max(0, Math.min(this.total - 1, i));
     const token = ++this.token;
+    this.voice?.stop();
     this.stage.clear();
     this.stage.instant = true;
     for (let b = 0; b < target; b += 1) await this.runBeat(b, token);
@@ -155,6 +205,7 @@ export class StoryPlayer {
     this.stage.instant = false;
     this.playing = false;
     this.o.onSettle?.(target);
+    if (this.autoOn) void this.advanceLater(token);
   }
 
   next() {
@@ -177,6 +228,7 @@ export class StoryPlayer {
   stop() {
     this.token += 1;
     this.playing = false;
+    this.voice?.stop();
   }
 }
 

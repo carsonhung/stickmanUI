@@ -1,5 +1,19 @@
 # stickmanui-rig changelog
 
+## 0.6.0
+
+- Sound books: `StoryPlayer` takes `voice` and `autoplay` (both can be changed while playing),
+  `pause` and `onEnd`. With a voice, each beat's caption is read as the narrator and each speech
+  bubble by its speaker, and the story waits for a line before going on; autoplay turns to the next
+  beat once a beat has played and been read. `speechVoice()` reads with the browser's speech
+  (Cantonese for 繁中, Mandarin for 简中); implement `Voice` to use recorded audio instead.
+  `readingTime()` paces autoplay when nothing is read aloud.
+- Horses: `costume: { mount: 'horse' }`. The rider sits astride and any clip plays from the waist
+  up; the horse gallops while its rider moves (`horsePath()`, `mountedPose()`).
+- Clips `thrust` and `parry`. A straight arm held level or higher now points its weapon along the arm.
+- Props `gate` (a pass with a gate tower and a name plaque) and `dust`; `LABEL_Y` places prop text.
+- Story actors pick their own travelling clip: `walk` on foot, `guard` on horseback.
+
 ## 0.5.0
 
 - Hat `plumes`: a helmet with two long pheasant feathers.

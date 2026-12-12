@@ -1,4 +1,4 @@
-import { type Story, CLIPS, figureSVG, injectBoil, mountFigure, pick, renderComic, Stage, StoryPlayer, type ClipName, type Costume, type Face, type Facing, type PropKind } from 'stickmanui-rig';
+import { type Story, speechVoice, CLIPS, figureSVG, injectBoil, mountFigure, pick, renderComic, Stage, StoryPlayer, type ClipName, type Costume, type Face, type Facing, type PropKind } from 'stickmanui-rig';
 import { TEXT, type Locale } from './i18n';
 import { mountPoseEditor } from './pose-editor';
 import { THE_GAP } from './story-data';
@@ -58,8 +58,14 @@ const stage = new Stage(storyHost, { ...THE_GAP.stage, label: 'Story' });
 const count = $('[data-count]');
 const nextBtn = $<HTMLButtonElement>('[data-next]');
 const prevBtn = $<HTMLButtonElement>('[data-prev]');
+// A sound book: autoplay turns the beats, and a voice can read captions and bubbles aloud.
+const voice = speechVoice();
+const autoplayBox = $<HTMLInputElement>('[data-autoplay]');
+const soundBox = $<HTMLInputElement>('[data-sound]');
 const makePlayer = (s: Story) => new StoryPlayer(stage, s, {
   lang: () => lang,
+  autoplay: autoplayBox.checked,
+  voice: soundBox.checked ? voice : undefined,
   onBeat: (i, total) => {
     count.textContent = `${i + 1} / ${total}`;
     prevBtn.disabled = i === 0;
@@ -68,6 +74,13 @@ const makePlayer = (s: Story) => new StoryPlayer(stage, s, {
   },
 });
 let player = makePlayer(story);
+autoplayBox.addEventListener('change', () => (player.autoplay = autoplayBox.checked));
+soundBox.addEventListener('change', () => {
+  player.voice = soundBox.checked ? voice : undefined;
+  if (!soundBox.checked) voice.stop();
+  // Read the beat on screen again, now aloud.
+  else if (player.index >= 0) void player.goto(player.index);
+});
 
 // Story picker: every story shares the one stage; switching starts the new one from its first beat.
 const pickHost = $('[data-story-pick]');

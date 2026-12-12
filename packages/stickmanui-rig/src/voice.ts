@@ -1,0 +1,87 @@
+// A voice reads a story aloud: each beat's caption as the narrator, each speech bubble as its
+// speaker. The player waits for a line to be said before it moves on, so with a voice on, the
+// story keeps time with its reading, like a sound book.
+//
+// `speechVoice()` uses the browser's own speech (no files, every language the device has). For
+// recorded narration, implement `Voice` with audio files instead: `speak` plays the clip for a
+// line and resolves when it ends.
+
+export interface Voice {
+  /** Say a line; resolves once it has been said, or skipped. `who` is the speaker's actor id, if any. */
+  speak(text: string, o: { lang: string; who?: string }): Promise<void>;
+  /** Stop at once, settling anything still being said. */
+  stop(): void;
+}
+
+/** Story locales to speech locales: 繁中 is read in Cantonese, 简中 in Mandarin. */
+export const SPEECH_LOCALES: Record<string, string> = { en: 'en-GB', 'zh-Hant': 'zh-HK', 'zh-Hans': 'zh-CN' };
+
+const CJK = /[㐀-鿿]/;
+
+/** Roughly how long a reader needs for some text, in ms: used to pace autoplay when nothing is read aloud. */
+export function readingTime(text: string): number {
+  if (!text) return 0;
+  const perChar = CJK.test(text) ? 170 : 55;
+  return Math.min(7000, 900 + text.length * perChar);
+}
+
+/** A steady pitch for each speaker, so characters sound apart from each other and from the narrator. */
+function pitchFor(who?: string): number {
+  if (!who) return 1;
+  let h = 0;
+  for (const ch of who) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return 0.75 + (h % 50) / 100;
+}
+
+/**
+ * The browser's speech synthesis as a voice. Picks a voice for each language from those the
+ * device has (Cantonese for 繁中 where there is one, else any Chinese voice). Where speech is not
+ * available it says nothing and resolves at once.
+ */
+export function speechVoice(o: { rate?: number; locales?: Record<string, string>; pitch?: (who?: string) => number } = {}): Voice {
+  const synth = typeof speechSynthesis !== 'undefined' ? speechSynthesis : null;
+  const locales = { ...SPEECH_LOCALES, ...o.locales };
+  const pending = new Set<() => void>();
+  const choose = (tag: string) => {
+    const voices = synth?.getVoices() ?? [];
+    const norm = (s: string) => s.replace('_', '-').toLowerCase();
+    return (
+      voices.find((v) => norm(v.lang) === norm(tag)) ??
+      voices.find((v) => norm(v.lang).startsWith(norm(tag).split('-')[0]))
+    );
+  };
+  return {
+    speak(text, { lang, who }) {
+      if (!synth || !text.trim()) return Promise.resolve();
+      return new Promise((resolve) => {
+        const tag = locales[lang] ?? lang;
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = tag;
+        const v = choose(tag);
+        if (v) u.voice = v;
+        u.rate = o.rate ?? 1;
+        u.pitch = (o.pitch ?? pitchFor)(who);
+        let timer = 0;
+        const done = () => {
+          clearTimeout(timer);
+          pending.delete(done);
+          resolve();
+        };
+        // Some engines never fire `end`; give up after a generous reading time.
+        timer = window.setTimeout(done, 4000 + readingTime(text) * 2);
+        u.onend = done;
+        // Refused (no click yet) or failed: keep the page up for as long as it takes to read.
+        u.onerror = () => {
+          clearTimeout(timer);
+          timer = window.setTimeout(done, readingTime(text));
+        };
+        pending.add(done);
+        synth.speak(u);
+      });
+    },
+    stop() {
+      synth?.cancel();
+      for (const done of [...pending]) done();
+    },
+  };
+}

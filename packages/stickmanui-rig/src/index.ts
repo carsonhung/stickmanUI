@@ -10,6 +10,8 @@ export { StoryPlayer, pick, renderComic } from './story.js';
 export type { Action, Beat, PlayerOptions, Step, Story, Text } from './story.js';
 export { figureSVG, injectBoil } from './static.js';
 export { aim, swapSides } from './ik.js';
+export { readingTime, SPEECH_LOCALES, speechVoice } from './voice.js';
+export type { Voice } from './voice.js';
 export { BEARDS, costumePaths, GALLOP, GEAR, HATS, horseBob, horsePath, mountedPose, mountPath, MOUNTS } from './costume.js';
 export type { Beard, Costume, Gear, Hat, Mount } from './costume.js';
 export type { Handle } from './ik.js';

@@ -90,6 +90,16 @@ chapters it retells, the characters on it), a page slides in when turned, and an
 to the next book. The shelf shows every book in the series; ones not yet drawn sit there dashed,
 marked coming soon. The first series is 三國演義 (`demo/sango.html`).
 
+**Sound.** A book can read itself: the narrator reads each page's words while the picture moves,
+each speech bubble is said by its speaker (each with their own pitch), and a page waits for its
+lines before it turns. Autoplay turns pages on its own; with no voice it waits as long as the words
+take to read. Speech comes from the device (Cantonese for 繁中, Mandarin for 简中) until a book
+has recorded narration, which plugs in through the same `Voice` interface. Both are off until the
+reader turns them on, and speech only starts after a click.
+
+**Riding.** A horse is a costume piece, not a prop: the rider sits astride and any clip plays from
+the waist up, and the horse gallops only while its rider moves.
+
 ## Motion
 
 - Tokens: `--sk-motion-fast` 120ms, `--sk-motion-base` 220ms, `--sk-motion-slow` 480ms,
