@@ -8,6 +8,7 @@ export type { PropKind, PropOptions } from './props.js';
 export { Actor, Prop, Stage, mountFigure } from './stage.js';
 export type { ActorOptions, BubbleStyle, PropSpec, StageOptions, Tone } from './stage.js';
 export { StoryPlayer, pick, renderComic } from './story.js';
+export { liveText, splitPages } from './text.js';
 export type { Action, Beat, PlayerOptions, Step, Story, Text } from './story.js';
 export { figureSVG, injectBoil } from './static.js';
 export { aim, swapSides } from './ik.js';

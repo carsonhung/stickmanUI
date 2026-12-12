@@ -1,6 +1,6 @@
 // Pure-geometry checks on the built rig: proportions hold, feet touch the ground at rest, mirroring
 // is exact, and every clip samples to finite numbers across its whole timeline.
-import { aim, BEARDS, horsePath, mountedPose, MOUNTS, BONES, CLIPS, costumePaths, GEAR, HATS, keyPose, REST, propPath, PROPS, sample, solve, FLOWING, knockoutPath, thinPath, zhengFreq, zhengGeometry } from '../dist/index.js';
+import { aim, BEARDS, horsePath, mountedPose, MOUNTS, BONES, CLIPS, costumePaths, GEAR, HATS, keyPose, REST, propPath, PROPS, sample, solve, FLOWING, knockoutPath, liveText, splitPages, thinPath, zhengFreq, zhengGeometry } from '../dist/index.js';
 
 const problems = [];
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
@@ -92,6 +92,21 @@ for (const facing of [1, -1]) {
 for (const kind of Object.keys(PROPS)) {
   const d = propPath(kind, { w: 100, h: 40 });
   if (!/^M/.test(d) || /NaN|undefined/.test(d)) problems.push(`prop ${kind}: bad path`);
+}
+
+// Pasted text shares out over pages: whole stanzas when there are enough, else lines evenly, and
+// live text reads its words when shown, not when made.
+{
+  const stanzas = Array.from({ length: 10 }, (_, s) => `a${s}\nb${s}\n`).join('\n');
+  const ten = splitPages(stanzas, 10);
+  if (!ten || ten.length !== 10 || ten.some((p, i) => p.join() !== `a${i},b${i}`)) problems.push(`splitPages: ten stanzas did not land one to a page: ${JSON.stringify(ten)}`);
+  const even = splitPages('1\n2\n3\n4\n5\n6\n7', 3);
+  if (!even || even.flat().length !== 7 || even.some((p) => p.length < 2)) problems.push(`splitPages: seven lines over three pages gave ${JSON.stringify(even)}`);
+  if (splitPages(' \n\n ', 4) !== null) problems.push('splitPages: blank text should give null');
+  let word = 'before';
+  const live = liveText(() => word);
+  word = 'after';
+  if (live.en !== 'after' || live['zh-Hant'] !== 'after') problems.push('liveText: did not read its words when shown');
 }
 
 // Flowing props stay finite all the way round their loop, and a zheng's strings sit inside its

@@ -156,7 +156,6 @@ $$('[data-lang]').forEach((b) => b.addEventListener('click', () => applyLang(b.d
 // The cover: the player at the zheng, hands resting on the strings, drawn on a small stage.
 {
   const host = $('[data-cover-figure]');
-  host.classList.add('zheng-cover');
   const cover = new Stage(host, { width: 220, height: 130, groundY: 122, ground: [[20, 200]], label: pick(BOOK.title, 'zh-Hant') });
   cover.instant = true;
   cover.addActor({ id: 'chen', x: 110, facing: 0, face: 'calm', tone: 'accent', drawOn: false });

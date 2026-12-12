@@ -159,24 +159,3 @@ body {
   white-space: pre;
 }
 
-/* ---------------------------------------------------------------- 聽陳蕾士的琴箏 (zheng.html) */
-
-/* The poem is written on the picture, so it is set a little larger than a caption. */
-.zheng-page .sk-verse {
-  font-size: clamp(0.875rem, 3cqi, 1.75rem);
-}
-
-.zheng-cover.sk-stage {
-  width: min(22rem, 80vw);
-  border: 0;
-  background: transparent;
-}
-
-.zheng-poem {
-  width: 100%;
-  min-height: 14rem;
-  font-family: var(--font-sk-hand);
-  font-size: var(--sk-text-lg);
-  line-height: 1.6;
-  resize: vertical;
-}

@@ -73,6 +73,13 @@
     background-attachment: local;
   }
 
+  /* A textarea for writing out a text by hand, such as a poem: the handwriting face on wider rules. */
+  .sk-textarea-hand {
+    --sk-rule-h: 2.1rem;
+    min-height: calc(var(--sk-rule-h) * 7);
+    font-family: var(--font-sk-hand);
+  }
+
   .sk-textarea:focus {
     border-bottom: 0;
     padding-bottom: 0;

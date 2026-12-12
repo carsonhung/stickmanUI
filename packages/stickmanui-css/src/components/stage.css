@@ -114,6 +114,12 @@
     }
   }
 
+  /* A stage with no frame or paper of its own, for a scene set into a cover or a card. */
+  .sk-stage.sk-stage-bare {
+    border: 0;
+    background: transparent;
+  }
+
   .sk-stage-bar {
     display: flex;
     flex-wrap: wrap;
