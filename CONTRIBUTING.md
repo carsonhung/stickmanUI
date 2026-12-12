@@ -13,6 +13,22 @@ coming soon, add `NN-name.ts` next to the others, take characters from `CAST`, a
 its entry in `BOOKS`. Each beat is one page: its caption is the page's text, so every beat that
 turns the story should have one. It then shows in `demo/sango.html` with no other change.
 
+### 紅樓夢 books
+
+The sister series lives in `stories/hongloumeng` and reads in `demo/hongloumeng.html`, built the
+same way: `cast.ts` (each character has an `alias`, the pen name or nickname the household uses,
+in place of a courtesy name) and `index.ts` with the shelf of books. It is a story of a great
+house, mostly girls and women, so:
+
+- Tell people apart by hairstyle (`updo`, `twinbuns`, `phoenix`, `matron`, `bun`, `circlet`),
+  what hangs at the neck (`charm`: `jade`, `lock`) and what is in the hand (`hanky`, `cane`,
+  `fan`, `brush`, `needle`, `hoe`). Most of the women wear `robe: 'skirt'`. Children (Daiyu and
+  Baoyu in the early books) enter at `scale` 0.84, maids at 0.72.
+- Choose gentle moods: `calm`, `warm`, `sad`, `comic` and `mystery` carry most pages; keep
+  `march`, `battle` and `heroic` for the rare scene that needs them.
+- 繁中 is told as for the 三國演義 books, as a Hong Kong parent at bedtime; 简中 keeps to the
+  novel's own words.
+
 How the books are told:
 
 - **繁中** is spoken Cantonese, the way a Hong Kong parent tells a story at bedtime: short
@@ -29,7 +45,7 @@ theme of 16 beats, so books sound apart. End a book on `triumph`, `warm` or `cal
 - Write every caption and line for `en`, `zh-Hant` and `zh-Hans`.
 - Give each character a `costume` so they read apart by line alone, and keep it in a `CAST` table.
 - Keep beats short: one moment each, ending in a frame that works as a comic panel.
-- Only adapt work you have the right to: your own, or the public domain (三國演義 is).
+- Only adapt work you have the right to: your own, or the public domain (三國演義 and 紅樓夢 are).
 - Run `npm run demo` and check it in all three languages, reading it page by page and as all
   pages (or Play and Comic, for a story added to `STORIES` in `demo/src/main.ts`), before opening
   a pull request.

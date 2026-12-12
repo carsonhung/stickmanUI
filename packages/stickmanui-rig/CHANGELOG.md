@@ -46,6 +46,16 @@
   boats), `ship` (a warship with a square sail) and `letter`.
 - Gear `bow`. Props `boat` (a war boat lined with straw bundles), `arrow` (one in flight, for `throw`),
   `arrows` (`n` arrows stuck fast in straw), `drum` and `tent`.
+- For a house of girls and women (紅樓夢): hats `updo` (a high loop of hair with a hairpin),
+  `twinbuns` (丫髻), `phoenix` (two wide loops, phoenix spikes and pearls), `circlet` (a boy's gold
+  cap and brow band) and `matron` (a bun and a jewelled brow band). Costume `robe: 'skirt'`, a long
+  skirt with a sash that follows the legs, and `charm: 'jade' | 'lock'`, hung on a cord at the
+  chest (`ROBES`, `CHARMS`). Gear `hanky`, `cane`, `hoe` (a flower hoe with a bag hung on it),
+  `needle` and `brush`.
+- Clip `weep`: head bowed, a hand at the eyes, the shoulders shaking.
+- Props `moongate` (a garden wall with a round gate and a name plaque), `pavilion`, `desk` (paper,
+  inkstone and brushes), `peony`, `lantern` (`h` sets its cord), `jade` (a pendant, for `throw`)
+  and `screen` (a four-panel folding screen).
 
 ## 0.6.0
 

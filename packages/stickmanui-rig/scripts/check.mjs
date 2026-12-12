@@ -1,6 +1,6 @@
 // Pure-geometry checks on the built rig: proportions hold, feet touch the ground at rest, mirroring
 // is exact, and every clip samples to finite numbers across its whole timeline.
-import { aim, BEARDS, horsePath, mountedPose, MOUNTS, BONES, CLIPS, costumePaths, GEAR, HATS, keyPose, REST, propPath, PROPS, sample, solve, FLOWING, knockoutPath, liveText, splitPages, thinPath, zhengFreq, zhengGeometry } from '../dist/index.js';
+import { aim, BEARDS, CHARMS, ROBES, horsePath, mountedPose, MOUNTS, BONES, CLIPS, costumePaths, GEAR, HATS, keyPose, REST, propPath, PROPS, sample, solve, FLOWING, knockoutPath, liveText, splitPages, thinPath, zhengFreq, zhengGeometry } from '../dist/index.js';
 
 const problems = [];
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
@@ -46,7 +46,7 @@ for (const [name, clip] of Object.entries(CLIPS)) {
   for (const facing of [1, -1, 0]) {
     const j = solve(keyPose(clip), facing);
     for (let i = 0; i < Math.max(HATS.length, BEARDS.length, GEAR.length); i += 1) {
-      const c = { mount: MOUNTS[i % MOUNTS.length], hat: HATS[i % HATS.length], beard: BEARDS[i % BEARDS.length], gear: GEAR[i % GEAR.length], gearB: GEAR[(i + 3) % GEAR.length] };
+      const c = { mount: MOUNTS[i % MOUNTS.length], hat: HATS[i % HATS.length], beard: BEARDS[i % BEARDS.length], gear: GEAR[i % GEAR.length], gearB: GEAR[(i + 3) % GEAR.length], robe: ROBES[i % ROBES.length], charm: CHARMS[i % CHARMS.length] };
       const out = costumePaths(j, c, facing);
       for (const d of Object.values(out)) {
         if (/NaN|Infinity|undefined/.test(d)) problems.push(`${name} facing ${facing}: costume ${JSON.stringify(c)} gave ${d.slice(0, 40)}`);
