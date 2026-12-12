@@ -1,13 +1,16 @@
-import { type Story, musicBox, speechVoice, CLIPS, figureSVG, injectBoil, mountFigure, pick, renderComic, Stage, StoryPlayer, type ClipName, type Costume, type Face, type Facing, type PropKind } from 'stickmanui-rig';
+import { type Story, musicBox, speechVoice, BEARDS, CHARMS, CLIPS, GEAR, HATS, MOODS, MOUNTS, PROPS, propPath, ROBES, type Mood, figureSVG, injectBoil, mountFigure, pick, renderComic, Stage, StoryPlayer, type ClipName, type Costume, type Face, type Facing, type PropKind } from 'stickmanui-rig';
 import { TEXT, type Locale } from './i18n';
+import { addKitLabels } from './kit-labels';
 import { mountPoseEditor } from './pose-editor';
 import { THE_GAP } from './story-data';
 import { PEACH_GARDEN_OATH } from '../../stories/sango/01-peach-garden-oath';
 import { CAST } from '../../stories/sango/cast';
+import { CAST as HOUSE } from '../../stories/hongloumeng/cast';
 
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel)!;
 const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
 
+addKitLabels(TEXT);
 let lang: Locale = 'en';
 const t = (key: string) => TEXT[lang][key] ?? TEXT.en[key] ?? key;
 
@@ -187,23 +190,52 @@ facesHost.addEventListener('click', (e) => {
   $$('[data-face]', facesHost).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
 });
 
-// Costumes: the three brothers of the peach garden, armed, and a plain figure.
-const costumes: Record<string, Costume> = {
-  plain: { hat: 'none', beard: 'none', gear: 'none', gearB: 'none' },
-  liu: { ...CAST.liu.costume, gear: 'sword', gearB: 'sword' },
-  guan: { ...CAST.guan.costume, gear: 'glaive', gearB: 'none' },
-  zhang: { ...CAST.zhang.costume, gear: 'spear', gearB: 'none' },
+// Costumes: a plain figure, people from both book series, and every piece on its own.
+type Named = { name: Record<Locale, string>; costume: Costume };
+const people: Record<string, Named> = {
+  liu: { ...CAST.liu, costume: { ...CAST.liu.costume, gear: 'sword', gearB: 'sword' } },
+  guan: { ...CAST.guan, costume: { ...CAST.guan.costume, gear: 'glaive', gearB: 'none' } },
+  zhang: { ...CAST.zhang, costume: { ...CAST.zhang.costume, gear: 'spear', gearB: 'none' } },
+  zhuge: CAST.zhuge,
+  cao: CAST.cao,
+  zhao: CAST.zhao,
+  daiyu: HOUSE.daiyu,
+  baoyu: HOUSE.baoyu,
+  xifeng: HOUSE.xifeng,
+  liulaolao: HOUSE.liulaolao,
 };
-const castName = (k: string) => (k === 'plain' ? t('costume_plain') : pick(CAST[k as keyof typeof CAST].name, lang));
+const castName = (k: string) => (k === 'plain' ? t('costume_plain') : pick(people[k].name, lang));
 const costumesHost = $('[data-costumes]');
-costumesHost.innerHTML = Object.keys(costumes)
+costumesHost.innerHTML = ['plain', ...Object.keys(people)]
   .map((k) => `<button type="button" class="sk-chip" aria-pressed="${k === 'plain'}" data-costume="${k}">${castName(k)}</button>`)
   .join('');
+
+const PARTS = { hat: HATS, beard: BEARDS, robe: ROBES, charm: CHARMS, gear: GEAR, gearB: GEAR, mount: MOUNTS } as const;
+type Part = keyof typeof PARTS;
+const partLabel: Record<Part, string> = { hat: 'hat', beard: 'beard', robe: 'robe', charm: 'charm', gear: 'gearF', gearB: 'gearB', mount: 'mount' };
+const partPrefix = (p: Part) => (p === 'gearB' ? 'gear' : p);
+const partsHost = $('[data-costume-parts]');
+partsHost.innerHTML = (Object.keys(PARTS) as Part[])
+  .map((p) => `<label class="flex flex-col gap-1"><span class="sk-hint" data-i18n="${partLabel[p]}">${t(partLabel[p])}</span>
+    <select class="sk-select" data-part="${p}">${PARTS[p].map((v) => `<option value="${v}" data-i18n="${partPrefix(p)}_${v}">${t(`${partPrefix(p)}_${v}`)}</option>`).join('')}</select></label>`)
+  .join('');
+const syncParts = () =>
+  $$<HTMLSelectElement>('[data-part]', partsHost).forEach((sel) => (sel.value = (fig.costume as Record<string, string | undefined>)[sel.dataset.part!] ?? 'none'));
+const dress = (c: Costume) => {
+  // Every piece is named, so nothing from the last costume is left behind.
+  fig.costume = { hat: 'none', beard: 'none', robe: 'none', charm: 'none', gear: 'none', gearB: 'none', mount: 'none', ...c };
+  syncParts();
+};
 costumesHost.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('[data-costume]');
   if (!b) return;
-  fig.costume = costumes[b.dataset.costume!];
+  dress(b.dataset.costume === 'plain' ? {} : people[b.dataset.costume!].costume);
   $$('[data-costume]', costumesHost).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+});
+partsHost.addEventListener('change', (e) => {
+  const sel = e.target as HTMLSelectElement;
+  dress({ ...fig.costume, [sel.dataset.part!]: sel.value });
+  $$('[data-costume]', costumesHost).forEach((x) => x.setAttribute('aria-pressed', 'false'));
 });
 
 $$('[data-fps] button').forEach((b) =>
@@ -229,15 +261,32 @@ $('[data-redraw]').addEventListener('click', async () => {
   void fig.play(currentClip);
 });
 
-const propKinds: PropKind[] = ['tree', 'peach', 'house', 'door', 'box', 'ball', 'chair', 'sign', 'altar', 'jar', 'cottage', 'map', 'well', 'boat', 'ship', 'drum', 'tent', 'fire', 'letter', 'cloud', 'sun'];
+// Every prop, drawn small in a gallery; a tile toggles that prop on the playground stage.
+const propKinds = Object.keys(PROPS) as PropKind[];
+const SKY = new Set(['cloud', 'sun', 'moon', 'star', 'bird', 'geese', 'butterfly', 'heart', 'question', 'exclaim', 'zzz', 'lantern']);
+const BIG = new Set(['house', 'cottage', 'gate', 'moongate', 'pavilion', 'ship', 'mountain', 'tent', 'bridge', 'screen', 'bed', 'plum', 'peach', 'tree', 'bamboo', 'well', 'cart', 'table']);
 const propSpots: Record<string, { x: number; z?: number; scale?: number }> = {
   tree: { x: 70 }, peach: { x: 400 }, altar: { x: 400 }, jar: { x: 330 }, house: { x: 400, scale: 0.9 }, door: { x: 370 }, box: { x: 330 }, ball: { x: 300 },
-  chair: { x: 150 }, sign: { x: 420 }, cloud: { x: 120, z: 240 }, sun: { x: 410, z: 250, scale: 0.7 },
+  chair: { x: 150 }, sign: { x: 420 }, cloud: { x: 120, z: 240 }, sun: { x: 410, z: 250, scale: 0.7 }, moon: { x: 410, z: 250, scale: 0.7 },
+};
+// Props without a set place are spread over the right of the stage, so several do not stack.
+const spotFor = (k: PropKind) => {
+  const x = 300 + ((propKinds.indexOf(k) * 47) % 150);
+  return propSpots[k] ?? (SKY.has(k) ? { x, z: 220 } : BIG.has(k) ? { x, scale: 0.7 } : { x });
 };
 const propsHost = $('[data-props]');
 propsHost.innerHTML = propKinds
-  .map((k) => `<button type="button" class="sk-chip" aria-pressed="false" data-prop="${k}" data-i18n="prop_${k}">${t(`prop_${k}`)}</button>`)
+  .map((k) => `<button type="button" class="prop-tile" aria-pressed="false" data-prop="${k}"><svg aria-hidden="true"><path d="${propPath(k, { text: '' })}"/></svg><span data-i18n="prop_${k}">${t(`prop_${k}`)}</span></button>`)
   .join('');
+$('[data-prop-count]').textContent = `· ${propKinds.length}`;
+// Fit each drawing to its tile once it is on the page and can be measured.
+requestAnimationFrame(() =>
+  $$<SVGSVGElement>('.prop-tile svg', propsHost).forEach((svg) => {
+    const b = (svg.firstElementChild as SVGPathElement).getBBox();
+    const pad = Math.max(b.width, b.height) * 0.08 + 2;
+    svg.setAttribute('viewBox', `${b.x - pad} ${b.y - pad} ${b.width + pad * 2} ${b.height + pad * 2}`);
+  }),
+);
 propsHost.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('[data-prop]');
   if (!b) return;
@@ -245,7 +294,42 @@ propsHost.addEventListener('click', (e) => {
   const on = b.getAttribute('aria-pressed') === 'true';
   b.setAttribute('aria-pressed', String(!on));
   if (on) void rig.removeProp(kind);
-  else rig.addProp({ id: kind, kind, ...propSpots[kind], text: kind === 'sign' ? t('signText') : undefined });
+  else rig.addProp({ id: kind, kind, ...spotFor(kind), text: kind === 'sign' ? t('signText') : undefined });
+});
+$('[data-clear-props]').addEventListener('click', () => {
+  $$('[data-prop][aria-pressed="true"]', propsHost).forEach((b) => {
+    b.setAttribute('aria-pressed', 'false');
+    void rig.removeProp(b.dataset.prop!);
+  });
+});
+
+// Music: each mood on its own, played on the page's one music box.
+const moodsHost = $('[data-moods]');
+moodsHost.innerHTML = [...MOODS, 'stop']
+  .map((m) => `<button type="button" class="sk-chip" aria-pressed="false" data-mood="${m}" data-i18n="${m === 'stop' ? 'musicStop' : `mood_${m}`}">${t(m === 'stop' ? 'musicStop' : `mood_${m}`)}</button>`)
+  .join('');
+moodsHost.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLElement>('[data-mood]');
+  if (!b) return;
+  const m = b.dataset.mood!;
+  $$('[data-mood]', moodsHost).forEach((x) => x.setAttribute('aria-pressed', String(x === b && m !== 'stop')));
+  if (m === 'stop') {
+    music.mood(null);
+    return;
+  }
+  if (!music.playing) music.start();
+  music.mood(m as Mood);
+});
+
+// A poem on the picture: down the side in Chinese, across in English.
+const verseBtn = $('[data-verse]');
+const writeVerse = () => {
+  void rig.verse(null);
+  if (verseBtn.getAttribute('aria-pressed') === 'true') void rig.verse(t('verseText'), { across: lang === 'en', side: 'left' });
+};
+verseBtn.addEventListener('click', () => {
+  verseBtn.setAttribute('aria-pressed', String(verseBtn.getAttribute('aria-pressed') !== 'true'));
+  writeVerse();
 });
 
 // ---------------------------------------------------------------- pose editor
@@ -266,6 +350,7 @@ function applyLang(next: Locale) {
   $('[data-story-title]').textContent = pick(story.title, next);
   pickHost.querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.textContent = pick(STORIES[b.dataset.story!].title, next)));
   document.querySelectorAll<HTMLButtonElement>('[data-costume]').forEach((b) => (b.textContent = castName(b.dataset.costume!)));
+  writeVerse();
   const sign = rig.props.get('sign');
   if (sign) rig.addProp({ ...sign.spec, text: t('signText'), drawOn: false });
   if (player.index >= 0) void player.goto(player.index, false);

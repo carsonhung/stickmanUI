@@ -94,6 +94,10 @@
               <div class="flex flex-wrap gap-2" data-costumes></div>
             </div>
             <div class="flex flex-col gap-2">
+              <span class="sk-label" data-i18n="costumeParts">Or dress piece by piece</span>
+              <div class="grid grid-cols-2 gap-2" data-costume-parts></div>
+            </div>
+            <div class="flex flex-col gap-2">
               <span class="sk-label" data-i18n="rate">Drawings per second</span>
               <div class="sk-segmented" role="group" aria-label="fps" data-fps>
                 <button type="button" aria-pressed="false" data-v="6">6</button>
@@ -108,10 +112,25 @@
               <button class="sk-btn sk-btn-sm" type="button" data-redraw data-i18n="redraw">Redraw</button>
             </div>
             <div class="flex flex-col gap-2">
-              <span class="sk-label" data-i18n="props">Props</span>
-              <div class="flex flex-wrap gap-2" data-props></div>
+              <span class="sk-label" data-i18n="musicHead">Music</span>
+              <p class="sk-hint m-0" data-i18n="musicHint">Ten moods in a Chinese-opera band.</p>
+              <div class="flex flex-wrap gap-2" data-moods></div>
+            </div>
+            <div class="flex flex-col gap-2">
+              <span class="sk-label" data-i18n="verseHead">Poem on the picture</span>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" class="sk-chip" aria-pressed="false" data-verse data-i18n="verseOn">Write a poem</button>
+              </div>
             </div>
           </div>
+        </div>
+        <div class="flex flex-col gap-2">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <span class="sk-label"><span data-i18n="props">Props</span> <span data-prop-count></span></span>
+            <button class="sk-btn sk-btn-sm" type="button" data-clear-props data-i18n="clearProps">Clear the stage</button>
+          </div>
+          <p class="sk-hint m-0" data-i18n="propsHint">Every prop in the rig.</p>
+          <div class="prop-grid" data-props></div>
         </div>
       </section>
 
