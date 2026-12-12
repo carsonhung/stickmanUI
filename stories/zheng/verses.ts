@@ -1,21 +1,22 @@
 // The poem's own lines, spread over the book's pages.
 //
-// 余光中《聽陳蕾士的琴箏》 is still in copyright (余光中 died in 2017), so the book ships without
-// its text: a reader pastes the poem in on the page (the demo keeps it only in their own browser),
-// or calls `setPoem()`. Until then each page shows numbered placeholders, so the pages can be laid
+// 黃國彬《聽陳蕾士的琴箏》(1982) is in copyright, so the book ships without its text: a reader
+// pastes the poem in on the page (the demo keeps it only in their own browser), or calls
+// `setPoem()`. Until then each page shows a placeholder for its stanza, so the pages can be laid
 // out and timed first.
 import type { Text } from 'stickmanui-rig';
 
-/** Pages in the book, each with two moments where verse is written in. */
-export const PAGES = 7;
+/** Pages in the book: one for each of the poem's ten stanzas. */
+export const PAGES = 10;
 
 /** The pasted poem as lines for each page; `null` until there is one. */
 let pages: string[][] | null = null;
 
 /**
  * Use `text` as the poem. Stanzas are separated by blank lines: with at least one stanza a page,
- * whole stanzas are kept together on the pages, in order; otherwise the lines are shared out
- * evenly. Empty text goes back to the placeholders. Returns how many lines it found.
+ * whole stanzas are kept together on the pages, in order (the poem's ten stanzas land one to a
+ * page); otherwise the lines are shared out evenly. Empty text goes back to the placeholders.
+ * Returns how many lines it found.
  */
 export function setPoem(text: string): number {
   const stanzas = text
@@ -42,7 +43,7 @@ const cn = (n: number) => (n <= 10 ? CN[n] : n < 20 ? `十${n % 10 ? CN[n % 10] 
 
 /** The first (`half` 0) or second (1) half of page `p`'s lines, one per row. */
 function text(p: number, half: 0 | 1): string {
-  if (!pages) return `〔第${cn(p * 2 + half + 1)}句〕`;
+  if (!pages) return half ? '' : `〔第${cn(p + 1)}段〕`;
   const l = pages[p];
   const cut = Math.ceil(l.length / 2);
   return (half ? l.slice(cut) : l.slice(0, cut)).join('\n');
