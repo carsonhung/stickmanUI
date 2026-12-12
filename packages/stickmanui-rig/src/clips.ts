@@ -149,6 +149,56 @@ export const CLIPS = {
       { t: 1, pose: {} },
     ],
   },
+  // Clasped hands in front of the chest (抱拳), with a small nod.
+  salute: {
+    duration: 0.7,
+    loop: false,
+    keys: [
+      { t: 0, pose: {} },
+      { t: 0.55, pose: { spine: 3, armF: [40, 92], armB: [40, 92] } },
+      { t: 1, pose: { spine: 8, head: 8, armF: [42, 98], armB: [42, 98] } },
+    ],
+  },
+  // Down on one knee, hands clasped: an oath, a plea, an audience.
+  kneel: {
+    duration: 1,
+    loop: false,
+    keys: [
+      { t: 0, pose: {} },
+      { t: 0.45, pose: { y: 10, spine: 16, legF: [50, 55], legB: [-8, 40], armF: [20, 30], armB: [10, 30] } },
+      { t: 1, pose: { y: 21, spine: 2, head: 4, legF: [87, 87], legB: [0, 90], armF: [40, 94], armB: [40, 94] } },
+    ],
+  },
+  // Lift a cup high: hold `gear: 'cup'` in the front hand.
+  toast: {
+    duration: 0.8,
+    loop: false,
+    keys: [
+      { t: 0, pose: {} },
+      { t: 0.55, pose: { armF: [95, 45], armB: [-10, 12] } },
+      { t: 1, pose: { head: -10, spine: -3, armF: [128, 12], armB: [-12, 12] } },
+    ],
+  },
+  // A ready stance with the weapon upright beside the body.
+  guard: {
+    duration: 0.45,
+    loop: false,
+    keys: [
+      { t: 0, pose: {} },
+      { t: 1, pose: { spine: -2, armF: [25, 75], armB: [-14, 20], legF: [14, 4], legB: [-12, 4] } },
+    ],
+  },
+  // Wind up overhead, then chop down and forward.
+  strike: {
+    duration: 0.9,
+    loop: false,
+    keys: [
+      { t: 0, pose: { spine: -2, armF: [25, 75], armB: [-14, 20], legF: [14, 4], legB: [-12, 4] } },
+      { t: 0.45, pose: { spine: -10, head: -6, armF: [170, 25], armB: [-30, 20], legF: [8, 4], legB: [-14, 4] } },
+      { t: 0.7, pose: { y: 4, spine: 20, head: -12, armF: [20, 0], armB: [-40, 20], legF: [34, 24], legB: [-28, 4] } },
+      { t: 1, pose: { y: 4, spine: 18, head: -12, armF: [18, 0], armB: [-40, 20], legF: [34, 24], legB: [-28, 4] } },
+    ],
+  },
 } satisfies Record<string, Clip>;
 
 export type ClipName = keyof typeof CLIPS;

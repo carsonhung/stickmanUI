@@ -1,7 +1,8 @@
-import { CLIPS, figureSVG, injectBoil, mountFigure, pick, renderComic, Stage, StoryPlayer, type ClipName, type Face, type Facing, type PropKind } from 'stickmanui-rig';
+import { type Story, CLIPS, figureSVG, injectBoil, mountFigure, pick, renderComic, Stage, StoryPlayer, type ClipName, type Costume, type Face, type Facing, type PropKind } from 'stickmanui-rig';
 import { TEXT, type Locale } from './i18n';
 import { mountPoseEditor } from './pose-editor';
 import { THE_GAP } from './story-data';
+import { CAST, PEACH_GARDEN_OATH } from '../../stories/peach-garden-oath';
 
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel)!;
 const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
@@ -49,12 +50,14 @@ versus($('[data-vs-b]'), 'idle', -1, 'rival', 2, 'ink');
 
 // ---------------------------------------------------------------- story
 
+const STORIES: Record<string, Story> = { gap: THE_GAP, oath: PEACH_GARDEN_OATH };
+let story: Story = THE_GAP;
 const storyHost = $('[data-stage]');
-const stage = new Stage(storyHost, { ...THE_GAP.stage, label: 'Story: The Gap' });
+const stage = new Stage(storyHost, { ...THE_GAP.stage, label: 'Story' });
 const count = $('[data-count]');
 const nextBtn = $<HTMLButtonElement>('[data-next]');
 const prevBtn = $<HTMLButtonElement>('[data-prev]');
-const player = new StoryPlayer(stage, THE_GAP, {
+const makePlayer = (s: Story) => new StoryPlayer(stage, s, {
   lang: () => lang,
   onBeat: (i, total) => {
     count.textContent = `${i + 1} / ${total}`;
@@ -63,6 +66,24 @@ const player = new StoryPlayer(stage, THE_GAP, {
     nextBtn.dataset.i18n = i === total - 1 ? 'end' : 'next';
   },
 });
+let player = makePlayer(story);
+
+// Story picker: every story shares the one stage; switching starts the new one from its first beat.
+const pickHost = $('[data-story-pick]');
+pickHost.innerHTML = Object.keys(STORIES)
+  .map((k) => `<button type="button" class="sk-chip" aria-pressed="${k === 'gap'}" data-story="${k}">${pick(STORIES[k].title, lang)}</button>`)
+  .join('');
+pickHost.querySelectorAll<HTMLButtonElement>('button').forEach((b) =>
+  b.addEventListener('click', () => {
+    pickHost.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    story = STORIES[b.dataset.story!];
+    $('[data-story-title]').textContent = pick(story.title, lang);
+    player.stop();
+    player = makePlayer(story);
+    void player.goto(0);
+    if (!comicHost.hidden) void renderComic(story, comicHost, lang, { cols: 2 });
+  }),
+);
 
 const advance = () => (player.index === player.total - 1 && !player.playing ? player.restart() : player.next());
 nextBtn.addEventListener('click', advance);
@@ -96,7 +117,7 @@ $$('[data-view-group] button').forEach((b) =>
     const comic = b.dataset.view === 'comic';
     $('[data-story-play]').hidden = comic;
     comicHost.hidden = !comic;
-    if (comic) await renderComic(THE_GAP, comicHost, lang, { cols: 2 });
+    if (comic) await renderComic(story, comicHost, lang, { cols: 2 });
   }),
 );
 
@@ -132,6 +153,25 @@ facesHost.addEventListener('click', (e) => {
   $$('[data-face]', facesHost).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
 });
 
+// Costumes: the three brothers of the peach garden, armed, and a plain figure.
+const costumes: Record<string, Costume> = {
+  plain: { hat: 'none', beard: 'none', gear: 'none', gearB: 'none' },
+  liu: { ...CAST.liu.costume, gear: 'sword', gearB: 'sword' },
+  guan: { ...CAST.guan.costume, gear: 'glaive', gearB: 'none' },
+  zhang: { ...CAST.zhang.costume, gear: 'spear', gearB: 'none' },
+};
+const castName = (k: string) => (k === 'plain' ? t('costume_plain') : pick(CAST[k as keyof typeof CAST].name, lang));
+const costumesHost = $('[data-costumes]');
+costumesHost.innerHTML = Object.keys(costumes)
+  .map((k) => `<button type="button" class="sk-chip" aria-pressed="${k === 'plain'}" data-costume="${k}">${castName(k)}</button>`)
+  .join('');
+costumesHost.addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLElement>('[data-costume]');
+  if (!b) return;
+  fig.costume = costumes[b.dataset.costume!];
+  $$('[data-costume]', costumesHost).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+});
+
 $$('[data-fps] button').forEach((b) =>
   b.addEventListener('click', () => {
     rig.fps = Number(b.dataset.v);
@@ -149,15 +189,15 @@ $('[data-walk]').addEventListener('click', async () => {
   await fig.moveTo(fig.x < 240 ? 400 : 80, { then: currentClip === 'walk' || currentClip === 'run' ? 'idle' : currentClip });
 });
 $('[data-redraw]').addEventListener('click', async () => {
-  const face = fig.face;
+  const { face, costume } = fig;
   await rig.removeActor('fig');
-  fig = rig.addActor({ id: 'fig', x: 240, face, tone: 'accent' });
+  fig = rig.addActor({ id: 'fig', x: 240, face, costume, tone: 'accent' });
   void fig.play(currentClip);
 });
 
-const propKinds: PropKind[] = ['tree', 'house', 'door', 'box', 'ball', 'chair', 'sign', 'cloud', 'sun'];
+const propKinds: PropKind[] = ['tree', 'peach', 'house', 'door', 'box', 'ball', 'chair', 'sign', 'altar', 'jar', 'cloud', 'sun'];
 const propSpots: Record<string, { x: number; z?: number; scale?: number }> = {
-  tree: { x: 70 }, house: { x: 400, scale: 0.9 }, door: { x: 370 }, box: { x: 330 }, ball: { x: 300 },
+  tree: { x: 70 }, peach: { x: 400 }, altar: { x: 400 }, jar: { x: 330 }, house: { x: 400, scale: 0.9 }, door: { x: 370 }, box: { x: 330 }, ball: { x: 300 },
   chair: { x: 150 }, sign: { x: 420 }, cloud: { x: 120, z: 240 }, sun: { x: 410, z: 250, scale: 0.7 },
 };
 const propsHost = $('[data-props]');
@@ -187,11 +227,13 @@ function applyLang(next: Locale) {
   $$('[data-i18n]').forEach((n) => (n.textContent = t(n.dataset.i18n!)));
   $$('[data-i18n-placeholder]').forEach((n) => n.setAttribute('placeholder', t(n.dataset.i18nPlaceholder!)));
   $$('[data-i18n-label]').forEach((n) => n.setAttribute('aria-label', t(n.dataset.i18nLabel!)));
-  $('[data-story-title]').textContent = pick(THE_GAP.title, next);
+  $('[data-story-title]').textContent = pick(story.title, next);
+  pickHost.querySelectorAll<HTMLButtonElement>('button').forEach((b) => (b.textContent = pick(STORIES[b.dataset.story!].title, next)));
+  document.querySelectorAll<HTMLButtonElement>('[data-costume]').forEach((b) => (b.textContent = castName(b.dataset.costume!)));
   const sign = rig.props.get('sign');
   if (sign) rig.addProp({ ...sign.spec, text: t('signText'), drawOn: false });
   if (player.index >= 0) void player.goto(player.index, false);
-  if (!comicHost.hidden) void renderComic(THE_GAP, comicHost, lang, { cols: 2 });
+  if (!comicHost.hidden) void renderComic(story, comicHost, lang, { cols: 2 });
 }
 $$('[data-lang]').forEach((b) => b.addEventListener('click', () => applyLang(b.dataset.lang as Locale)));
 

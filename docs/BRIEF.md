@@ -64,6 +64,16 @@ sideways reach are drawn, so a step lifts a knee and a raised arm opens into a Y
 moments a character speaks to the reader (greetings, endings, asides); poses that lie flat, such
 as the end of `fall`, read best side-on.
 
+## Costume
+
+Characters are told apart by what they wear and hold, not by colour or fill: a hat, a beard and
+something in each hand, a few strokes each, worked out from the joints so they follow every pose
+and view. Hats: topknot, scholar's cap, official's crown, helmet, headband. Beards: long, spiky,
+whiskers. Gear: glaive, spear, sword, feather fan, cup, banner. A fist grips across the forearm,
+so a held thing runs perpendicular to it: pole arms lean toward upright, blades sit between, and
+a cup stays level. Hats and beards use the thin pen; gear the regular one, drawn behind the body
+when it is in the back hand.
+
 ## Story
 
 A **stage** is a strip of paper with a ground line. **Actors** are figures; **props** are line

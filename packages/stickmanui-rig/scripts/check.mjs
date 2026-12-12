@@ -1,6 +1,6 @@
 // Pure-geometry checks on the built rig: proportions hold, feet touch the ground at rest, mirroring
 // is exact, and every clip samples to finite numbers across its whole timeline.
-import { aim, BONES, CLIPS, REST, propPath, PROPS, sample, solve } from '../dist/index.js';
+import { aim, BEARDS, BONES, CLIPS, costumePaths, GEAR, HATS, keyPose, REST, propPath, PROPS, sample, solve } from '../dist/index.js';
 
 const problems = [];
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
@@ -25,6 +25,22 @@ for (const [a, b] of [['handF', 'handB'], ['elbowF', 'elbowB'], ['kneeF', 'kneeB
   if (!near(even[a].x, -even[b].x) || !near(even[a].y, even[b].y)) problems.push(`front view: ${a} and ${b} are not mirror images`);
 }
 if (!(front.handF.x > 0 && front.handB.x < 0)) problems.push('front view: front limbs should sit on the right');
+
+// Every hat, beard and held thing gives finite path data in every clip and view.
+let costumes = 0;
+for (const [name, clip] of Object.entries(CLIPS)) {
+  for (const facing of [1, -1, 0]) {
+    const j = solve(keyPose(clip), facing);
+    for (let i = 0; i < Math.max(HATS.length, BEARDS.length, GEAR.length); i += 1) {
+      const c = { hat: HATS[i % HATS.length], beard: BEARDS[i % BEARDS.length], gear: GEAR[i % GEAR.length], gearB: GEAR[(i + 3) % GEAR.length] };
+      const out = costumePaths(j, c, facing);
+      for (const d of Object.values(out)) {
+        if (/NaN|Infinity|undefined/.test(d)) problems.push(`${name} facing ${facing}: costume ${JSON.stringify(c)} gave ${d.slice(0, 40)}`);
+      }
+      costumes += 1;
+    }
+  }
+}
 
 for (const [name, clip] of Object.entries(CLIPS)) {
   if (clip.keys[0].t !== 0 || clip.keys.at(-1).t !== 1) problems.push(`${name}: keys must run from t=0 to t=1`);
@@ -68,4 +84,4 @@ if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-console.log(`stickmanui-rig: ${Object.keys(CLIPS).length} clips, ${Object.keys(PROPS).length} props ok`);
+console.log(`stickmanui-rig: ${Object.keys(CLIPS).length} clips, ${costumes} costumes, ${Object.keys(PROPS).length} props ok`);

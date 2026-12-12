@@ -12,8 +12,9 @@ The design brief is [docs/BRIEF.md](docs/BRIEF.md).
 | Package | What it is |
 | --- | --- |
 | `packages/stickmanui-css` | Tokens, type and one CSS file per component (`sk-btn`, `sk-card`, `sk-tabs`, `sk-switch`, `sk-check`, `sk-input`, `sk-progress`, `sk-stepper`, `sk-badge`, `sk-alert`, `sk-toast`, `sk-tooltip`, `sk-dialog`, `sk-bubble`, `sk-stage`, `sk-comic`, `sk-spinner`, `sk-quest`, `sk-versus` and more). Light paper and `data-sk-theme="chalk"`. |
-| `packages/stickmanui-rig` | Dependency-free TypeScript: a stick-figure skeleton, 14 clips (idle, walk, run, jump, wave, cheer, think, sit, fall, point, push, shrug, draw, bow), 23 line props, a `Stage` with speech bubbles and a camera, a beat-by-beat `StoryPlayer`, and `renderComic()` to turn a story into a strip, and `aim()` to pose a figure by moving a joint. |
-| `demo` | One page on port 5396: the story "The Gap", the rig playground, a pose editor that exports clips, and every component, in English, 繁中 (Cantonese) and 简中. |
+| `packages/stickmanui-rig` | Dependency-free TypeScript: a stick-figure skeleton seen side-on or from the front, 19 clips (idle, walk, run, jump, wave, cheer, think, sit, fall, point, push, shrug, draw, bow, salute, kneel, toast, guard, strike), costumes (hats, beards and held gear: glaive, spear, sword, fan, cup, banner), 27 line props, a `Stage` with speech bubbles and a camera, a beat-by-beat `StoryPlayer`, and `renderComic()` to turn a story into a strip, and `aim()` to pose a figure by moving a joint. |
+| `stories` | Stories as data, one file each. First: 桃園結義 (The Oath of the Peach Garden), chapter 1 of 三國演義. |
+| `demo` | One page on port 5396: the stories "The Gap" and 桃園結義, the rig playground with costumes, a pose editor that exports clips, and every component, in English, 繁中 (Cantonese) and 简中. |
 
 ## Use
 
@@ -43,6 +44,15 @@ const story = {
 };
 new StoryPlayer(stage, story).goto(0);
 ```
+
+A costume says who a figure is in a few strokes, and follows every pose and view:
+
+```ts
+stage.addActor({ id: 'guan', x: 400, costume: { hat: 'scholar', beard: 'long', gear: 'glaive' } });
+// In a story: { enter: 'guan', x: 400, costume: {...} } and later { dress: 'guan', costume: { gear: 'cup' } }
+```
+
+To add a story, see [CONTRIBUTING.md](CONTRIBUTING.md#stories).
 
 ## Commands
 

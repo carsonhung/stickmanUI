@@ -10,4 +10,6 @@ export { StoryPlayer, pick, renderComic } from './story.js';
 export type { Action, Beat, PlayerOptions, Step, Story, Text } from './story.js';
 export { figureSVG, injectBoil } from './static.js';
 export { aim, swapSides } from './ik.js';
+export { BEARDS, costumePaths, GEAR, HATS } from './costume.js';
+export type { Beard, Costume, Gear, Hat } from './costume.js';
 export type { Handle } from './ik.js';

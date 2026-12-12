@@ -1,5 +1,21 @@
 # Contributing
 
+## Stories
+
+A story is one TypeScript file in `stories/` that exports a `Story` (see
+[stories/peach-garden-oath.ts](stories/peach-garden-oath.ts)). It is data only: beats, and in each
+beat the steps to run, where an array step runs its actions together.
+
+- Write every caption and line for `en`, `zh-Hant` and `zh-Hans`.
+- Give each character a `costume` so they read apart by line alone, and keep it in a `CAST` table.
+- Keep beats short: one moment each, ending in a frame that works as a comic panel.
+- Only adapt work you have the right to: your own, or the public domain (三國演義 is).
+- Add the story to `STORIES` in `demo/src/main.ts`, run `npm run demo`, and check both Play and
+  Comic in all three languages before opening a pull request.
+
+A story that needs a new clip, prop or costume piece adds it to `packages/stickmanui-rig` in the
+same pull request, with a changelog entry. Make clips in the demo's pose editor and paste its code.
+
 ## Versioning
 
 - Each package (`stickmanui-css`, `stickmanui-rig`) is versioned on its own with SemVer. Before 1.0

@@ -3,6 +3,7 @@
 // second ("on twos" at 12) so motion reads as hand animation, not tweening.
 import { CLIPS, keyPose, sample, type Clip, type ClipName } from './clips.js';
 import { bodyParts, BONES, facePath, mixPose, REST, solve, type Face, type Facing, type Pose, type PoseInput, fillPose } from './skeleton.js';
+import { costumePaths, type Costume } from './costume.js';
 import { propPath, type PropKind, type PropOptions } from './props.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -70,6 +71,8 @@ export interface ActorOptions {
   scale?: number;
   tone?: Tone;
   face?: Face;
+  /** Hat, beard and what each hand holds. */
+  costume?: Costume;
   clip?: ClipName;
   /** Start undrawn and trace in (default true on a stage). */
   drawOn?: boolean;
@@ -87,6 +90,10 @@ export class Actor {
   private parts: SVGPathElement[];
   private headEl: SVGCircleElement;
   private faceEl: SVGPathElement;
+  private wearEl: SVGPathElement;
+  private gearEl: SVGPathElement;
+  private gearBEl: SVGPathElement;
+  private dress: Costume = {};
   private clip: Clip = CLIPS.idle;
   clipName: ClipName | 'pose' = 'idle';
   private time = 0;
@@ -114,12 +121,26 @@ export class Actor {
     this.parts = [0, 1, 2].map(() => el('path', { pathLength: 1 }));
     this.headEl = el('circle', { r: BONES.headR, pathLength: 1 });
     this.faceEl = el('path', { 'stroke-width': 1.6 });
-    this.g.append(this.headEl, ...this.parts, this.faceEl);
+    this.wearEl = el('path', { 'stroke-width': 1.6 });
+    this.gearEl = el('path', { 'stroke-width': 2 });
+    this.gearBEl = el('path', { 'stroke-width': 2 });
+    this.dress = o.costume ?? {};
+    this.g.append(this.gearBEl, this.headEl, ...this.parts, this.wearEl, this.faceEl, this.gearEl);
     if (o.clip) this.setClip(o.clip);
     if (o.drawOn !== false && !stage.instant && !stage.reduced) {
       this.reveal = 0;
       this.revealDir = 1;
     }
+    this.render();
+  }
+
+  get costume(): Costume {
+    return this.dress;
+  }
+
+  /** Change what the figure wears or holds; fields left out are kept. */
+  set costume(c: Costume) {
+    this.dress = { ...this.dress, ...c };
     this.render();
   }
 
@@ -275,7 +296,13 @@ export class Actor {
     bodyParts(j).forEach((d, i) => this.parts[i].setAttribute('d', d));
     this.headEl.setAttribute('cx', j.head.x.toFixed(1));
     this.headEl.setAttribute('cy', j.head.y.toFixed(1));
-    this.faceEl.setAttribute('d', this.reveal > 0.95 ? facePath(j, this.face, this.facing) : '');
+    const shown = this.reveal > 0.95;
+    this.faceEl.setAttribute('d', shown ? facePath(j, this.face, this.facing) : '');
+    // The costume appears once the figure is drawn, like the face.
+    const c = costumePaths(j, this.dress, this.facing);
+    this.wearEl.setAttribute('d', shown ? c.wear : '');
+    this.gearEl.setAttribute('d', shown ? c.front : '');
+    this.gearBEl.setAttribute('d', shown ? c.back : '');
     const x = Math.round(this.x * 2) / 2;
     this.g.setAttribute('transform', `translate(${x} ${st.groundY - this.z}) scale(${this.scale})`);
     // Head, spine, arms, legs: each traces in its own quarter of the reveal, like a hand drawing.
@@ -648,13 +675,13 @@ export class Stage implements Tickable {
 /** A single figure in its own small stage: for empty states, loaders, avatars and toasts. */
 export function mountFigure(
   host: HTMLElement,
-  o: { clip?: ClipName; face?: Face; tone?: Tone; facing?: Facing; ground?: boolean; fps?: number; width?: number; label?: string } = {},
+  o: { clip?: ClipName; face?: Face; tone?: Tone; facing?: Facing; costume?: Costume; ground?: boolean; fps?: number; width?: number; label?: string } = {},
 ) {
   const width = o.width ?? 140;
   const stage = new Stage(host, { width, height: 150, groundY: 135, fps: o.fps, ground: o.ground === false ? false : [[10, width - 10]], label: o.label ?? 'Stick figure' });
   host.classList.remove('sk-stage');
   host.classList.add('sk-figure-host');
-  const actor = stage.addActor({ id: 'figure', x: width / 2, facing: o.facing, face: o.face, tone: o.tone, drawOn: false });
+  const actor = stage.addActor({ id: 'figure', x: width / 2, facing: o.facing, face: o.face, tone: o.tone, costume: o.costume, drawOn: false });
   if (o.clip) void actor.play(o.clip);
   return { stage, actor };
 }

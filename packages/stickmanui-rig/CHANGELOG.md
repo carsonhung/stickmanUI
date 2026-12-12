@@ -1,5 +1,15 @@
 # stickmanui-rig changelog
 
+## 0.4.0
+
+- Costumes: `costume: { hat, beard, gear, gearB }` on `addActor()`, `mountFigure()`, `figureSVG()`
+  and the story action `enter`, settable later as `actor.costume` or with the story action `dress`.
+  Hats `topknot`, `scholar`, `crown`, `helmet`, `band`; beards `long`, `spiky`, `whiskers`; gear
+  `glaive`, `spear`, `sword`, `fan`, `cup`, `flag`. `costumePaths()` gives the raw path data.
+- Clips `salute` (clasped hands), `kneel`, `toast`, `guard` and `strike`.
+- Props `peach` (a tree in blossom), `petal`, `altar` and `jar`.
+- `StoryPlayer.stop()` stops a running story, so another can take over its stage.
+
 ## 0.3.0
 
 - Front view: `facing: 0` draws a figure looking straight at the reader, on `solve()`, `facePath()`,

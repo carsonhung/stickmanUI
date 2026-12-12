@@ -2,6 +2,7 @@
 // together) and then waits for the reader. Going back replays earlier beats instantly, so a story
 // scrubs like a comic and always lands in the same state.
 import type { ClipName } from './clips.js';
+import type { Costume } from './costume.js';
 import type { PropKind } from './props.js';
 import type { Face, Facing } from './skeleton.js';
 import { Stage, type BubbleStyle, type StageOptions, type Tone } from './stage.js';
@@ -10,11 +11,12 @@ import { Stage, type BubbleStyle, type StageOptions, type Tone } from './stage.j
 export type Text = string | Record<string, string>;
 
 export type Action =
-  | { enter: string; name?: Text; x: number; from?: number; clip?: ClipName; tone?: Tone; face?: Face; facing?: Facing; z?: number }
+  | { enter: string; name?: Text; x: number; from?: number; clip?: ClipName; tone?: Tone; face?: Face; facing?: Facing; costume?: Costume; z?: number }
   | { exit: string; to?: number; clip?: ClipName }
   | { move: string; to: number; clip?: ClipName; speed?: number; then?: ClipName }
   | { play: string; clip: ClipName; speed?: number }
   | { turn: string; facing: Facing }
+  | { dress: string; costume: Costume }
   | { face: string; is: Face }
   | { tone: string; is: Tone }
   | { say: string; text: Text; style?: BubbleStyle; accent?: boolean }
@@ -55,6 +57,7 @@ async function run(stage: Stage, a: Action, lang: string): Promise<void> {
       tone: a.tone,
       face: a.face,
       facing: a.facing,
+      costume: a.costume,
     });
     if (a.from !== undefined && a.from !== a.x) await actor.moveTo(a.x, { clip: a.clip ?? 'walk' });
     else if (a.clip) await actor.play(a.clip);
@@ -73,6 +76,10 @@ async function run(stage: Stage, a: Action, lang: string): Promise<void> {
   if ('draw' in a) {
     stage.addProp({ id: a.draw, kind: a.kind, x: a.x, z: a.z, w: a.w, h: a.h, scale: a.scale, tone: a.tone, text: pick(a.text, lang) || undefined });
     return stage.wait(stage.drawMs);
+  }
+  if ('dress' in a) {
+    stage.actor(a.dress).costume = a.costume;
+    return;
   }
   if ('turn' in a) return stage.actor(a.turn).turn(a.facing);
   if ('face' in a) {
@@ -163,6 +170,13 @@ export class StoryPlayer {
 
   restart() {
     return this.goto(0);
+  }
+
+  /** Stop playing: any beat still running stops after its current step. Call before handing the
+   * stage to another player. */
+  stop() {
+    this.token += 1;
+    this.playing = false;
   }
 }
 

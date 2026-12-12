@@ -1,0 +1,193 @@
+// A costume is a few strokes that say who a figure is, and what it holds, without filling anything
+// in: a hat, a beard, something in each hand. Everything is worked out from the solved joints, so
+// it follows every pose, clip and view (side-on either way, or facing the reader).
+import { type Facing, type Joints, type Point } from './skeleton.js';
+
+/** topknot: a hair bun. scholar: a soft cloth cap with a ribbon. crown: an official's cap with a
+ * flat board. helmet: a domed helmet with a crest. band: a headband tied at the back. */
+export type Hat = 'none' | 'topknot' | 'scholar' | 'crown' | 'helmet' | 'band';
+/** long: a long flowing beard. spiky: short bristles round the jaw. whiskers: a thin moustache and goatee. */
+export type Beard = 'none' | 'long' | 'spiky' | 'whiskers';
+/** glaive: a long pole with a curved blade. spear: a long pole with a wavy point. flag: a war banner. */
+export type Gear = 'none' | 'glaive' | 'spear' | 'sword' | 'fan' | 'cup' | 'flag';
+
+export interface Costume {
+  hat?: Hat;
+  beard?: Beard;
+  /** Held in the front hand. */
+  gear?: Gear;
+  /** Held in the back hand, drawn behind the body. */
+  gearB?: Gear;
+}
+
+export const HATS = ['none', 'topknot', 'scholar', 'crown', 'helmet', 'band'] as const satisfies readonly Hat[];
+export const BEARDS = ['none', 'long', 'spiky', 'whiskers'] as const satisfies readonly Beard[];
+export const GEAR = ['none', 'glaive', 'spear', 'sword', 'fan', 'cup', 'flag'] as const satisfies readonly Gear[];
+
+type V = Point;
+const f = (n: number) => Math.round(n * 10) / 10;
+const pt = (p: V) => `${f(p.x)} ${f(p.y)}`;
+const norm = (v: V): V => {
+  const l = Math.hypot(v.x, v.y) || 1;
+  return { x: v.x / l, y: v.y / l };
+};
+/** p + a*k + b*l + … : a point placed along a frame's axes. */
+const at = (p: V, ...terms: [V, number][]): V =>
+  terms.reduce((q, [v, k]) => ({ x: q.x + v.x * k, y: q.y + v.y * k }), p);
+const M = (...ps: V[]) => `M${pt(ps[0])}` + ps.slice(1).map((p) => `L${pt(p)}`).join('');
+const Q = (a: V, c: V, b: V) => `M${pt(a)}Q${pt(c)} ${pt(b)}`;
+const ring = (c: V, r: number) => `M${f(c.x - r)} ${f(c.y)}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0`;
+
+/** The head's own axes: `up` out of the crown, `across` to its right, `fwd` the way the face looks. */
+function headFrame(j: Joints, facing: Facing) {
+  const up = norm({ x: j.head.x - j.neck.x, y: j.head.y - j.neck.y });
+  const across = { x: -up.y, y: up.x };
+  const fwd = facing === 0 ? across : { x: across.x * facing, y: across.y * facing };
+  return { c: j.head, up, down: { x: -up.x, y: -up.y }, across, fwd };
+}
+
+function hatPath(j: Joints, hat: Hat, facing: Facing): string {
+  const { c, up, across: r, fwd } = headFrame(j, facing);
+  const side = facing !== 0;
+  switch (hat) {
+    case 'topknot':
+      return M(at(c, [up, 9]), at(c, [up, 11.5])) + ring(at(c, [up, 14.5]), 3);
+    case 'scholar':
+      return (
+        M(at(c, [up, 3], [r, -8.8]), at(c, [up, 13.5], [r, -6]), at(c, [up, 13.5], [r, 6]), at(c, [up, 3], [r, 8.8])) +
+        M(at(c, [up, 8]), at(c, [up, 13.5])) +
+        (side ? Q(at(c, [up, 11], [fwd, -6]), at(c, [up, 6], [fwd, -16]), at(c, [up, -2], [fwd, -17])) : '')
+      );
+    case 'crown':
+      return (
+        M(at(c, [up, 7], [r, -5.6]), at(c, [up, 13], [r, -4]), at(c, [up, 13], [r, 4]), at(c, [up, 7], [r, 5.6])) +
+        M(at(c, [up, 13], [r, -13]), at(c, [up, 13], [r, 13])) +
+        M(at(c, [up, 13], [r, 12]), at(c, [up, 7], [r, 12])) +
+        M(at(c, [up, 13], [r, -12]), at(c, [up, 7], [r, -12]))
+      );
+    case 'helmet':
+      return (
+        Q(at(c, [up, 1], [r, -10.5]), at(c, [up, 21]), at(c, [up, 1], [r, 10.5])) +
+        M(at(c, [up, 11]), at(c, [up, 17])) +
+        Q(at(c, [up, 17]), at(c, [up, 21], side ? [fwd, -4] : [r, 0]), at(c, [up, 19], side ? [fwd, -9] : [r, 0]))
+      );
+    case 'band':
+      return (
+        M(at(c, [up, 3.5], [r, -8.3]), at(c, [up, 3.5], [r, 8.3])) +
+        (side
+          ? M(at(c, [up, 3.5], [fwd, -8.3]), at(c, [up, 1], [fwd, -17])) + M(at(c, [up, 3.5], [fwd, -8.3]), at(c, [up, 6], [fwd, -16]))
+          : '')
+      );
+    default:
+      return '';
+  }
+}
+
+function beardPath(j: Joints, beard: Beard, facing: Facing): string {
+  const { c, down: d, across: r, fwd } = headFrame(j, facing);
+  if (beard === 'none') return '';
+  if (facing === 0) {
+    if (beard === 'long') {
+      const tip = at(c, [d, 33]);
+      return (
+        Q(at(c, [d, 6], [r, -6]), at(c, [d, 20], [r, -6]), tip) +
+        M(at(c, [d, 9.5]), tip) +
+        Q(at(c, [d, 6], [r, 6]), at(c, [d, 20], [r, 6]), tip) +
+        Q(at(c, [d, 3.2], [r, -0.6]), at(c, [d, 3.2], [r, -4.5]), at(c, [d, 6.5], [r, -6.5])) +
+        Q(at(c, [d, 3.2], [r, 0.6]), at(c, [d, 3.2], [r, 4.5]), at(c, [d, 6.5], [r, 6.5]))
+      );
+    }
+    if (beard === 'spiky') return spikes(c, d, r, [-70, -45, -20, 0, 20, 45, 70]);
+    return (
+      Q(at(c, [d, 3.2], [r, -0.6]), at(c, [d, 3.2], [r, -4]), at(c, [d, 6], [r, -6])) +
+      Q(at(c, [d, 3.2], [r, 0.6]), at(c, [d, 3.2], [r, 4]), at(c, [d, 6], [r, 6])) +
+      M(at(c, [d, 9.5]), at(c, [d, 15]))
+    );
+  }
+  // Side-on the mouth sits forward of the centre, so the beard hangs from the front of the jaw.
+  if (beard === 'long') {
+    // It hangs clear of the neck, forward of the chest, so it does not merge into the spine.
+    const tip = at(c, [d, 31], [fwd, 11]);
+    return (
+      Q(at(c, [d, 6.5], [fwd, 2]), at(c, [d, 20], [fwd, 4]), tip) +
+      Q(at(c, [d, 6], [fwd, 7.5]), at(c, [d, 20], [fwd, 14]), tip) +
+      M(at(c, [d, 8], [fwd, 5]), tip) +
+      Q(at(c, [d, 2.6], [fwd, 8.6]), at(c, [d, 3.2], [fwd, 11]), at(c, [d, 6.5], [fwd, 11]))
+    );
+  }
+  if (beard === 'spiky') return spikes(c, d, fwd, [-15, 10, 35, 60, 85]);
+  return (
+    Q(at(c, [d, 2.6], [fwd, 8.6]), at(c, [d, 3.4], [fwd, 10.5]), at(c, [d, 6], [fwd, 10.5])) +
+    M(at(c, [d, 8.3], [fwd, 4.5]), at(c, [d, 13.5], [fwd, 6]))
+  );
+}
+
+/** Short bristles out from the jaw, at angles (degrees) turned from straight down toward `toward`. */
+function spikes(c: V, d: V, toward: V, angles: number[]): string {
+  return angles
+    .map((deg) => {
+      const a = (deg * Math.PI) / 180;
+      const dir = { x: d.x * Math.cos(a) + toward.x * Math.sin(a), y: d.y * Math.cos(a) + toward.y * Math.sin(a) };
+      return M(at(c, [dir, 10]), at(c, [dir, 15.5]));
+    })
+    .join('');
+}
+
+/**
+ * Something held in one hand. A fist grips across the forearm, so the grip runs perpendicular to
+ * it: pole arms also lean toward upright (held at the ready), blades sit halfway between the two
+ * (pointing down-forward with the arm hanging, overhead when raised), and a cup stays level.
+ */
+function gearPath(elbow: V, hand: V, gear: Gear, s: 1 | -1): string {
+  if (gear === 'none') return '';
+  if (gear === 'cup') return M(at(hand, [{ x: -3, y: -7 }, 1]), at(hand, [{ x: -2, y: -1 }, 1]), at(hand, [{ x: 2, y: -1 }, 1]), at(hand, [{ x: 3, y: -7 }, 1]));
+  const a = norm({ x: hand.x - elbow.x, y: hand.y - elbow.y });
+  const perp = s === 1 ? { x: a.y, y: -a.x } : { x: -a.y, y: a.x };
+  const lean = (upright: number) => norm({ x: perp.x, y: perp.y - upright });
+  const h = hand;
+  if (gear === 'sword' || gear === 'fan') {
+    const p = norm({ x: a.x + perp.x, y: a.y + perp.y });
+    const q = { x: -p.y * s, y: p.x * s };
+    if (gear === 'sword') return M(at(h, [p, -4]), at(h, [p, 28])) + M(at(h, [p, 3], [q, -4]), at(h, [p, 3], [q, 4]));
+    const F = at(h, [p, 6]);
+    return (
+      M(at(h, [p, -2]), F) +
+      `M${pt(F)}Q${pt(at(F, [p, 5], [q, 13]))} ${pt(at(F, [p, 18]))}Q${pt(at(F, [p, 5], [q, -13]))} ${pt(F)}` +
+      M(F, at(F, [p, 16])) +
+      M(F, at(F, [p, 11], [q, 5])) +
+      M(F, at(F, [p, 11], [q, -5]))
+    );
+  }
+  const p = lean(gear === 'flag' ? 2.5 : 0.6);
+  const q = { x: -p.y * s, y: p.x * s };
+  if (gear === 'glaive') {
+    const T = at(h, [p, 48]);
+    return (
+      M(at(h, [p, -28]), T) +
+      `M${pt(at(T, [p, -18]))}Q${pt(at(T, [p, -12], [q, 13]))} ${pt(at(T, [p, 4], [q, 3]))}L${pt(T)}` +
+      M(at(T, [p, -14]), at(T, [p, -16], [q, -4]))
+    );
+  }
+  if (gear === 'spear') {
+    const B = at(h, [p, 42]);
+    return (
+      M(at(h, [p, -28]), B, at(B, [p, 4], [q, 2.5]), at(B, [p, 8], [q, -2.5]), at(B, [p, 12], [q, 2]), at(B, [p, 17])) +
+      M(at(B, [q, -3.5]), at(B, [q, 3.5])) +
+      Q(at(B, [p, -1]), at(B, [p, -6], [q, -6]), at(B, [p, -11], [q, -3]))
+    );
+  }
+  const T = at(h, [p, 88]);
+  return M(at(h, [p, -14]), T, at(T, [q, -24]), at(T, [p, -17], [q, -24]), at(T, [p, -17]));
+}
+
+/** The costume as path data: `back` goes behind the body, `wear` (hat and beard) and `front` over it. */
+export function costumePaths(j: Joints, c: Costume, facing: Facing = 1): { back: string; wear: string; front: string } {
+  // Seen from the front the front hand is on the reader's right and the back hand on the left.
+  const sF: 1 | -1 = facing === -1 ? -1 : 1;
+  const sB: 1 | -1 = facing === 0 ? -1 : sF;
+  return {
+    back: gearPath(j.elbowB, j.handB, c.gearB ?? 'none', sB),
+    wear: hatPath(j, c.hat ?? 'none', facing) + beardPath(j, c.beard ?? 'none', facing),
+    front: gearPath(j.elbowF, j.handF, c.gear ?? 'none', sF),
+  };
+}
