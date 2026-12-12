@@ -287,6 +287,53 @@ export const PROPS = {
     });
     return d;
   },
+  // A garden wall with a round moon gate (月洞門), tiles along its top and a name plaque (text)
+  // over the gate. `w` sets the wall's length; figures walk through the round opening.
+  moongate: (o) => {
+    const w = o.w ?? 280;
+    let d = `M${-w / 2} 0L${-w / 2} -150L${w / 2} -150L${w / 2} 0M${-w / 2 - 8} -158L${w / 2 + 8} -158`;
+    for (let x = -w / 2 + 6; x < w / 2; x += 14) d += `M${x} -150L${x - 3} -158`;
+    return d + circle(0, -56, 54) + 'M-24 0L24 0M-36 -116L36 -116L36 -142L-36 -142Z';
+  },
+  // A garden pavilion (亭): a step, four posts with low rails, and a roof whose eaves turn up.
+  pavilion: () =>
+    'M-64 0L64 0M-60 0L-60 -8L60 -8L60 0' +
+    'M-48 -8L-48 -112M48 -8L48 -112M-20 -8L-20 -112M20 -8L20 -112' +
+    'M-48 -34L-20 -34M20 -34L48 -34M-48 -26L-20 -26M20 -26L48 -26' +
+    'M-56 -112L56 -112M-50 -124L50 -124' +
+    'M-82 -104Q-62 -110 -50 -124L0 -160L50 -124Q62 -110 82 -104M0 -160L0 -170' +
+    circle(0, -174, 4),
+  // A writing desk: paper, an inkstone and a pot of brushes on top.
+  desk: () =>
+    'M-44 -36L44 -36M-38 -36L-38 0M38 -36L38 0M-38 -28L38 -28' +
+    'M-30 -36L-28 -40L-2 -40L-4 -36M6 -36L6 -40L20 -40L20 -36' +
+    'M26 -36L27 -48L35 -48L36 -36M29 -48L27 -62M32 -48L32 -64M34 -48L37 -60',
+  // A peony bush in flower: leaves at the base, stems, and three blooms of rings and petals.
+  peony: () => {
+    const bloom = (x: number, y: number) =>
+      circle(x, y, 3) + `M${x - 8} ${y}Q${x - 8} ${y - 9} ${x} ${y - 9}Q${x + 8} ${y - 9} ${x + 8} ${y}Q${x + 8} ${y + 7} ${x} ${y + 7}Q${x - 8} ${y + 7} ${x - 8} ${y}`;
+    return (
+      'M-30 0C-38 -8 -30 -20 -18 -16C-14 -26 0 -26 2 -16C14 -24 30 -14 28 0Z' +
+      'M-14 -18L-20 -40M0 -20L2 -52M12 -18L20 -36' +
+      bloom(-20, -46) + bloom(2, -60) + bloom(21, -42)
+    );
+  },
+  // A paper lantern hung from above: draw it with `z` for its height and `h` for the cord above it.
+  lantern: (o) =>
+    `M0 ${-46 - (o.h ?? 18)}L0 -46M-5 -46L5 -46M-5 -22L5 -22` +
+    'M-5 -46C-14 -44 -14 -24 -5 -22M5 -46C14 -44 14 -24 5 -22M0 -46L0 -22' +
+    'M0 -22L0 -10M-3 -13L0 -8L3 -13',
+  // A jade pendant on its cord, the size it is in the hand: throw it, or set it on the floor.
+  jade: () => 'M-3 -6a3 4.5 0 1 0 6 0a3 4.5 0 1 0 -6 0M0 -10.5C-6 -18 6 -18 0 -10.5M3 -3L9 0M8 -2L10 2',
+  // A folding screen (屏風): four panels with a branch of plum blossom painted across them.
+  screen: (o) => {
+    const w = o.w ?? 160;
+    const h = o.h ?? 112;
+    let d = `M${-w / 2} 0L${-w / 2} ${-h}L${w / 2} ${-h}L${w / 2} 0M${-w / 2} -10L${w / 2} -10`;
+    for (let i = 1; i < 4; i += 1) d += `M${-w / 2 + (w / 4) * i} 0L${-w / 2 + (w / 4) * i} ${-h}`;
+    d += `M${-w / 2 + 10} -24Q${-w / 6} ${-h * 0.45} ${w / 2 - 14} ${-h + 18}M${-w / 10} ${-h * 0.5}L${-w / 12} ${-h * 0.72}`;
+    return d + [[-w / 4, -h * 0.4], [w / 10, -h * 0.62], [w / 3, -h * 0.8], [-w / 12, -h * 0.74]].map(([x, y]) => circle(Math.round(x), Math.round(y), 3)).join('');
+  },
   // Flames along a burning deck or bank: tongues of fire that leap and sway as `phase` runs.
   fire: (o) => {
     const w = o.w ?? 60;
@@ -428,7 +475,7 @@ export const FLOWING = new Set<string>(['river', 'rain', 'geese', 'mist', 'rippl
 export type PropKind = keyof typeof PROPS;
 
 /** Where a prop's `text` sits, in prop units above its base. */
-export const LABEL_Y: Partial<Record<PropKind, number>> = { sign: -72, gate: -90 };
+export const LABEL_Y: Partial<Record<PropKind, number>> = { sign: -72, gate: -90, moongate: -129 };
 
 export function propPath(kind: PropKind, o: PropOptions = {}): string {
   return (PROPS[kind] as Draw)(o);

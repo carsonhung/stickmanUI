@@ -5,16 +5,29 @@ import { type Facing, type Joints, type Point, type Pose } from './skeleton.js';
 
 /** topknot: a hair bun. scholar: a soft cloth cap with a ribbon. crown: an official's cap with a
  * flat board. helmet: a domed helmet with a crest. band: a headband tied at the back. plumes: a helmet
- * with two long pheasant feathers sweeping back. bun: hair gathered low at the back with a hairpin. */
-export type Hat = 'none' | 'topknot' | 'scholar' | 'crown' | 'helmet' | 'band' | 'plumes' | 'bun';
+ * with two long pheasant feathers sweeping back. bun: hair gathered low at the back with a hairpin.
+ * updo: a young lady's high loop of hair (高髻) with a hairpin and one dangling pearl. twinbuns: two
+ * buns either side of the crown (丫髻), for girls and maids. phoenix: a wide two-loop updo with a
+ * fan of five phoenix spikes and strings of pearls (朝陽五鳳掛珠釵). circlet: a boy's small gold cap
+ * on the crown and a band across the brow with a pearl (紫金冠、抹額). matron: an old lady's bun at
+ * the back and a jewelled band across the brow. */
+export type Hat = 'none' | 'topknot' | 'scholar' | 'crown' | 'helmet' | 'band' | 'plumes' | 'bun' | 'updo' | 'twinbuns' | 'phoenix' | 'circlet' | 'matron';
 /** long: a long flowing beard. spiky: short bristles round the jaw. whiskers: a thin moustache and goatee. */
 export type Beard = 'none' | 'long' | 'spiky' | 'whiskers';
 /** glaive: a long pole with a curved blade. spear: a long pole with a wavy point. halberd: a straight
- * point with a crescent blade either side. flag: a war banner. baby: a swaddled infant held in the arm. bow: an archer's bow, held upright. */
-export type Gear = 'none' | 'glaive' | 'spear' | 'halberd' | 'sword' | 'fan' | 'cup' | 'flag' | 'baby' | 'bow' | 'broom';
+ * point with a crescent blade either side. flag: a war banner. baby: a swaddled infant held in the arm. bow: an archer's bow, held upright.
+ * hanky: a handkerchief hanging from the fingers. cane: a walking stick with a crook. hoe: a flower hoe
+ * over the shoulder with a gauze bag hung on it (花鋤、紗囊). needle: a needle trailing a thread.
+ * brush: a writing brush held upright, tip down. */
+export type Gear = 'none' | 'glaive' | 'spear' | 'halberd' | 'sword' | 'fan' | 'cup' | 'flag' | 'baby' | 'bow' | 'broom' | 'hanky' | 'cane' | 'hoe' | 'needle' | 'brush';
 
 /** horse: the figure rides; any clip still plays from the waist up. */
 export type Mount = 'none' | 'horse';
+
+/** skirt: a long skirt from the waist to the ankles with a sash, that follows the legs. */
+export type Robe = 'none' | 'skirt';
+/** Worn on a cord round the neck. jade: a jade pendant with a tassel (通靈寶玉). lock: a small gold lock (金鎖). */
+export type Charm = 'none' | 'jade' | 'lock';
 
 export interface Costume {
   hat?: Hat;
@@ -24,12 +37,16 @@ export interface Costume {
   /** Held in the back hand, drawn behind the body. */
   gearB?: Gear;
   mount?: Mount;
+  robe?: Robe;
+  charm?: Charm;
 }
 
-export const HATS = ['none', 'topknot', 'scholar', 'crown', 'helmet', 'band', 'plumes', 'bun'] as const satisfies readonly Hat[];
+export const HATS = ['none', 'topknot', 'scholar', 'crown', 'helmet', 'band', 'plumes', 'bun', 'updo', 'twinbuns', 'phoenix', 'circlet', 'matron'] as const satisfies readonly Hat[];
 export const BEARDS = ['none', 'long', 'spiky', 'whiskers'] as const satisfies readonly Beard[];
-export const GEAR = ['none', 'glaive', 'spear', 'halberd', 'sword', 'fan', 'cup', 'flag', 'baby', 'bow', 'broom'] as const satisfies readonly Gear[];
+export const GEAR = ['none', 'glaive', 'spear', 'halberd', 'sword', 'fan', 'cup', 'flag', 'baby', 'bow', 'broom', 'hanky', 'cane', 'hoe', 'needle', 'brush'] as const satisfies readonly Gear[];
 export const MOUNTS = ['none', 'horse'] as const satisfies readonly Mount[];
+export const ROBES = ['none', 'skirt'] as const satisfies readonly Robe[];
+export const CHARMS = ['none', 'jade', 'lock'] as const satisfies readonly Charm[];
 
 type V = Point;
 const f = (n: number) => Math.round(n * 10) / 10;
@@ -94,6 +111,65 @@ function hatPath(j: Joints, hat: Hat, facing: Facing): string {
       const pin = side ? fwd : r;
       return ring(bun, 4.2) + M(at(bun, [pin, -7], [up, 1.5]), at(bun, [pin, 7], [up, -1.5]));
     }
+    case 'updo': {
+      // A loop of hair rising from the crown, leaning back side-on, a hairpin through it with a pearl.
+      const s = side ? { x: -fwd.x, y: -fwd.y } : r;
+      const pin = side ? fwd : r;
+      const start = at(c, [up, 14], [pin, -7]);
+      const end = at(c, [up, 19], [pin, 7]);
+      return (
+        `M${pt(at(c, [up, 8], [s, -4]))}C${pt(at(c, [up, 27], [s, -13]))} ${pt(at(c, [up, 33], [s, 7]))} ${pt(at(c, [up, 8.5], [s, 4.5]))}` +
+        M(start, end) +
+        M(end, at(end, [up, -5])) +
+        ring(at(end, [up, -6.6]), 1.6)
+      );
+    }
+    case 'twinbuns':
+      // Two buns: either side of the crown from the front; one over the other, side-on.
+      return side
+        ? ring(at(c, [up, 11], [fwd, 1]), 3.6) + ring(at(c, [up, 7.5], [fwd, -9.5]), 3.6)
+        : ring(at(c, [up, 9], [r, -8.6]), 3.6) + ring(at(c, [up, 9], [r, 8.6]), 3.6);
+    case 'phoenix': {
+      // Two wide loops of hair, five phoenix spikes fanned over them, and pearls hanging at the sides.
+      const s = side ? { x: -fwd.x, y: -fwd.y } : r;
+      const loop = (k: number) =>
+        `M${pt(at(c, [up, 8], [s, -1.5 * k]))}C${pt(at(c, [up, 21], [s, -15 * k]))} ${pt(at(c, [up, 25], [s, -1 * k]))} ${pt(at(c, [up, 9]))}`;
+      const P = at(c, [up, 15]);
+      const spikes = [-60, -30, 0, 30, 60]
+        .map((deg) => {
+          const a = (deg * Math.PI) / 180;
+          const dir = { x: up.x * Math.cos(a) + s.x * Math.sin(a), y: up.y * Math.cos(a) + s.y * Math.sin(a) };
+          return M(at(P, [dir, 4]), at(P, [dir, 11]));
+        })
+        .join('');
+      const pearls = (k: number) => {
+        const top = side ? at(c, [up, 6], [fwd, -8.5]) : at(c, [up, 6], [r, 9 * k]);
+        return M(top, at(top, [up, -7])) + ring(at(top, [up, -8.4]), 1.4);
+      };
+      return loop(1) + loop(-1) + spikes + pearls(1) + (side ? '' : pearls(-1));
+    }
+    case 'circlet': {
+      // A band across the brow with a pearl at the front, and a little gold cap with a knob on top.
+      const pearl = side ? at(c, [up, 6.5], [fwd, 6]) : at(c, [up, 6.5]);
+      const s = side ? fwd : r;
+      return (
+        (side ? M(at(c, [up, 6.5], [fwd, -6.2]), at(c, [up, 6.5], [fwd, 4.5])) : M(at(c, [up, 6.5], [r, -6.2]), at(pearl, [r, -1.5])) + M(at(pearl, [r, 1.5]), at(c, [up, 6.5], [r, 6.2]))) +
+        ring(pearl, 1.5) +
+        M(at(c, [up, 8.6], [s, -4.5]), at(c, [up, 14.5], [s, -3.2]), at(c, [up, 14.5], [s, 3.2]), at(c, [up, 8.6], [s, 4.5])) +
+        M(at(c, [up, 14.5], [s, -3.2]), at(c, [up, 17], [s, -4.6])) +
+        M(at(c, [up, 14.5], [s, 3.2]), at(c, [up, 17], [s, 4.6])) +
+        ring(at(c, [up, 17.2]), 1.8)
+      );
+    }
+    case 'matron': {
+      // A bun at the back (above the crown from the front) and a band across the brow with a jewel.
+      const bun = side ? at(c, [up, 4], [fwd, -11.5]) : at(c, [up, 12.5]);
+      const jewel = side ? at(c, [up, 6.5], [fwd, 5.8]) : at(c, [up, 6.5]);
+      const band = side
+        ? M(at(c, [up, 6.5], [fwd, -6.2]), at(c, [up, 6.5], [fwd, 3.4]))
+        : M(at(c, [up, 6.5], [r, -6.2]), at(c, [up, 6.5], [r, -2.6])) + M(at(c, [up, 6.5], [r, 2.6]), at(c, [up, 6.5], [r, 6.2]));
+      return ring(bun, 4.6) + band + M(at(jewel, [up, 2.4]), at(jewel, [r, side ? 0 : 2.4], [fwd, side ? 2 : 0]), at(jewel, [up, -2.4]), at(jewel, [r, side ? 0 : -2.4], [fwd, side ? -2 : 0]), at(jewel, [up, 2.4]));
+    }
     case 'band':
       return (
         M(at(c, [up, 3.5], [r, -8.3]), at(c, [up, 3.5], [r, 8.3])) +
@@ -156,6 +232,54 @@ function spikes(c: V, d: V, toward: V, angles: number[]): string {
     .join('');
 }
 
+/** A long skirt: from the waist out to just above each ankle, a hem curving between, and a sash. */
+function robePath(j: Joints, robe: Robe): string {
+  if (robe !== 'skirt') return '';
+  const { hip, footF, footB } = j;
+  const mid = (footF.x + footB.x) / 2;
+  // Each side flares out away from the other foot (or to its own side when the feet are together).
+  const outF = footF.x - mid > 0.5 ? 1 : footF.x - mid < -0.5 ? -1 : 1;
+  const outB = -outF;
+  const hem = (foot: V, out: number): V => ({ x: hip.x + (foot.x - hip.x) * 0.86 + out * 7, y: hip.y + (foot.y - hip.y) * 0.86 });
+  const a = hem(footF, outF);
+  const b = hem(footB, outB);
+  const wa = { x: hip.x + outF * 3.5, y: hip.y - 3 };
+  const wb = { x: hip.x + outB * 3.5, y: hip.y - 3 };
+  const low = Math.max(a.y, b.y) + 3;
+  return (
+    M(wa, a) +
+    `M${pt(a)}Q${pt({ x: (a.x + b.x) / 2, y: low })} ${pt(b)}` +
+    M(b, wb) +
+    M({ x: hip.x - 6, y: hip.y - 4 }, { x: hip.x + 6, y: hip.y - 4 }) +
+    M({ x: hip.x + outB * 2, y: hip.y - 4 }, { x: hip.x + outB * 4, y: hip.y + 9 })
+  );
+}
+
+/** Something on a cord round the neck, hanging on the chest. */
+function charmPath(j: Joints, charm: Charm, facing: Facing): string {
+  if (charm === 'none') return '';
+  const down = norm({ x: j.hip.x - j.neck.x, y: j.hip.y - j.neck.y });
+  const across = { x: -down.y, y: down.x };
+  const out = facing === 0 ? { x: 0, y: 0 } : { x: across.x * -facing, y: across.y * -facing };
+  // Side-on it hangs a little forward of the spine, on the chest.
+  const chest = at(j.neck, [down, 13], [out, facing === 0 ? 0 : 5]);
+  const cord =
+    facing === 0
+      ? M(at(j.neck, [across, -3.5]), chest, at(j.neck, [across, 3.5]))
+      : M(at(j.neck, [out, 1]), chest);
+  if (charm === 'jade') {
+    const o = at(chest, [down, 4]);
+    return cord + `M${f(o.x - 3)} ${f(o.y)}a3 4 0 1 0 6 0a3 4 0 1 0 -6 0` + M(at(o, [down, 4]), at(o, [down, 9])) + M(at(o, [down, 9], [across, -1.6]), at(o, [down, 9], [across, 1.6]));
+  }
+  const top = at(chest, [down, 2.2]);
+  return (
+    cord +
+    `M${pt(at(top, [across, -2]))}Q${pt(at(chest, [down, -1.8]))} ${pt(at(top, [across, 2]))}` +
+    M(at(top, [across, -3.6]), at(top, [across, 3.6]), at(top, [across, 3.6], [down, 5]), at(top, [across, -3.6], [down, 5]), at(top, [across, -3.6])) +
+    M(at(top, [down, 2]), at(top, [down, 3.4]))
+  );
+}
+
 /**
  * Something held in one hand. A fist grips across the forearm, so the grip runs perpendicular to
  * it: pole arms also lean toward upright (held at the ready), blades sit halfway between the two
@@ -193,6 +317,26 @@ function gearPath(shoulder: V, elbow: V, hand: V, gear: Gear, s: 1 | -1): string
       M(at(B, [d, 5], [q, -6]), at(B, [d, 5], [q, 6]))
     );
   }
+  // A handkerchief hanging from the fingers, one corner fluttering out.
+  if (gear === 'hanky') {
+    const k = s;
+    return `M${pt(hand)}L${pt(at(hand, [{ x: -4 * k, y: 10 }, 1]))}Q${pt(at(hand, [{ x: 2 * k, y: 14 }, 1]))} ${pt(at(hand, [{ x: 7 * k, y: 9 }, 1]))}Z` + M(at(hand, [{ x: 1 * k, y: 4 }, 1]), at(hand, [{ x: 2 * k, y: 11 }, 1]));
+  }
+  // A walking stick down to the ground, its crook over the hand.
+  if (gear === 'cane') {
+    const k = s;
+    return M(at(hand, [{ x: 0, y: -3 }, 1]), at(hand, [{ x: 1.5 * k, y: 44 }, 1])) + `M${pt(at(hand, [{ x: 0, y: -3 }, 1]))}Q${pt(at(hand, [{ x: -5 * k, y: -9 }, 1]))} ${pt(at(hand, [{ x: -8 * k, y: -2 }, 1]))}`;
+  }
+  // A needle in the fingers trailing a loop of thread.
+  if (gear === 'needle') {
+    const k = s;
+    const tip = at(hand, [{ x: 7 * k, y: -8 }, 1]);
+    return M(at(hand, [{ x: -1 * k, y: 1 }, 1]), tip) + `M${pt(at(hand, [{ x: -1 * k, y: 1 }, 1]))}C${pt(at(hand, [{ x: -8 * k, y: 6 }, 1]))} ${pt(at(hand, [{ x: -2 * k, y: 16 }, 1]))} ${pt(at(hand, [{ x: 6 * k, y: 12 }, 1]))}`;
+  }
+  // A writing brush held upright, its tip down.
+  if (gear === 'brush') {
+    return M(at(hand, [{ x: 0, y: -15 }, 1]), at(hand, [{ x: 0, y: 3 }, 1])) + `M${pt(at(hand, [{ x: -1.8, y: 3 }, 1]))}Q${pt(at(hand, [{ x: 0, y: 12 }, 1]))} ${pt(at(hand, [{ x: 1.8, y: 3 }, 1]))}Z`;
+  }
   if (gear === 'cup') return M(at(hand, [{ x: -3, y: -7 }, 1]), at(hand, [{ x: -2, y: -1 }, 1]), at(hand, [{ x: 2, y: -1 }, 1]), at(hand, [{ x: 3, y: -7 }, 1]));
   const a = norm({ x: hand.x - elbow.x, y: hand.y - elbow.y });
   const u = norm({ x: elbow.x - shoulder.x, y: elbow.y - shoulder.y });
@@ -226,6 +370,18 @@ function gearPath(shoulder: V, elbow: V, hand: V, gear: Gear, s: 1 | -1): string
       M(at(T, [p, -14]), at(T, [p, -16], [q, -4]))
     );
   }
+  if (gear === 'hoe') {
+    // The handle over the shoulder, the blade at the top, a small gauze bag hung from the handle.
+    const B = at(h, [p, 40]);
+    const bagAt = at(h, [p, 22]);
+    const hang = at(bagAt, [{ x: 0, y: 1 }, 7]);
+    return (
+      M(at(h, [p, -14]), B) +
+      M(at(B, [q, -1]), at(B, [q, 9]), at(B, [q, 9], [p, -8]), at(B, [q, 4], [p, -6])) +
+      M(bagAt, hang) +
+      `M${pt(at(hang, [{ x: -5, y: 0 }, 1]))}Q${pt(at(hang, [{ x: -6, y: 11 }, 1]))} ${pt(at(hang, [{ x: 0, y: 11 }, 1]))}Q${pt(at(hang, [{ x: 6, y: 11 }, 1]))} ${pt(at(hang, [{ x: 5, y: 0 }, 1]))}Z`
+    );
+  }
   if (gear === 'spear') {
     const B = at(h, [p, 42]);
     return (
@@ -250,7 +406,7 @@ export function costumePaths(j: Joints, c: Costume, facing: Facing = 1): { back:
   const sB: 1 | -1 = facing === 0 ? -1 : sF;
   return {
     back: gearPath(j.shoulder, j.elbowB, j.handB, c.gearB ?? 'none', sB),
-    wear: hatPath(j, c.hat ?? 'none', facing) + beardPath(j, c.beard ?? 'none', facing),
+    wear: robePath(j, c.robe ?? 'none') + charmPath(j, c.charm ?? 'none', facing) + hatPath(j, c.hat ?? 'none', facing) + beardPath(j, c.beard ?? 'none', facing),
     front: gearPath(j.shoulder, j.elbowF, j.handF, c.gear ?? 'none', sF),
   };
 }

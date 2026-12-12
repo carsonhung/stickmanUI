@@ -84,6 +84,18 @@ export const CLIPS = {
       { t: 1, pose: { spine: -3, head: -12, armF: [35, 140], armB: [-40, 100] } },
     ],
   },
+  // Crying into one hand: head bowed, the hand up at the eyes, the shoulders shaking a little.
+  weep: {
+    duration: 1.4,
+    loop: true,
+    keys: [
+      { t: 0, pose: { spine: 8, head: 16, armF: [44, 150], armB: [-6, 30] } },
+      { t: 0.25, pose: { y: 1, spine: 10, head: 20, armF: [46, 150], armB: [-6, 34] } },
+      { t: 0.5, pose: { spine: 8, head: 16, armF: [44, 150], armB: [-6, 30] } },
+      { t: 0.75, pose: { y: 1, spine: 10, head: 19, armF: [46, 151], armB: [-6, 33] } },
+      { t: 1, pose: { spine: 8, head: 16, armF: [44, 150], armB: [-6, 30] } },
+    ],
+  },
   sit: {
     duration: 0.8,
     loop: false,
