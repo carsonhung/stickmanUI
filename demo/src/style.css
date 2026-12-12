@@ -48,7 +48,15 @@ body {
 }
 
 .pe-figure {
+  position: relative;
   border: var(--sk-stroke) solid var(--color-sk-ink);
+}
+
+.pe-front-hint {
+  position: absolute;
+  left: 0.6rem;
+  top: 0.4rem;
+  margin: 0;
 }
 
 .pe-svg {

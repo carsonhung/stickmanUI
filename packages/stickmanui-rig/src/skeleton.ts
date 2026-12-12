@@ -99,10 +99,21 @@ export interface Joints {
 const RAD = Math.PI / 180;
 
 /**
- * Joint positions for a pose, with the feet's ground at y = 0 and the figure standing at x = 0.
- * Angles are measured from straight down; `facing` mirrors forward to the left when -1.
+ * Which way a figure looks: 1 faces right, -1 faces left (both side-on), 0 faces the reader.
+ * Every pose works in every view, so a clip made side-on also plays facing out of the page.
  */
-export function solve(pose: Pose, facing: 1 | -1 = 1): Joints {
+export type Facing = 1 | -1 | 0;
+
+/** How far each bone leans out from the body when seen from the front, in degrees. */
+const SPLAY = { upperArm: 16, forearm: 22, thigh: 9, shin: 5 } as const;
+
+/**
+ * Joint positions for a pose, with the feet's ground at y = 0 and the figure standing at x = 0.
+ * Angles are measured from straight down; `facing` mirrors forward to the left when -1, and
+ * `facing: 0` draws the figure from the front (see solveFront).
+ */
+export function solve(pose: Pose, facing: Facing = 1): Joints {
+  if (facing === 0) return solveFront(pose);
   const down = (deg: number, len: number, from: Point): Point => ({
     x: from.x + facing * Math.sin(deg * RAD) * len,
     y: from.y + Math.cos(deg * RAD) * len,
@@ -142,6 +153,42 @@ export function solve(pose: Pose, facing: 1 | -1 = 1): Joints {
   return { hip, neck, shoulder, head, elbowF, handF, elbowB, handB, kneeF, footF, kneeB, footB, gaze };
 }
 
+/**
+ * The figure seen from the front. Each bone is swung forward or back by its pose angle (as in the
+ * side view) and leans out from the body by a small fixed splay; only its height and sideways
+ * reach are drawn. So a forward swing foreshortens, an arm raised forward reads as raised, and the
+ * front limbs sit on the reader's right, the back limbs on the left.
+ */
+function solveFront(pose: Pose): Joints {
+  const bone = (from: Point, swing: number, splay: number, len: number, side: 1 | -1): Point => ({
+    x: from.x + side * Math.sin(splay * RAD) * len,
+    y: from.y + Math.cos(splay * RAD) * Math.cos(swing * RAD) * len,
+  });
+  const lean = Math.cos(pose.spine * RAD);
+  const hip = { x: 0, y: -HIP_HEIGHT + pose.y };
+  const neck = { x: 0, y: hip.y - BONES.spine * lean };
+  const shoulder = { x: 0, y: hip.y - BONES.spine * BONES.shoulderAt * lean };
+  const head = { x: 0, y: neck.y - (BONES.neck + BONES.headR) * Math.cos((pose.spine + pose.head) * RAD) };
+
+  // A raised arm swings out wider, so a hand lifted overhead clears the head instead of crossing it.
+  const raise = (swing: number) => (1 - Math.cos(swing * RAD)) / 2;
+  const arm = ([upper, bend]: Limb, side: 1 | -1) => {
+    const ua = upper - pose.spine;
+    const elbow = bone(shoulder, ua, SPLAY.upperArm + 24 * raise(ua), BONES.upperArm, side);
+    return [elbow, bone(elbow, ua + bend, SPLAY.forearm + 22 * raise(ua + bend), BONES.forearm, side)] as const;
+  };
+  const leg = ([thigh, bend]: Limb, side: 1 | -1) => {
+    const knee = bone(hip, thigh, SPLAY.thigh, BONES.thigh, side);
+    return [knee, bone(knee, thigh - bend, SPLAY.shin, BONES.shin, side)] as const;
+  };
+
+  const [elbowF, handF] = arm(pose.armF, 1);
+  const [elbowB, handB] = arm(pose.armB, -1);
+  const [kneeF, footF] = leg(pose.legF, 1);
+  const [kneeB, footB] = leg(pose.legB, -1);
+  return { hip, neck, shoulder, head, elbowF, handF, elbowB, handB, kneeF, footF, kneeB, footB, gaze: { x: 0, y: 0 } };
+}
+
 export type Face = 'none' | 'calm' | 'happy' | 'sad' | 'surprised' | 'angry';
 
 const f = (n: number) => Math.round(n * 10) / 10;
@@ -161,10 +208,12 @@ export function bodyPath(j: Joints): string {
   return bodyParts(j).join('');
 }
 
-/** Two short strokes for eyes and one for a mouth, all line, set on the facing side of the head. */
-export function facePath(j: Joints, face: Face, facing: 1 | -1 = 1): string {
+/** Two short strokes for eyes and one for a mouth, all line: on the facing side of the head when
+ * side-on, centred when the figure faces the reader. */
+export function facePath(j: Joints, face: Face, facing: Facing = 1): string {
   if (face === 'none') return '';
   const c = j.head;
+  if (facing === 0) return frontFace(c, face);
   const g = j.gaze;
   // `a` runs along the gaze, `b` down the face; d is the face's "down", whichever way it looks.
   const d = { x: -g.y * facing, y: g.x * facing };
@@ -181,4 +230,15 @@ export function facePath(j: Joints, face: Face, facing: 1 | -1 = 1): string {
     out += `M${pt(at(r * 0.22, 4.2))}Q${pt(at(r * 0.52, curve))} ${pt(at(r * 0.82, 4.2))}`;
   }
   return out;
+}
+
+/** The face looking straight out: eyes either side of the middle, the mouth under them. */
+function frontFace(c: Point, face: Face): string {
+  const at = (x: number, y: number): Point => ({ x: c.x + x, y: c.y + y });
+  const h = face === 'surprised' ? 2.2 : 1.4;
+  let out = `M${pt(at(-3, -1.8 - h))}L${pt(at(-3, -1.8 + h))}M${pt(at(3, -1.8 - h))}L${pt(at(3, -1.8 + h))}`;
+  if (face === 'angry') out += `M${pt(at(-5, -5.4))}L${pt(at(-1.2, -4))}M${pt(at(5, -5.4))}L${pt(at(1.2, -4))}`;
+  if (face === 'surprised') return out + `M${pt(at(-1.2, 3.2))}L${pt(at(1.2, 3.2))}L${pt(at(1.2, 5.6))}L${pt(at(-1.2, 5.6))}Z`;
+  const curve = face === 'happy' ? 7 : face === 'sad' || face === 'angry' ? 2.4 : 4.6;
+  return out + `M${pt(at(-3.6, 4.2))}Q${pt(at(0, curve))} ${pt(at(3.6, 4.2))}`;
 }

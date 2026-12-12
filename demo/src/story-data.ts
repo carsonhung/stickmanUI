@@ -97,6 +97,15 @@ export const THE_GAP: Story = {
           { draw: 'bird', kind: 'bird', x: 210, z: 210 },
         ],
         [
+          { turn: 'dot', facing: 0 },
+          { turn: 'dash', facing: 0 },
+          { play: 'dot', clip: 'wave' },
+          { play: 'dash', clip: 'wave' },
+          { say: 'dot', text: { en: 'Thanks for reading!', 'zh-Hant': '多謝你睇！', 'zh-Hans': '谢谢你的阅读！' } },
+        ],
+        { wait: 1600 },
+        { hush: 'dot' },
+        [
           { exit: 'dot', to: 880 },
           { exit: 'dash', to: 940 },
         ],

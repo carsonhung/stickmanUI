@@ -1,5 +1,5 @@
 export { BONES, HIP_HEIGHT, REST, bodyParts, bodyPath, facePath, fillPose, mixPose, solve } from './skeleton.js';
-export type { Face, Joints, Limb, Point, Pose, PoseInput } from './skeleton.js';
+export type { Face, Facing, Joints, Limb, Point, Pose, PoseInput } from './skeleton.js';
 export { CLIPS, keyPose, sample } from './clips.js';
 export type { Clip, ClipName } from './clips.js';
 export { PROPS, propPath } from './props.js';

@@ -54,8 +54,15 @@ tall figure) stay fixed so every figure in a product looks related; size changes
 A face is optional and line only: two short strokes for eyes, one arc for a mouth.
 
 Poses are joint angles; clips are poses on a timeline. The rig (`stickmanui-rig`) ships idle, walk,
-run, jump, wave, cheer, think, sit, fall, point, push, shrug and draw. Figures face right by default
-and mirror to face left.
+run, jump, wave, cheer, think, sit, fall, point, push, shrug, draw and bow. Figures face right by
+default and mirror to face left.
+
+**Facing the reader.** `facing: 0` turns a figure to look straight out of the page: the face is
+centred, front limbs sit on the reader's right and back limbs on the left. It uses the same poses,
+not separate ones: each bone swings by its angle and leans out a little, and only its height and
+sideways reach are drawn, so a step lifts a knee and a raised arm opens into a Y. Use it for the
+moments a character speaks to the reader (greetings, endings, asides); poses that lie flat, such
+as the end of `fall`, read best side-on.
 
 ## Story
 

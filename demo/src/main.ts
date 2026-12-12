@@ -1,4 +1,4 @@
-import { CLIPS, figureSVG, injectBoil, mountFigure, pick, renderComic, Stage, StoryPlayer, type ClipName, type Face, type PropKind } from 'stickmanui-rig';
+import { CLIPS, figureSVG, injectBoil, mountFigure, pick, renderComic, Stage, StoryPlayer, type ClipName, type Face, type Facing, type PropKind } from 'stickmanui-rig';
 import { TEXT, type Locale } from './i18n';
 import { mountPoseEditor } from './pose-editor';
 import { THE_GAP } from './story-data';
@@ -24,7 +24,7 @@ $$('[data-icon]').forEach((n) => (n.outerHTML = icon(n.dataset.icon!)));
 // ---------------------------------------------------------------- figures in the page
 
 injectBoil();
-$('[data-logo]').innerHTML = figureSVG('cheer', { face: 'happy', label: 'stickmanUI' });
+$('[data-logo]').innerHTML = figureSVG('cheer', { face: 'happy', facing: 0, label: 'stickmanUI' });
 $('[data-empty-figure]').innerHTML = figureSVG('shrug', { face: 'calm', ground: true });
 $('[data-dialog-figure]').innerHTML = figureSVG('think', { face: 'surprised', ground: true });
 mountFigure($('[data-runner]'), { clip: 'run', face: 'happy', tone: 'accent', label: 'Loading' });
@@ -138,7 +138,13 @@ $$('[data-fps] button').forEach((b) =>
     $$('[data-fps] button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   }),
 );
-$('[data-turn]').addEventListener('click', () => fig.turn(fig.facing === 1 ? -1 : 1));
+// Right, then out at the reader, then left, then out again, then right.
+let lastSide: Facing = 1;
+$('[data-turn]').addEventListener('click', () => {
+  const next: Facing = fig.facing === 0 ? (lastSide === 1 ? -1 : 1) : 0;
+  if (fig.facing !== 0) lastSide = fig.facing;
+  fig.turn(next);
+});
 $('[data-walk]').addEventListener('click', async () => {
   await fig.moveTo(fig.x < 240 ? 400 : 80, { then: currentClip === 'walk' || currentClip === 'run' ? 'idle' : currentClip });
 });

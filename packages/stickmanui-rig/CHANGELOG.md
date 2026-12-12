@@ -1,5 +1,12 @@
 # stickmanui-rig changelog
 
+## 0.3.0
+
+- Front view: `facing: 0` draws a figure looking straight at the reader, on `solve()`, `facePath()`,
+  `figureSVG()`, `Actor.turn()`, `mountFigure()` and the story actions `enter` and `turn`. Every
+  existing pose and clip works in it; faces are centred and raised arms open out past the head.
+- New type `Facing` (`1 | -1 | 0`) replaces `1 | -1` for those options.
+
 ## 0.2.0
 
 - `aim(pose, handle, target, facing)` moves one joint (`hip`, `neck`, `head`, `elbowF`, `handF`,

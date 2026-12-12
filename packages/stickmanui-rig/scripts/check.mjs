@@ -16,12 +16,24 @@ for (const k of Object.keys(rest)) {
   if (!near(rest[k].x, -mirror[k].x) || !near(rest[k].y, mirror[k].y)) problems.push(`facing -1 does not mirror ${k}`);
 }
 
+// Front view: same height, feet on the ground, and a pose with matching limbs is mirror-symmetric.
+const front = solve(REST, 0);
+if (Math.abs(front.head.y - BONES.headR + 100) > 1.5) problems.push(`front figure is ${(BONES.headR - front.head.y).toFixed(2)} tall`);
+for (const foot of [front.footF, front.footB]) if (Math.abs(foot.y) > 1.5) problems.push(`front foot at y=${foot.y.toFixed(2)}`);
+const even = solve({ ...REST, armB: REST.armF, legB: REST.legF }, 0);
+for (const [a, b] of [['handF', 'handB'], ['elbowF', 'elbowB'], ['kneeF', 'kneeB'], ['footF', 'footB']]) {
+  if (!near(even[a].x, -even[b].x) || !near(even[a].y, even[b].y)) problems.push(`front view: ${a} and ${b} are not mirror images`);
+}
+if (!(front.handF.x > 0 && front.handB.x < 0)) problems.push('front view: front limbs should sit on the right');
+
 for (const [name, clip] of Object.entries(CLIPS)) {
   if (clip.keys[0].t !== 0 || clip.keys.at(-1).t !== 1) problems.push(`${name}: keys must run from t=0 to t=1`);
   for (let t = 0; t <= 1; t += 0.05) {
-    const j = solve(sample(clip, t), 1);
-    for (const [k, p] of Object.entries(j)) {
-      if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) problems.push(`${name}@${t.toFixed(2)}: ${k} not finite`);
+    for (const facing of [1, 0]) {
+      const j = solve(sample(clip, t), facing);
+      for (const [k, p] of Object.entries(j)) {
+        if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) problems.push(`${name}@${t.toFixed(2)} facing ${facing}: ${k} not finite`);
+      }
     }
   }
 }

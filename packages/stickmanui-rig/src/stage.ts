@@ -2,7 +2,7 @@
 // it. One shared ticker drives every stage on the page; poses are sampled at `fps` drawings a
 // second ("on twos" at 12) so motion reads as hand animation, not tweening.
 import { CLIPS, keyPose, sample, type Clip, type ClipName } from './clips.js';
-import { bodyParts, BONES, facePath, mixPose, REST, solve, type Face, type Pose, type PoseInput, fillPose } from './skeleton.js';
+import { bodyParts, BONES, facePath, mixPose, REST, solve, type Face, type Facing, type Pose, type PoseInput, fillPose } from './skeleton.js';
 import { propPath, type PropKind, type PropOptions } from './props.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -65,7 +65,8 @@ export interface ActorOptions {
   x?: number;
   /** Height of the ground the actor stands on, in stage units above the ground line. */
   z?: number;
-  facing?: 1 | -1;
+  /** 1 faces right, -1 left, 0 faces the reader. */
+  facing?: Facing;
   scale?: number;
   tone?: Tone;
   face?: Face;
@@ -79,7 +80,7 @@ export class Actor {
   name: string;
   x: number;
   z: number;
-  facing: 1 | -1;
+  facing: Facing;
   scale: number;
   face: Face;
   readonly g: SVGGElement;
@@ -166,7 +167,8 @@ export class Actor {
     this.render();
   }
 
-  turn(facing: 1 | -1) {
+  /** Face right (1), left (-1) or out of the page at the reader (0). */
+  turn(facing: Facing) {
     this.facing = facing;
     this.render();
   }
@@ -646,7 +648,7 @@ export class Stage implements Tickable {
 /** A single figure in its own small stage: for empty states, loaders, avatars and toasts. */
 export function mountFigure(
   host: HTMLElement,
-  o: { clip?: ClipName; face?: Face; tone?: Tone; facing?: 1 | -1; ground?: boolean; fps?: number; width?: number; label?: string } = {},
+  o: { clip?: ClipName; face?: Face; tone?: Tone; facing?: Facing; ground?: boolean; fps?: number; width?: number; label?: string } = {},
 ) {
   const width = o.width ?? 140;
   const stage = new Stage(host, { width, height: 150, groundY: 135, fps: o.fps, ground: o.ground === false ? false : [[10, width - 10]], label: o.label ?? 'Stick figure' });

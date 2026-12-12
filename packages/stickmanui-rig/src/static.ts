@@ -1,12 +1,12 @@
 // No-ticker helpers: a figure as an SVG string (for markup, server rendering or icons) and the
 // filters `.sk-boil` needs.
 import { CLIPS, keyPose, type ClipName } from './clips.js';
-import { bodyPath, BONES, facePath, fillPose, solve, type Face, type PoseInput } from './skeleton.js';
+import { bodyPath, BONES, facePath, fillPose, solve, type Face, type Facing, type PoseInput } from './skeleton.js';
 
 /** A still figure as an `<svg>` string, sized to its 100-unit height plus a little margin. */
 export function figureSVG(
   pose: ClipName | PoseInput = 'idle',
-  o: { face?: Face; facing?: 1 | -1; ground?: boolean; label?: string; className?: string } = {},
+  o: { face?: Face; facing?: Facing; ground?: boolean; label?: string; className?: string } = {},
 ): string {
   const p = typeof pose === 'string' ? keyPose(CLIPS[pose]) : fillPose(pose);
   const j = solve(p, o.facing ?? 1);

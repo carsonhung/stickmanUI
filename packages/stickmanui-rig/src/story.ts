@@ -3,18 +3,18 @@
 // scrubs like a comic and always lands in the same state.
 import type { ClipName } from './clips.js';
 import type { PropKind } from './props.js';
-import type { Face } from './skeleton.js';
+import type { Face, Facing } from './skeleton.js';
 import { Stage, type BubbleStyle, type StageOptions, type Tone } from './stage.js';
 
 /** Words in one language, or a table of them by locale (first entry is the fallback). */
 export type Text = string | Record<string, string>;
 
 export type Action =
-  | { enter: string; name?: Text; x: number; from?: number; clip?: ClipName; tone?: Tone; face?: Face; facing?: 1 | -1; z?: number }
+  | { enter: string; name?: Text; x: number; from?: number; clip?: ClipName; tone?: Tone; face?: Face; facing?: Facing; z?: number }
   | { exit: string; to?: number; clip?: ClipName }
   | { move: string; to: number; clip?: ClipName; speed?: number; then?: ClipName }
   | { play: string; clip: ClipName; speed?: number }
-  | { turn: string; facing: 1 | -1 }
+  | { turn: string; facing: Facing }
   | { face: string; is: Face }
   | { tone: string; is: Tone }
   | { say: string; text: Text; style?: BubbleStyle; accent?: boolean }
@@ -58,7 +58,7 @@ async function run(stage: Stage, a: Action, lang: string): Promise<void> {
     });
     if (a.from !== undefined && a.from !== a.x) await actor.moveTo(a.x, { clip: a.clip ?? 'walk' });
     else if (a.clip) await actor.play(a.clip);
-    if (a.facing) actor.turn(a.facing);
+    if (a.facing !== undefined) actor.turn(a.facing);
     return;
   }
   if ('exit' in a) {

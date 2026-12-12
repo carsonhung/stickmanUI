@@ -14,6 +14,7 @@ import {
   type Clip,
   type ClipName,
   type Face,
+  type Facing,
   type Handle,
   type Joints,
   type Limb,
@@ -77,7 +78,9 @@ const poseCode = (p: PoseInput) =>
 export function mountPoseEditor(host: HTMLElement, t: T) {
   host.innerHTML = `
     <div class="pe-canvas">
-      <div class="pe-figure" data-pe-figure></div>
+      <div class="pe-figure" data-pe-figure>
+        <p class="pe-front-hint sk-hint" data-pe-front-hint data-i18n="pe_frontHint" hidden>${t('pe_frontHint')}</p>
+      </div>
       <div class="pe-keys" data-pe-keys role="group" data-i18n-label="pe_keys" aria-label="${t('pe_keys')}"></div>
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" class="sk-btn sk-btn-sm" data-pe-add data-i18n="pe_add">${t('pe_add')}</button>
@@ -132,7 +135,8 @@ export function mountPoseEditor(host: HTMLElement, t: T) {
 
   let keys: Key[] = [{ t: 0, pose: REST }];
   let sel = 0;
-  let facing: 1 | -1 = 1;
+  let facing: Facing = 1;
+  let lastSide: 1 | -1 = 1;
   let face: Face = 'calm';
   let playing = 0;
 
@@ -174,7 +178,7 @@ export function mountPoseEditor(host: HTMLElement, t: T) {
     head.setAttribute('cx', j.head.x.toFixed(1));
     head.setAttribute('cy', j.head.y.toFixed(1));
     faceEl.setAttribute('d', facePath(j, face, facing));
-    handlesG.style.display = withHandles ? '' : 'none';
+    handlesG.style.display = withHandles && facing !== 0 ? '' : 'none';
     for (const [h, c] of handleEls) {
       c.setAttribute('cx', j[h].x.toFixed(1));
       c.setAttribute('cy', j[h].y.toFixed(1));
@@ -313,7 +317,14 @@ export function mountPoseEditor(host: HTMLElement, t: T) {
   }
 
   q('[data-pe-turn]').addEventListener('click', () => {
-    facing = facing === 1 ? -1 : 1;
+    // Right, out at the reader, left, out again: joints can only be dragged side-on.
+    if (facing === 0) facing = lastSide === 1 ? -1 : 1;
+    else {
+      lastSide = facing;
+      facing = 0;
+    }
+    // Facing the reader, joints have no side to be dragged along; the sliders still work.
+    q('[data-pe-front-hint]').hidden = facing !== 0;
     refresh();
   });
   q('[data-pe-swap]').addEventListener('click', () => setPose(swapSides(keys[sel].pose)));
@@ -348,7 +359,7 @@ export function mountPoseEditor(host: HTMLElement, t: T) {
   });
   svg.addEventListener('pointermove', (e) => {
     if (!dragging) return;
-    setPose(aim(keys[sel].pose, dragging, toFigure(e), facing));
+    if (facing !== 0) setPose(aim(keys[sel].pose, dragging, toFigure(e), facing));
   });
   const endDrag = () => {
     dragging = null;
