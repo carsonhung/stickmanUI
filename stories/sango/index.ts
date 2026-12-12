@@ -5,6 +5,7 @@ import { THREE_VISITS_TO_THE_COTTAGE } from './03-three-visits-to-the-cottage';
 import { CHANGBAN } from './04-changban';
 import { BORROWING_ARROWS } from './05-borrowing-arrows';
 import { RED_CLIFFS } from './06-red-cliffs';
+import { EMPTY_CITY } from './07-empty-city';
 import type { CastId } from './cast';
 
 export { CAST, type CastId, type Character } from './cast';
@@ -115,9 +116,10 @@ export const BOOKS: Book[] = [
     title: { en: 'The Empty City', 'zh-Hant': '空城計', 'zh-Hans': '空城计' },
     blurb: {
       en: 'No army left, the gates wide open, and Zhuge Liang playing the zither on the wall.',
-      'zh-Hant': '城中無兵，四門大開，孔明城樓撫琴。',
+      'zh-Hant': '城入面冇兵，四道城門大開，孔明喺城樓上面笑住彈琴。',
       'zh-Hans': '城中无兵，四门大开，孔明城楼抚琴。',
     },
-    cover: ['zhuge'],
+    cover: ['zhuge', 'simayi', 'simazhao'],
+    story: EMPTY_CITY,
   },
 ];

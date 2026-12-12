@@ -40,6 +40,7 @@
   and a theme, played in every mood. A mood changes at once, the old one fading in half a second.
   `StoryPlayer` takes `music` and dips it under the voice. `musicBox({ context })` also renders
   into an OfflineAudioContext.
+- Gear `broom`, held low with its bristles fanned on the ground.
 - Props `fire`, `smoke` and `wind` (flowing: flames that leap, smoke that curls up, gusts that
   sweep along; a negative `w` turns the wind to blow left), `chain` (iron links hung between
   boats), `ship` (a warship with a square sail) and `letter`.

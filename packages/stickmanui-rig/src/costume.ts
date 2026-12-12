@@ -11,7 +11,7 @@ export type Hat = 'none' | 'topknot' | 'scholar' | 'crown' | 'helmet' | 'band' |
 export type Beard = 'none' | 'long' | 'spiky' | 'whiskers';
 /** glaive: a long pole with a curved blade. spear: a long pole with a wavy point. halberd: a straight
  * point with a crescent blade either side. flag: a war banner. baby: a swaddled infant held in the arm. bow: an archer's bow, held upright. */
-export type Gear = 'none' | 'glaive' | 'spear' | 'halberd' | 'sword' | 'fan' | 'cup' | 'flag' | 'baby' | 'bow';
+export type Gear = 'none' | 'glaive' | 'spear' | 'halberd' | 'sword' | 'fan' | 'cup' | 'flag' | 'baby' | 'bow' | 'broom';
 
 /** horse: the figure rides; any clip still plays from the waist up. */
 export type Mount = 'none' | 'horse';
@@ -28,7 +28,7 @@ export interface Costume {
 
 export const HATS = ['none', 'topknot', 'scholar', 'crown', 'helmet', 'band', 'plumes', 'bun'] as const satisfies readonly Hat[];
 export const BEARDS = ['none', 'long', 'spiky', 'whiskers'] as const satisfies readonly Beard[];
-export const GEAR = ['none', 'glaive', 'spear', 'halberd', 'sword', 'fan', 'cup', 'flag', 'baby', 'bow'] as const satisfies readonly Gear[];
+export const GEAR = ['none', 'glaive', 'spear', 'halberd', 'sword', 'fan', 'cup', 'flag', 'baby', 'bow', 'broom'] as const satisfies readonly Gear[];
 export const MOUNTS = ['none', 'horse'] as const satisfies readonly Mount[];
 
 type V = Point;
@@ -181,6 +181,17 @@ function gearPath(shoulder: V, elbow: V, hand: V, gear: Gear, s: 1 | -1): string
     const top = at(hand, [{ x: 0, y: -26 }, 1], [out, -4]);
     const bottom = at(hand, [{ x: 0, y: 24 }, 1], [out, -4]);
     return `M${pt(top)}Q${pt(at(hand, [out, 16]))} ${pt(bottom)}` + M(top, bottom);
+  }
+  // A broom held low, its head on the ground ahead of the feet, bristles fanned.
+  if (gear === 'broom') {
+    const d = norm({ x: 0.5 * s, y: 1 });
+    const q = { x: -d.y, y: d.x };
+    const B = at(hand, [d, 36]);
+    return (
+      M(at(hand, [d, -20]), B) +
+      [-9, -3, 3, 9].map((k) => M(B, at(B, [d, Math.abs(k) > 5 ? 13 : 16], [q, k]))).join('') +
+      M(at(B, [d, 5], [q, -6]), at(B, [d, 5], [q, 6]))
+    );
   }
   if (gear === 'cup') return M(at(hand, [{ x: -3, y: -7 }, 1]), at(hand, [{ x: -2, y: -1 }, 1]), at(hand, [{ x: 2, y: -1 }, 1]), at(hand, [{ x: 3, y: -7 }, 1]));
   const a = norm({ x: hand.x - elbow.x, y: hand.y - elbow.y });

@@ -126,6 +126,26 @@ export const CAST = {
     },
     costume: { hat: 'scholar', beard: 'spiky', gear: 'none' },
   },
+  simayi: {
+    name: { en: 'Sima Yi', 'zh-Hant': '司馬懿', 'zh-Hans': '司马懿' },
+    style: { en: 'Zhongda', 'zh-Hant': '仲達', 'zh-Hans': '仲达' },
+    note: {
+      en: 'Wei’s cautious commander, Zhuge Liang’s great rival, who never takes a risk he can see.',
+      'zh-Hant': '魏國大都督，孔明一生嘅對手。做事小心，從來唔冒險。',
+      'zh-Hans': '魏国大都督，孔明一生的对手。用兵谨慎，从不弄险。',
+    },
+    costume: { hat: 'helmet', beard: 'whiskers', gear: 'sword' },
+  },
+  simazhao: {
+    name: { en: 'Sima Zhao', 'zh-Hant': '司馬昭', 'zh-Hans': '司马昭' },
+    style: { en: 'Zishang', 'zh-Hant': '子上', 'zh-Hans': '子上' },
+    note: {
+      en: 'Sima Yi’s bold younger son.',
+      'zh-Hant': '司馬懿個仔，膽子大過佢老豆。',
+      'zh-Hans': '司马懿次子，胆大敢言。',
+    },
+    costume: { hat: 'helmet', beard: 'none', gear: 'spear' },
+  },
   lu: {
     name: { en: 'Lü Bu', 'zh-Hant': '呂布', 'zh-Hans': '吕布' },
     style: { en: 'Fengxian', 'zh-Hant': '奉先', 'zh-Hans': '奉先' },
