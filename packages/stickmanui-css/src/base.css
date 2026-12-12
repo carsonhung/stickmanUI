@@ -1,0 +1,161 @@
+/* Page, type and the three line tools every component leans on: hatching, draw-on and boil. */
+@layer base {
+  .sk-paper {
+    background: var(--color-sk-paper);
+    color: var(--color-sk-ink);
+    font-family: var(--font-sk-body);
+    font-size: var(--sk-text-md);
+    line-height: 1.55;
+  }
+
+  .sk-paper :focus-visible {
+    outline: var(--sk-stroke-bold) solid var(--color-sk-accent);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .sk-display,
+  .sk-title,
+  .sk-heading,
+  .sk-label {
+    font-family: var(--font-sk-hand);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    line-height: 1.15;
+  }
+
+  .sk-display {
+    font-size: var(--sk-text-display);
+  }
+
+  .sk-title {
+    font-size: var(--sk-text-title);
+  }
+
+  .sk-heading {
+    font-size: var(--sk-text-lg);
+  }
+
+  .sk-label {
+    font-size: var(--sk-text-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .sk-hint {
+    color: var(--color-sk-ink-soft);
+    font-size: var(--sk-text-sm);
+  }
+
+  /* One straight underline under a word, drawn left to right on hover or when `.is-on`. */
+  .sk-underline {
+    background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 var(--sk-stroke);
+    padding-bottom: 2px;
+    transition: background-size var(--sk-motion-base) ease-out;
+  }
+
+  .sk-underline:hover,
+  .sk-underline.is-on {
+    background-size: 100% var(--sk-stroke);
+  }
+
+  .sk-rule {
+    border: 0;
+    border-top: var(--sk-stroke) solid var(--color-sk-ink);
+    margin: 0;
+  }
+
+  .sk-rule-dashed {
+    border-top-style: dashed;
+    border-top-color: var(--color-sk-ink-soft);
+  }
+
+  /* The kit's only "fill": diagonal pen strokes in the current colour. */
+  .sk-hatch {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      currentColor 0 var(--sk-stroke-thin),
+      transparent var(--sk-stroke-thin) var(--sk-hatch-gap)
+    );
+  }
+
+  .sk-hatch-cross {
+    background-image:
+      repeating-linear-gradient(-45deg, currentColor 0 var(--sk-stroke-thin), transparent var(--sk-stroke-thin) var(--sk-hatch-gap)),
+      repeating-linear-gradient(45deg, currentColor 0 var(--sk-stroke-thin), transparent var(--sk-stroke-thin) var(--sk-hatch-gap));
+  }
+
+  /* Draw-on: give strokes pathLength="1" and they trace in. `.is-erasing` runs it backwards. */
+  .sk-draw :is(path, line, polyline, circle, rect, ellipse) {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: sk-draw var(--sk-motion-draw) ease-out forwards;
+  }
+
+  .sk-draw.is-erasing :is(path, line, polyline, circle, rect, ellipse) {
+    animation: sk-erase var(--sk-motion-draw) ease-in forwards;
+  }
+
+  /* Line boil: the drawing is "redrawn" 8 times a second. Needs the filters from injectBoil(). */
+  .sk-boil {
+    animation: sk-boil 375ms steps(1, end) infinite;
+  }
+
+  /* A line-only SVG takes the pen from the page. */
+  .sk-svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--sk-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+  }
+
+  @keyframes sk-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes sk-erase {
+    from {
+      stroke-dashoffset: 0;
+    }
+    to {
+      stroke-dashoffset: -1;
+    }
+  }
+
+  @keyframes sk-boil {
+    0% {
+      filter: url(#sk-boil-0);
+    }
+    33% {
+      filter: url(#sk-boil-1);
+    }
+    66% {
+      filter: url(#sk-boil-2);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sk-boil {
+      animation: none;
+    }
+    .sk-draw :is(path, line, polyline, circle, rect, ellipse) {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+  }
+
+  [data-sk-motion="reduce"] .sk-boil,
+  [data-sk-motion="reduce"].sk-boil {
+    animation: none;
+  }
+
+  [data-sk-motion="reduce"] .sk-draw :is(path, line, polyline, circle, rect, ellipse) {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}

@@ -1,0 +1,38 @@
+// Pure-geometry checks on the built rig: proportions hold, feet touch the ground at rest, mirroring
+// is exact, and every clip samples to finite numbers across its whole timeline.
+import { BONES, CLIPS, REST, propPath, PROPS, sample, solve } from '../dist/index.js';
+
+const problems = [];
+const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
+
+const rest = solve(REST, 1);
+const headTop = rest.head.y - BONES.headR;
+if (!(headTop < -98 && headTop > -102)) problems.push(`rest figure is ${-headTop.toFixed(2)} tall, expected about 100`);
+for (const foot of [rest.footF, rest.footB]) if (Math.abs(foot.y) > 1) problems.push(`rest foot at y=${foot.y.toFixed(2)}`);
+
+const mirror = solve(REST, -1);
+for (const k of Object.keys(rest)) {
+  if (k === 'gaze') continue;
+  if (!near(rest[k].x, -mirror[k].x) || !near(rest[k].y, mirror[k].y)) problems.push(`facing -1 does not mirror ${k}`);
+}
+
+for (const [name, clip] of Object.entries(CLIPS)) {
+  if (clip.keys[0].t !== 0 || clip.keys.at(-1).t !== 1) problems.push(`${name}: keys must run from t=0 to t=1`);
+  for (let t = 0; t <= 1; t += 0.05) {
+    const j = solve(sample(clip, t), 1);
+    for (const [k, p] of Object.entries(j)) {
+      if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) problems.push(`${name}@${t.toFixed(2)}: ${k} not finite`);
+    }
+  }
+}
+
+for (const kind of Object.keys(PROPS)) {
+  const d = propPath(kind, { w: 100, h: 40 });
+  if (!/^M/.test(d) || /NaN|undefined/.test(d)) problems.push(`prop ${kind}: bad path`);
+}
+
+if (problems.length) {
+  console.error(problems.join('\n'));
+  process.exit(1);
+}
+console.log(`stickmanui-rig: ${Object.keys(CLIPS).length} clips, ${Object.keys(PROPS).length} props ok`);

@@ -1,0 +1,26 @@
+{
+  "name": "stickmanui-rig",
+  "version": "0.1.0",
+  "description": "Line-only stick figure rig for the browser: poses, clips, props, a stage with speech bubbles, and a beat-by-beat story player. No dependencies.",
+  "license": "Apache-2.0",
+  "author": "Carson Hung (https://github.com/carsonhung)",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json && node scripts/check.mjs"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3"
+  }
+}

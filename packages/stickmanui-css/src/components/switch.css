@@ -1,0 +1,74 @@
+/* A toggle on a native checkbox: an outlined track and a head-sized circle. On, the circle moves
+   across and the track behind it is hatched in accent, so "on" is shown by place and by lines. */
+@layer components {
+  .sk-switch {
+    --sk-switch-w: 3.25rem;
+    --sk-switch-h: 1.6rem;
+
+    position: relative;
+    flex: none;
+    width: var(--sk-switch-w);
+    height: var(--sk-switch-h);
+    margin: 0;
+    appearance: none;
+    border: var(--sk-stroke) solid var(--color-sk-ink);
+    border-radius: 999px;
+    background: var(--color-sk-paper);
+    color: var(--color-sk-accent);
+    cursor: pointer;
+  }
+
+  .sk-switch::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 999px;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      currentColor 0 var(--sk-stroke-thin),
+      transparent var(--sk-stroke-thin) 5px
+    );
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path var(--sk-motion-base) ease-out;
+  }
+
+  .sk-switch::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 2px;
+    width: calc(var(--sk-switch-h) - 8px);
+    aspect-ratio: 1;
+    border: var(--sk-stroke) solid var(--color-sk-ink);
+    border-radius: 50%;
+    background: var(--color-sk-paper);
+    translate: 0 -50%;
+    transition: translate var(--sk-motion-base) steps(3, end);
+  }
+
+  .sk-switch:checked {
+    border-color: var(--color-sk-accent);
+  }
+
+  .sk-switch:checked::before {
+    clip-path: inset(0 0 0 0);
+  }
+
+  .sk-switch:checked::after {
+    border-color: var(--color-sk-accent);
+    translate: calc(var(--sk-switch-w) - var(--sk-switch-h) - 1px) -50%;
+  }
+
+  .sk-switch:disabled {
+    border-style: dashed;
+    border-color: var(--color-sk-ink-soft);
+    cursor: not-allowed;
+  }
+
+  .sk-field-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    cursor: pointer;
+  }
+}

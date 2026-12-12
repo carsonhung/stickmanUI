@@ -1,0 +1,129 @@
+/* Fields are a line to write on, not a box: just the baseline, which turns heavy and accent when
+   you are writing on it. Textareas get ruled lines like a notebook. */
+@layer components {
+  .sk-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .sk-field > label,
+  .sk-field-label {
+    font-family: var(--font-sk-hand);
+    font-size: var(--sk-text-md);
+  }
+
+  .sk-input,
+  .sk-select,
+  .sk-textarea {
+    width: 100%;
+    padding: 0.35rem 0.15rem 0.3rem;
+    border: 0;
+    border-bottom: var(--sk-stroke) solid var(--color-sk-ink);
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-sk-ink);
+    font: inherit;
+    font-size: var(--sk-text-lg);
+  }
+
+  .sk-input::placeholder,
+  .sk-textarea::placeholder {
+    color: var(--color-sk-ink-soft);
+    font-style: italic;
+  }
+
+  .sk-input:focus,
+  .sk-select:focus,
+  .sk-textarea:focus {
+    outline: none;
+    border-bottom: var(--sk-stroke-bold) solid var(--color-sk-accent);
+    padding-bottom: calc(0.3rem - (var(--sk-stroke-bold) - var(--sk-stroke)));
+  }
+
+  .sk-select {
+    appearance: none;
+    padding-right: 1.75rem;
+    background-image:
+      linear-gradient(45deg, transparent 45%, currentColor 45% 60%, transparent 60%),
+      linear-gradient(-45deg, transparent 45%, currentColor 45% 60%, transparent 60%);
+    background-position: calc(100% - 0.75rem) 55%, calc(100% - 0.35rem) 55%;
+    background-size: 0.45rem 0.45rem;
+    background-repeat: no-repeat;
+    cursor: pointer;
+  }
+
+  .sk-select option {
+    background: var(--color-sk-paper);
+    color: var(--color-sk-ink);
+  }
+
+  .sk-textarea {
+    --sk-rule-h: 1.8rem;
+    min-height: calc(var(--sk-rule-h) * 4);
+    padding: 0 0.15rem;
+    line-height: var(--sk-rule-h);
+    border-bottom: 0;
+    resize: vertical;
+    background-image: linear-gradient(
+      transparent calc(var(--sk-rule-h) - var(--sk-stroke-thin)),
+      var(--color-sk-ink-faint) calc(var(--sk-rule-h) - var(--sk-stroke-thin)) var(--sk-rule-h)
+    );
+    background-size: 100% var(--sk-rule-h);
+    background-attachment: local;
+  }
+
+  .sk-textarea:focus {
+    border-bottom: 0;
+    padding-bottom: 0;
+    box-shadow: inset var(--sk-stroke-bold) 0 0 var(--color-sk-accent);
+  }
+
+  .sk-input[aria-invalid="true"] {
+    border-bottom-color: var(--color-sk-danger);
+    border-bottom-style: dashed;
+  }
+
+  .sk-field-error {
+    color: var(--color-sk-danger);
+    font-size: var(--sk-text-sm);
+  }
+
+  .sk-input:disabled {
+    border-bottom-style: dashed;
+    color: var(--color-sk-ink-soft);
+  }
+
+  /* Range slider: a line and a ring; the travelled part is drawn heavy in accent via --sk-fill. */
+  .sk-slider {
+    --sk-fill: 50%;
+    width: 100%;
+    height: 1.5rem;
+    margin: 0;
+    appearance: none;
+    background: linear-gradient(
+        var(--color-sk-accent),
+        var(--color-sk-accent)
+      )
+      no-repeat 0 50% / var(--sk-fill) var(--sk-stroke-bold),
+      linear-gradient(var(--color-sk-ink), var(--color-sk-ink)) no-repeat 0 50% / 100% var(--sk-stroke);
+    cursor: pointer;
+  }
+
+  .sk-slider::-webkit-slider-thumb {
+    width: 1.25rem;
+    height: 1.25rem;
+    appearance: none;
+    border: var(--sk-stroke) solid var(--color-sk-ink);
+    border-radius: 50%;
+    background: var(--color-sk-paper);
+  }
+
+  .sk-slider::-moz-range-thumb {
+    width: 1rem;
+    height: 1rem;
+    border: var(--sk-stroke) solid var(--color-sk-ink);
+    border-radius: 50%;
+    background: var(--color-sk-paper);
+  }
+}

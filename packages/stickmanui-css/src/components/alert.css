@@ -1,0 +1,124 @@
+/* Messages. An alert is a box with a heavy tone line down its start edge, an icon and words.
+   Toasts are alerts in a stack; a tooltip is a speech bubble's small cousin. */
+@layer components {
+  .sk-alert {
+    --sk-tone: var(--color-sk-ink);
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    padding: 0.75rem 1rem;
+    border: var(--sk-stroke) solid var(--color-sk-ink);
+    border-inline-start: calc(var(--sk-stroke-bold) * 2) solid var(--sk-tone);
+    background: var(--color-sk-paper);
+  }
+
+  .sk-alert > .sk-svg,
+  .sk-alert-icon {
+    flex: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    color: var(--sk-tone);
+  }
+
+  .sk-alert-title {
+    margin: 0;
+    font-family: var(--font-sk-hand);
+    font-size: var(--sk-text-lg);
+    color: var(--sk-tone);
+  }
+
+  .sk-alert-info {
+    --sk-tone: var(--color-sk-accent);
+  }
+
+  .sk-alert-success {
+    --sk-tone: var(--color-sk-success);
+  }
+
+  .sk-alert-danger {
+    --sk-tone: var(--color-sk-danger);
+  }
+
+  .sk-toasts {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: var(--sk-z-toast);
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    width: min(22rem, calc(100vw - 2rem));
+    pointer-events: none;
+  }
+
+  .sk-toast {
+    pointer-events: auto;
+    animation: sk-toast-in var(--sk-motion-base) steps(3, end);
+  }
+
+  .sk-toast.is-leaving {
+    animation: sk-toast-out var(--sk-motion-base) steps(3, end) forwards;
+  }
+
+  @keyframes sk-toast-in {
+    from {
+      translate: 0 1rem;
+      opacity: 0;
+    }
+  }
+
+  @keyframes sk-toast-out {
+    to {
+      translate: 1.5rem 0;
+      opacity: 0;
+    }
+  }
+
+  .sk-tooltip {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .sk-tooltip-text {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 50%;
+    z-index: var(--sk-z-dropdown);
+    width: max-content;
+    max-width: 14rem;
+    padding: 0.3rem 0.6rem 0.4rem;
+    border: var(--sk-stroke) solid var(--color-sk-ink);
+    background: var(--color-sk-paper);
+    color: var(--color-sk-ink);
+    font-family: var(--font-sk-hand);
+    font-size: var(--sk-text-md);
+    translate: -50% 4px;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--sk-motion-fast) steps(1, end),
+      translate var(--sk-motion-fast) steps(2, end);
+  }
+
+  /* The tail: two strokes meeting at a point, drawn as the borders of a rotated square. */
+  .sk-tooltip-text::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    margin-top: -5px;
+    border-right: var(--sk-stroke) solid var(--color-sk-ink);
+    border-bottom: var(--sk-stroke) solid var(--color-sk-ink);
+    background: var(--color-sk-paper);
+    translate: -50% 0;
+    rotate: 45deg;
+  }
+
+  .sk-tooltip:hover .sk-tooltip-text,
+  .sk-tooltip:focus-within .sk-tooltip-text {
+    opacity: 1;
+    translate: -50% 0;
+  }
+}

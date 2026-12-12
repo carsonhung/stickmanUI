@@ -1,0 +1,71 @@
+/* Tabs on a ruled line. The open tab gets the heavy accent pen under its label. */
+@layer components {
+  .sk-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    border-bottom: var(--sk-stroke) solid var(--color-sk-ink);
+  }
+
+  .sk-tab {
+    position: relative;
+    padding: 0.45rem 0.9rem 0.55rem;
+    border: 0;
+    background: none;
+    color: var(--color-sk-ink-soft);
+    font-family: var(--font-sk-hand);
+    font-size: var(--sk-text-lg);
+    cursor: pointer;
+  }
+
+  .sk-tab::after {
+    content: "";
+    position: absolute;
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: calc(-1 * var(--sk-stroke) - 1px);
+    height: var(--sk-stroke-bold);
+    background: var(--color-sk-accent);
+    scale: 0 1;
+    transform-origin: left;
+    transition: scale var(--sk-motion-base) ease-out;
+  }
+
+  .sk-tab:hover {
+    color: var(--color-sk-ink);
+  }
+
+  .sk-tab[aria-selected="true"] {
+    color: var(--color-sk-ink);
+  }
+
+  .sk-tab[aria-selected="true"]::after {
+    scale: 1 1;
+  }
+
+  /* Segmented: a row of boxes sharing lines, the chosen one hatched. */
+  .sk-segmented {
+    display: inline-flex;
+    border: var(--sk-stroke) solid var(--color-sk-ink);
+  }
+
+  .sk-segmented > button {
+    position: relative;
+    padding: 0.35rem 0.85rem 0.45rem;
+    border: 0;
+    background: none;
+    color: var(--color-sk-ink);
+    font-family: var(--font-sk-hand);
+    font-size: var(--sk-text-md);
+    cursor: pointer;
+  }
+
+  .sk-segmented > button + button {
+    border-inline-start: var(--sk-stroke) solid var(--color-sk-ink);
+  }
+
+  .sk-segmented > button[aria-pressed="true"] {
+    color: var(--color-sk-ink);
+    box-shadow: inset 0 calc(-1 * var(--sk-stroke-bold)) 0 var(--color-sk-accent);
+  }
+}

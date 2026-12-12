@@ -1,0 +1,126 @@
+/* Progress is a box being hatched in from the left, set with --sk-value (0 to 100). A stepper is
+   circles on a line: done ones ticked, the current one heavy and accent, later ones dashed. */
+@layer components {
+  .sk-progress {
+    --sk-value: 0;
+    position: relative;
+    height: 1.25rem;
+    border: var(--sk-stroke) solid var(--color-sk-ink);
+    color: var(--color-sk-ink);
+  }
+
+  .sk-progress::before {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      currentColor 0 var(--sk-stroke-thin),
+      transparent var(--sk-stroke-thin) var(--sk-hatch-gap)
+    );
+    clip-path: inset(0 calc(100% - var(--sk-value) * 1%) 0 0);
+    transition: clip-path var(--sk-motion-slow) steps(6, end);
+  }
+
+  /* The edge of the hatching is a heavy pen line, so the value reads even at a glance. */
+  .sk-progress::after {
+    content: "";
+    position: absolute;
+    top: -5px;
+    bottom: -5px;
+    left: calc(var(--sk-value) * 1%);
+    width: var(--sk-stroke-bold);
+    translate: -50% 0;
+    background: var(--color-sk-accent);
+    transition: left var(--sk-motion-slow) steps(6, end);
+  }
+
+  .sk-progress-accent {
+    color: var(--color-sk-accent);
+  }
+
+  .sk-progress-thin {
+    height: 0.6rem;
+  }
+
+  .sk-progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-sk-hand);
+    font-size: var(--sk-text-md);
+  }
+
+  .sk-stepper {
+    display: flex;
+    align-items: flex-start;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .sk-step {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-sk-hand);
+    font-size: var(--sk-text-sm);
+    text-align: center;
+  }
+
+  .sk-step::before {
+    content: "";
+    position: absolute;
+    top: 0.85rem;
+    right: 50%;
+    width: 100%;
+    border-top: var(--sk-stroke) solid var(--color-sk-ink);
+    z-index: 0;
+  }
+
+  .sk-step:first-child::before {
+    display: none;
+  }
+
+  .sk-step-dot {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: var(--sk-stroke) solid var(--color-sk-ink);
+    border-radius: 50%;
+    background: var(--color-sk-paper);
+    font-size: var(--sk-text-sm);
+  }
+
+  .sk-step[data-state="done"] .sk-step-dot::after {
+    content: "";
+    width: 0.4rem;
+    height: 0.75rem;
+    margin-top: -0.2rem;
+    border-right: var(--sk-stroke) solid currentColor;
+    border-bottom: var(--sk-stroke) solid currentColor;
+    rotate: 40deg;
+  }
+
+  .sk-step[data-state="current"] .sk-step-dot {
+    border-width: var(--sk-stroke-bold);
+    border-color: var(--color-sk-accent);
+    color: var(--color-sk-accent);
+  }
+
+  .sk-step[data-state="todo"] .sk-step-dot {
+    border-style: dashed;
+    border-color: var(--color-sk-ink-soft);
+    color: var(--color-sk-ink-soft);
+  }
+
+  .sk-step[data-state="todo"]::before {
+    border-top-style: dashed;
+    border-top-color: var(--color-sk-ink-soft);
+  }
+}

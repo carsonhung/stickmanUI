@@ -1,0 +1,11 @@
+export { BONES, HIP_HEIGHT, REST, bodyParts, bodyPath, facePath, fillPose, mixPose, solve } from './skeleton.js';
+export type { Face, Joints, Limb, Point, Pose, PoseInput } from './skeleton.js';
+export { CLIPS, keyPose, sample } from './clips.js';
+export type { Clip, ClipName } from './clips.js';
+export { PROPS, propPath } from './props.js';
+export type { PropKind, PropOptions } from './props.js';
+export { Actor, Prop, Stage, mountFigure } from './stage.js';
+export type { ActorOptions, BubbleStyle, PropSpec, StageOptions, Tone } from './stage.js';
+export { StoryPlayer, pick, renderComic } from './story.js';
+export type { Action, Beat, PlayerOptions, Step, Story, Text } from './story.js';
+export { figureSVG, injectBoil } from './static.js';

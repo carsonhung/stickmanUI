@@ -1,0 +1,658 @@
+// The stage draws figures and props into one SVG and keeps speech bubbles in an HTML layer above
+// it. One shared ticker drives every stage on the page; poses are sampled at `fps` drawings a
+// second ("on twos" at 12) so motion reads as hand animation, not tweening.
+import { CLIPS, keyPose, sample, type Clip, type ClipName } from './clips.js';
+import { bodyParts, BONES, facePath, mixPose, REST, solve, type Face, type Pose, type PoseInput, fillPose } from './skeleton.js';
+import { propPath, type PropKind, type PropOptions } from './props.js';
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+// ---------------------------------------------------------------- ticker
+
+type Tickable = { tick(dt: number, now: number): void };
+const tickables = new Set<Tickable>();
+let rafId = 0;
+let last = 0;
+
+function loop(now: number) {
+  const dt = Math.min(0.1, (now - (last || now)) / 1000);
+  last = now;
+  for (const t of tickables) t.tick(dt, now);
+  rafId = tickables.size ? requestAnimationFrame(loop) : 0;
+  if (!rafId) last = 0;
+}
+
+function watch(t: Tickable) {
+  tickables.add(t);
+  if (!rafId && typeof requestAnimationFrame !== 'undefined') rafId = requestAnimationFrame(loop);
+}
+
+function unwatch(t: Tickable) {
+  tickables.delete(t);
+}
+
+// ---------------------------------------------------------------- helpers
+
+function el<K extends keyof SVGElementTagNameMap>(name: K, attrs: Record<string, string | number> = {}) {
+  const node = document.createElementNS(SVG, name);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  return node;
+}
+
+const prefersReduced = () =>
+  typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** A promise that the caller can settle later, used for moves and one-shot clips. */
+function deferred() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((r) => (resolve = r));
+  return { promise, resolve };
+}
+
+export type Tone = 'ink' | 'accent' | 'soft';
+
+const toneColor: Record<Tone, string> = {
+  ink: 'var(--color-sk-ink, currentColor)',
+  accent: 'var(--color-sk-accent, currentColor)',
+  soft: 'var(--color-sk-ink-soft, currentColor)',
+};
+
+// ---------------------------------------------------------------- actor
+
+export interface ActorOptions {
+  id: string;
+  name?: string;
+  x?: number;
+  /** Height of the ground the actor stands on, in stage units above the ground line. */
+  z?: number;
+  facing?: 1 | -1;
+  scale?: number;
+  tone?: Tone;
+  face?: Face;
+  clip?: ClipName;
+  /** Start undrawn and trace in (default true on a stage). */
+  drawOn?: boolean;
+}
+
+export class Actor {
+  readonly id: string;
+  name: string;
+  x: number;
+  z: number;
+  facing: 1 | -1;
+  scale: number;
+  face: Face;
+  readonly g: SVGGElement;
+  private parts: SVGPathElement[];
+  private headEl: SVGCircleElement;
+  private faceEl: SVGPathElement;
+  private clip: Clip = CLIPS.idle;
+  clipName: ClipName | 'pose' = 'idle';
+  private time = 0;
+  private speed = 1;
+  private fixed: Pose | null = null;
+  private blendFrom: Pose | null = null;
+  private blend = 1;
+  private done: (() => void) | null = null;
+  private move: { to: number; speed: number; resolve: () => void; then: ClipName } | null = null;
+  private reveal = 1;
+  private revealDir = 0;
+  private revealDone: (() => void) | null = null;
+  pose: Pose = REST;
+
+  constructor(private stage: Stage, o: ActorOptions) {
+    this.id = o.id;
+    this.name = o.name ?? o.id;
+    this.x = o.x ?? 0;
+    this.z = o.z ?? 0;
+    this.facing = o.facing ?? 1;
+    this.scale = o.scale ?? 1;
+    this.face = o.face ?? 'calm';
+    this.g = el('g', { 'data-sk-actor': this.id });
+    this.g.style.color = toneColor[o.tone ?? 'ink'];
+    this.parts = [0, 1, 2].map(() => el('path', { pathLength: 1 }));
+    this.headEl = el('circle', { r: BONES.headR, pathLength: 1 });
+    this.faceEl = el('path', { 'stroke-width': 1.6 });
+    this.g.append(this.headEl, ...this.parts, this.faceEl);
+    if (o.clip) this.setClip(o.clip);
+    if (o.drawOn !== false && !stage.instant && !stage.reduced) {
+      this.reveal = 0;
+      this.revealDir = 1;
+    }
+    this.render();
+  }
+
+  set tone(t: Tone) {
+    this.g.style.color = toneColor[t];
+  }
+
+  private setClip(name: ClipName, speed = 1) {
+    this.blendFrom = this.pose;
+    this.blend = 0;
+    this.clip = CLIPS[name];
+    this.clipName = name;
+    this.time = 0;
+    this.speed = speed;
+    this.fixed = null;
+  }
+
+  /** Play a clip. Resolves when a one-shot ends (it then holds its last pose); loops resolve at once. */
+  play(name: ClipName, speed = 1): Promise<void> {
+    this.done?.();
+    this.done = null;
+    this.setClip(name, speed);
+    const clip = this.clip;
+    if (this.stage.instant || this.stage.reduced) this.blend = 1;
+    if (clip.loop) {
+      this.render();
+      return Promise.resolve();
+    }
+    if (this.stage.instant || this.stage.reduced) {
+      this.time = clip.duration;
+      this.render();
+      return Promise.resolve();
+    }
+    const d = deferred();
+    this.done = d.resolve;
+    return d.promise;
+  }
+
+  /** Hold a hand-made pose (merged over the rest pose). */
+  hold(p: PoseInput) {
+    this.blendFrom = this.pose;
+    this.blend = this.stage.instant ? 1 : 0;
+    this.fixed = fillPose(p);
+    this.clipName = 'pose';
+    this.render();
+  }
+
+  turn(facing: 1 | -1) {
+    this.facing = facing;
+    this.render();
+  }
+
+  /** Walk (or run) to `x`, facing the way of travel, then settle into `then` (idle by default). */
+  moveTo(x: number, o: { clip?: ClipName; speed?: number; then?: ClipName; face?: boolean } = {}): Promise<void> {
+    this.move?.resolve();
+    const clip = o.clip ?? 'walk';
+    const speed = o.speed ?? (clip === 'run' ? 260 : 110);
+    if (o.face !== false && x !== this.x) this.facing = x > this.x ? 1 : -1;
+    if (this.stage.instant || this.stage.reduced || x === this.x) {
+      this.x = x;
+      this.move = null;
+      this.setClip(o.then ?? 'idle');
+      this.blend = 1;
+      this.render();
+      return Promise.resolve();
+    }
+    this.setClip(clip);
+    const d = deferred();
+    this.move = { to: x, speed, resolve: d.resolve, then: o.then ?? 'idle' };
+    return d.promise;
+  }
+
+  /** Trace the figure in (1) or erase it (-1). */
+  draw(dir: 1 | -1): Promise<void> {
+    this.revealDone?.();
+    if (this.stage.instant || this.stage.reduced) {
+      this.reveal = dir === 1 ? 1 : 0;
+      this.revealDir = 0;
+      this.render();
+      return Promise.resolve();
+    }
+    this.revealDir = dir;
+    const d = deferred();
+    this.revealDone = d.resolve;
+    return d.promise;
+  }
+
+  get drawn() {
+    return this.reveal;
+  }
+
+  /** Top of the head in stage units, for anchoring speech. */
+  headTop() {
+    const j = solve(this.pose, this.facing);
+    return {
+      x: this.x + j.head.x * this.scale,
+      y: this.stage.groundY - this.z + (j.head.y - BONES.headR) * this.scale,
+    };
+  }
+
+  tick(dt: number) {
+    const st = this.stage;
+    if (this.move) {
+      const m = this.move;
+      const step = m.speed * dt;
+      const dist = m.to - this.x;
+      if (Math.abs(dist) <= step) {
+        this.x = m.to;
+        this.move = null;
+        this.setClip(m.then);
+        m.resolve();
+      } else {
+        this.x += Math.sign(dist) * step;
+      }
+    }
+    this.time += dt * this.speed;
+    this.blend = Math.min(1, this.blend + dt / 0.15);
+    if (!this.clip.loop && this.time >= this.clip.duration && this.done) {
+      const done = this.done;
+      this.done = null;
+      done();
+    }
+    if (this.revealDir) {
+      this.reveal += (this.revealDir * dt) / 0.6;
+      // Check the end it is heading for only: on a first frame dt is 0 and a trace-in starts at 0.
+      if ((this.revealDir > 0 && this.reveal >= 1) || (this.revealDir < 0 && this.reveal <= 0)) {
+        this.reveal = Math.max(0, Math.min(1, this.reveal));
+        this.revealDir = 0;
+        this.revealDone?.();
+        this.revealDone = null;
+      }
+    }
+    void st;
+  }
+
+  render() {
+    const st = this.stage;
+    let pose: Pose;
+    if (this.fixed) pose = this.fixed;
+    else if (st.reduced) pose = this.clip.loop ? keyPose(this.clip) : sample(this.clip, 1);
+    else {
+      // Quantise time to the stage's drawing rate so poses change on twos, like hand animation.
+      const t = Math.floor(this.time * st.fps) / st.fps;
+      const phase = this.clip.loop ? (t / this.clip.duration) % 1 : Math.min(1, t / this.clip.duration);
+      pose = sample(this.clip, phase);
+    }
+    if (this.blendFrom && this.blend < 1 && !st.reduced) {
+      pose = mixPose(this.blendFrom, pose, Math.floor(this.blend * 3) / 3);
+    }
+    this.pose = pose;
+    const j = solve(pose, this.facing);
+    bodyParts(j).forEach((d, i) => this.parts[i].setAttribute('d', d));
+    this.headEl.setAttribute('cx', j.head.x.toFixed(1));
+    this.headEl.setAttribute('cy', j.head.y.toFixed(1));
+    this.faceEl.setAttribute('d', this.reveal > 0.95 ? facePath(j, this.face, this.facing) : '');
+    const x = Math.round(this.x * 2) / 2;
+    this.g.setAttribute('transform', `translate(${x} ${st.groundY - this.z}) scale(${this.scale})`);
+    // Head, spine, arms, legs: each traces in its own quarter of the reveal, like a hand drawing.
+    [this.headEl, ...this.parts].forEach((p, i) => {
+      const local = Math.max(0, Math.min(1, this.reveal * 4 - i));
+      p.style.strokeDasharray = this.reveal < 1 ? '1 1' : '';
+      p.style.strokeDashoffset = this.reveal < 1 ? (1 - local).toFixed(3) : '';
+    });
+  }
+}
+
+// ---------------------------------------------------------------- prop
+
+export interface PropSpec extends PropOptions {
+  id: string;
+  kind: PropKind;
+  x: number;
+  /** Height above the ground line (clouds, suns, birds). */
+  z?: number;
+  scale?: number;
+  tone?: Tone;
+  drawOn?: boolean;
+}
+
+export class Prop {
+  readonly id: string;
+  readonly kind: PropKind;
+  x: number;
+  z: number;
+  readonly g: SVGGElement;
+  private path: SVGPathElement;
+  private label: SVGTextElement | null = null;
+  private flight: { from: { x: number; z: number }; to: { x: number; z: number }; h: number; t: number; dur: number; resolve: () => void } | null = null;
+
+  constructor(private stage: Stage, readonly spec: PropSpec) {
+    this.id = spec.id;
+    this.kind = spec.kind;
+    this.x = spec.x;
+    this.z = spec.z ?? 0;
+    this.g = el('g', { 'data-sk-prop': spec.id });
+    this.g.style.color = toneColor[spec.tone ?? 'ink'];
+    this.path = el('path', { d: propPath(spec.kind, spec), pathLength: 1 });
+    this.g.append(this.path);
+    if (spec.text) {
+      this.label = el('text', {
+        x: 0,
+        y: -72,
+        'text-anchor': 'middle',
+        'dominant-baseline': 'middle',
+        fill: 'currentColor',
+        stroke: 'none',
+        'font-size': 15,
+      });
+      this.label.style.fontFamily = 'var(--font-sk-hand, cursive)';
+      this.label.textContent = spec.text;
+      this.g.append(this.label);
+    }
+    if (spec.drawOn !== false) this.draw(1);
+    this.render();
+  }
+
+  draw(dir: 1 | -1): Promise<void> {
+    const instant = this.stage.instant || this.stage.reduced;
+    this.g.classList.remove('sk-draw', 'is-erasing');
+    if (instant) {
+      if (dir === -1) this.g.remove();
+      return Promise.resolve();
+    }
+    // Restart the CSS draw-on by forcing a style flush between removing and adding the class.
+    void this.g.getBoundingClientRect?.();
+    this.g.classList.add('sk-draw');
+    if (dir === -1) this.g.classList.add('is-erasing');
+    if (this.label) this.label.style.opacity = dir === 1 ? '1' : '0';
+    return new Promise((resolve) =>
+      setTimeout(() => {
+        if (dir === -1) this.g.remove();
+        resolve();
+      }, this.stage.drawMs),
+    );
+  }
+
+  /** Throw the prop in an arc to `x` (and height `z`), peaking `h` units above the higher end. */
+  throwTo(x: number, o: { z?: number; h?: number; duration?: number } = {}): Promise<void> {
+    const to = { x, z: o.z ?? 0 };
+    if (this.stage.instant || this.stage.reduced) {
+      this.x = to.x;
+      this.z = to.z;
+      this.render();
+      return Promise.resolve();
+    }
+    const d = deferred();
+    this.flight = { from: { x: this.x, z: this.z }, to, h: o.h ?? 60, t: 0, dur: o.duration ?? 0.8, resolve: d.resolve };
+    return d.promise;
+  }
+
+  tick(dt: number) {
+    const f = this.flight;
+    if (!f) return;
+    f.t = Math.min(1, f.t + dt / f.dur);
+    const t = Math.floor(f.t * this.stage.fps * f.dur) / (this.stage.fps * f.dur) || f.t;
+    this.x = f.from.x + (f.to.x - f.from.x) * t;
+    const top = Math.max(f.from.z, f.to.z) + f.h;
+    this.z = (1 - t) * (1 - t) * f.from.z + 2 * (1 - t) * t * (2 * top - (f.from.z + f.to.z) / 2) + t * t * f.to.z;
+    if (f.t >= 1) {
+      this.x = f.to.x;
+      this.z = f.to.z;
+      this.flight = null;
+      f.resolve();
+    }
+  }
+
+  render() {
+    const s = this.spec.scale ?? 1;
+    this.g.setAttribute('transform', `translate(${this.x.toFixed(1)} ${(this.stage.groundY - this.z).toFixed(1)}) scale(${s})`);
+  }
+}
+
+// ---------------------------------------------------------------- stage
+
+export interface StageOptions {
+  width?: number;
+  height?: number;
+  /** Ground line height from the top, in stage units. */
+  groundY?: number;
+  /** Ground as [from, to] segments; gaps are holes. `false` draws no ground. */
+  ground?: [number, number][] | false;
+  /** Drawings per second for figures. 12 reads as hand animation; 60 is smooth. */
+  fps?: number;
+  /** Label for the SVG, read out by screen readers. */
+  label?: string;
+}
+
+export type BubbleStyle = 'speech' | 'thought' | 'shout';
+
+export class Stage implements Tickable {
+  readonly width: number;
+  readonly height: number;
+  readonly groundY: number;
+  fps: number;
+  readonly svg: SVGSVGElement;
+  readonly world: SVGGElement;
+  readonly layer: HTMLDivElement;
+  readonly actors = new Map<string, Actor>();
+  readonly props = new Map<string, Prop>();
+  private groundEl: SVGPathElement;
+  private bubbles = new Map<string, HTMLElement>();
+  private captionEl: HTMLElement | null = null;
+  private cam = { x: 0, to: 0, speed: 0, resolve: null as null | (() => void) };
+  /** When true every action completes at once: used to replay earlier beats when scrubbing. */
+  instant = false;
+  private forceReduced = false;
+  drawMs = 600;
+
+  constructor(readonly host: HTMLElement, o: StageOptions = {}) {
+    this.width = o.width ?? 800;
+    this.height = o.height ?? 350;
+    this.groundY = o.groundY ?? this.height - 40;
+    this.fps = o.fps ?? 12;
+    host.classList.add('sk-stage');
+    host.style.setProperty('--sk-stage-ratio', `${this.width} / ${this.height}`);
+    this.svg = el('svg', {
+      viewBox: `0 0 ${this.width} ${this.height}`,
+      class: 'sk-svg',
+      role: 'img',
+      'aria-label': o.label ?? 'Stick figure scene',
+    });
+    this.world = el('g');
+    this.groundEl = el('path', { 'data-sk-ground': '' });
+    this.world.append(this.groundEl);
+    this.svg.append(this.world);
+    this.layer = document.createElement('div');
+    this.layer.className = 'sk-stage-layer';
+    this.layer.setAttribute('aria-live', 'polite');
+    host.append(this.svg, this.layer);
+    this.setGround(o.ground === undefined ? [[-2000, 4000]] : o.ground);
+    watch(this);
+  }
+
+  /** Reduced motion: the OS setting, a `data-sk-motion="reduce"` ancestor, or `reduce()`. */
+  get reduced() {
+    return this.forceReduced || prefersReduced() || !!this.host.closest?.('[data-sk-motion="reduce"]');
+  }
+
+  reduce(on: boolean) {
+    this.forceReduced = on;
+  }
+
+  setGround(segments: [number, number][] | false) {
+    const y = this.groundY;
+    this.groundEl.setAttribute('d', segments ? segments.map(([a, b]) => `M${a} ${y}L${b} ${y}`).join('') : '');
+  }
+
+  addActor(o: ActorOptions): Actor {
+    this.actors.get(o.id)?.g.remove();
+    const a = new Actor(this, o);
+    this.actors.set(o.id, a);
+    this.world.append(a.g);
+    return a;
+  }
+
+  actor(id: string): Actor {
+    const a = this.actors.get(id);
+    if (!a) throw new Error(`No actor "${id}" on stage`);
+    return a;
+  }
+
+  async removeActor(id: string) {
+    const a = this.actors.get(id);
+    if (!a) return;
+    this.hush(id);
+    await a.draw(-1);
+    a.g.remove();
+    this.actors.delete(id);
+  }
+
+  addProp(spec: PropSpec): Prop {
+    this.props.get(spec.id)?.g.remove();
+    const p = new Prop(this, spec);
+    this.props.set(spec.id, p);
+    // Props go behind figures, so a figure can stand in front of a tree or a door.
+    this.world.insertBefore(p.g, this.groundEl.nextSibling);
+    return p;
+  }
+
+  prop(id: string): Prop {
+    const p = this.props.get(id);
+    if (!p) throw new Error(`No prop "${id}" on stage`);
+    return p;
+  }
+
+  async removeProp(id: string) {
+    const p = this.props.get(id);
+    if (!p) return;
+    this.props.delete(id);
+    await p.draw(-1);
+  }
+
+  /** Show a bubble over an actor's head. It stays until the actor speaks again or `hush()`. */
+  say(id: string, text: string, o: { style?: BubbleStyle; accent?: boolean; name?: boolean } = {}) {
+    const a = this.actor(id);
+    this.hush(id);
+    const b = document.createElement('p');
+    b.className = 'sk-bubble';
+    if (o.style === 'thought') b.classList.add('sk-thought');
+    if (o.style === 'shout') b.classList.add('sk-shout');
+    if (o.accent) b.classList.add('sk-bubble-accent');
+    if (!this.instant && !this.reduced) b.classList.add('is-entering');
+    if (o.name) {
+      const n = document.createElement('span');
+      n.className = 'sk-bubble-name';
+      n.textContent = a.name;
+      b.append(n);
+    }
+    b.append(text);
+    b.dataset.speaker = id;
+    this.layer.append(b);
+    this.bubbles.set(id, b);
+    this.placeBubble(a, b);
+  }
+
+  hush(id?: string) {
+    for (const [k, b] of this.bubbles) {
+      if (id && k !== id) continue;
+      b.remove();
+      this.bubbles.delete(k);
+    }
+  }
+
+  caption(text: string | null) {
+    this.captionEl?.remove();
+    this.captionEl = null;
+    if (!text) return;
+    const c = document.createElement('p');
+    c.className = 'sk-caption sk-stage-caption';
+    c.textContent = text;
+    this.layer.append(c);
+    this.captionEl = c;
+  }
+
+  /** Pan the camera so stage x `x` is at the left edge. */
+  pan(x: number, speed = 240): Promise<void> {
+    this.cam.resolve?.();
+    if (this.instant || this.reduced) {
+      this.cam.x = this.cam.to = x;
+      this.cam.resolve = null;
+      this.render();
+      return Promise.resolve();
+    }
+    const d = deferred();
+    Object.assign(this.cam, { to: x, speed, resolve: d.resolve });
+    return d.promise;
+  }
+
+  wait(ms: number): Promise<void> {
+    if (this.instant) return Promise.resolve();
+    return new Promise((r) => setTimeout(r, this.reduced ? Math.min(ms, 300) : ms));
+  }
+
+  /** Clear everything for a fresh run of a story. */
+  clear() {
+    for (const a of this.actors.values()) a.g.remove();
+    for (const p of this.props.values()) p.g.remove();
+    this.actors.clear();
+    this.props.clear();
+    this.hush();
+    this.caption(null);
+    this.cam.x = this.cam.to = 0;
+    this.cam.resolve?.();
+    this.cam.resolve = null;
+    this.setGround([[-2000, 4000]]);
+    this.render();
+  }
+
+  private placeBubble(a: Actor, b: HTMLElement) {
+    const top = a.headTop();
+    const sx = top.x - this.cam.x;
+    // Speakers on the right half get their tail on the right, so bubbles stay inside the stage.
+    b.dataset.tail = sx > this.width * 0.6 ? 'right' : 'left';
+    b.style.left = `${(sx / this.width) * 100}%`;
+    b.style.top = `${((top.y - 4) / this.height) * 100}%`;
+  }
+
+  tick(dt: number) {
+    if (!this.host.isConnected) return;
+    const c = this.cam;
+    if (c.x !== c.to) {
+      const step = c.speed * dt;
+      if (Math.abs(c.to - c.x) <= step) {
+        c.x = c.to;
+        c.resolve?.();
+        c.resolve = null;
+      } else c.x += Math.sign(c.to - c.x) * step;
+    }
+    for (const a of this.actors.values()) a.tick(dt);
+    for (const p of this.props.values()) p.tick(dt);
+    this.render();
+  }
+
+  render() {
+    this.world.setAttribute('transform', `translate(${(-Math.round(this.cam.x)).toFixed(0)} 0)`);
+    for (const a of this.actors.values()) a.render();
+    for (const p of this.props.values()) p.render();
+    for (const [id, b] of this.bubbles) {
+      const a = this.actors.get(id);
+      if (a) this.placeBubble(a, b);
+    }
+  }
+
+  /** A still of the current frame: the SVG and the bubble layer as HTML. */
+  snapshot(): { svg: string; layer: string } {
+    this.render();
+    const svg = this.svg.cloneNode(true) as SVGSVGElement;
+    svg.querySelectorAll('.sk-draw').forEach((n) => n.classList.remove('sk-draw', 'is-erasing'));
+    svg.querySelectorAll<SVGElement>('[style]').forEach((n) => {
+      n.style.strokeDasharray = '';
+      n.style.strokeDashoffset = '';
+    });
+    const layer = this.layer.cloneNode(true) as HTMLElement;
+    layer.querySelectorAll('.is-entering').forEach((n) => n.classList.remove('is-entering'));
+    return { svg: svg.outerHTML, layer: layer.innerHTML };
+  }
+
+  destroy() {
+    unwatch(this);
+    this.svg.remove();
+    this.layer.remove();
+  }
+}
+
+/** A single figure in its own small stage: for empty states, loaders, avatars and toasts. */
+export function mountFigure(
+  host: HTMLElement,
+  o: { clip?: ClipName; face?: Face; tone?: Tone; facing?: 1 | -1; ground?: boolean; fps?: number; width?: number; label?: string } = {},
+) {
+  const width = o.width ?? 140;
+  const stage = new Stage(host, { width, height: 150, groundY: 135, fps: o.fps, ground: o.ground === false ? false : [[10, width - 10]], label: o.label ?? 'Stick figure' });
+  host.classList.remove('sk-stage');
+  host.classList.add('sk-figure-host');
+  const actor = stage.addActor({ id: 'figure', x: width / 2, facing: o.facing, face: o.face, tone: o.tone, drawOn: false });
+  if (o.clip) void actor.play(o.clip);
+  return { stage, actor };
+}

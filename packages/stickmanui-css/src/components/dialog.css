@@ -1,0 +1,75 @@
+/* A native <dialog> drawn as a sheet of paper with an echo outline. It opens by its border being
+   traced (a clip-path sweep) rather than by fading or bouncing. */
+@layer components {
+  .sk-dialog {
+    /* Tailwind's preflight zeroes margins, which un-centres a modal <dialog>. */
+    margin: auto;
+    width: min(30rem, calc(100vw - 2rem));
+    padding: 1.5rem;
+    border: var(--sk-stroke) solid var(--color-sk-ink);
+    border-radius: var(--sk-radius);
+    background: var(--color-sk-paper);
+    color: var(--color-sk-ink);
+    box-shadow:
+      8px 8px 0 calc(-1 * var(--sk-stroke)) var(--color-sk-paper),
+      8px 8px 0 0 var(--color-sk-ink);
+    overflow: visible;
+  }
+
+  .sk-dialog[open] {
+    animation: sk-dialog-in var(--sk-motion-slow) steps(5, end);
+  }
+
+  .sk-dialog::backdrop {
+    background: var(--color-sk-veil);
+  }
+
+  .sk-dialog-title {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-sk-hand);
+    font-size: var(--sk-text-title);
+  }
+
+  .sk-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+  }
+
+  .sk-dialog-close {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+  }
+
+  @keyframes sk-dialog-in {
+    from {
+      clip-path: inset(0 100% 100% 0);
+    }
+    to {
+      clip-path: inset(-12px -12px -12px -12px);
+    }
+  }
+
+  /* A drawer is a dialog that slides in from the edge in steps. */
+  .sk-drawer {
+    margin: 0 0 0 auto;
+    width: min(22rem, 90vw);
+    height: 100dvh;
+    max-height: none;
+    border-width: 0 0 0 var(--sk-stroke);
+    box-shadow: none;
+  }
+
+  .sk-drawer[open] {
+    animation: sk-drawer-in var(--sk-motion-base) steps(4, end);
+  }
+
+  @keyframes sk-drawer-in {
+    from {
+      translate: 100% 0;
+    }
+  }
+}

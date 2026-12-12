@@ -1,0 +1,30 @@
+@import "tailwindcss";
+@import "@fontsource/architects-daughter/400.css";
+@import "@fontsource/lxgw-wenkai-tc/400.css";
+@import "stickmanui-css";
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  transition: none;
+}
+
+[data-stage] {
+  cursor: pointer;
+}
+
+[data-rig-stage] .sk-stage {
+  --sk-stage-ratio: 4 / 3;
+}
+
+.sk-comic-panel .sk-bubble-name {
+  display: none;
+}
+
+.sk-figure-host svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}

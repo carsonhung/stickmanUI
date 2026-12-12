@@ -1,0 +1,85 @@
+/* Small outlined labels. A badge is a box; a tag has a cut corner like a luggage label; a count
+   is a ring. Tone is shown by colour and by the words in it, never by colour alone. */
+@layer components {
+  .sk-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.05rem 0.5rem 0.15rem;
+    border: var(--sk-stroke-thin) solid currentColor;
+    font-family: var(--font-sk-hand);
+    font-size: var(--sk-text-sm);
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .sk-badge-accent {
+    color: var(--color-sk-accent);
+    border-width: var(--sk-stroke);
+  }
+
+  .sk-badge-success {
+    color: var(--color-sk-success);
+  }
+
+  .sk-badge-danger {
+    color: var(--color-sk-danger);
+  }
+
+  .sk-badge-soft {
+    color: var(--color-sk-ink-soft);
+    border-style: dashed;
+  }
+
+  .sk-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding: 0 0.3rem;
+    border: var(--sk-stroke) solid var(--color-sk-accent);
+    border-radius: 999px;
+    color: var(--color-sk-accent);
+    font-family: var(--font-sk-hand);
+    font-size: var(--sk-text-sm);
+  }
+
+  .sk-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.7rem 0.3rem;
+    border: var(--sk-stroke) solid var(--color-sk-ink);
+    border-radius: 999px;
+    background: none;
+    color: var(--color-sk-ink);
+    font-family: var(--font-sk-hand);
+    font-size: var(--sk-text-md);
+    cursor: pointer;
+  }
+
+  .sk-chip[aria-pressed="true"] {
+    border-color: var(--color-sk-accent);
+    border-width: var(--sk-stroke-bold);
+    padding: calc(0.2rem - 1.5px) calc(0.7rem - 1.5px) calc(0.3rem - 1.5px);
+  }
+
+  .sk-chip[aria-pressed="true"]::before {
+    content: "";
+    width: 0.3rem;
+    height: 0.6rem;
+    margin: -0.15rem 0.1rem 0 0;
+    border-right: var(--sk-stroke) solid var(--color-sk-accent);
+    border-bottom: var(--sk-stroke) solid var(--color-sk-accent);
+    rotate: 40deg;
+  }
+
+  .sk-kbd {
+    display: inline-block;
+    padding: 0 0.35rem;
+    border: var(--sk-stroke-thin) solid currentColor;
+    border-bottom-width: var(--sk-stroke-bold);
+    font-family: ui-monospace, monospace;
+    font-size: var(--sk-text-sm);
+  }
+}

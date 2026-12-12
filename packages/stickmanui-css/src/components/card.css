@@ -1,0 +1,85 @@
+/* A ruled box. `.sk-card-echo` adds the second, offset outline that makes a drawing look gone over
+   twice; `.sk-card-tape` sticks it to the page with two lines of tape. */
+@layer components {
+  .sk-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.25rem;
+    border: var(--sk-stroke) solid var(--color-sk-ink);
+    border-radius: var(--sk-radius);
+    background: var(--color-sk-paper);
+  }
+
+  .sk-card-echo {
+    box-shadow:
+      6px 6px 0 calc(-1 * var(--sk-stroke)) var(--color-sk-paper),
+      6px 6px 0 0 var(--color-sk-ink);
+  }
+
+  .sk-card-accent {
+    border-color: var(--color-sk-accent);
+    border-width: var(--sk-stroke-bold);
+  }
+
+  .sk-card-dashed {
+    border-style: dashed;
+    border-color: var(--color-sk-ink-soft);
+  }
+
+  .sk-card-title {
+    margin: 0;
+    font-family: var(--font-sk-hand);
+    font-size: 1.25rem;
+    line-height: 1.2;
+  }
+
+  .sk-card-tape::before,
+  .sk-card-tape::after {
+    content: "";
+    position: absolute;
+    top: -10px;
+    width: 3.5rem;
+    height: 1.1rem;
+    border: var(--sk-stroke-thin) solid var(--color-sk-ink-soft);
+    background: var(--color-sk-paper);
+  }
+
+  .sk-card-tape::before {
+    left: 1rem;
+    rotate: -6deg;
+  }
+
+  .sk-card-tape::after {
+    right: 1rem;
+    rotate: 5deg;
+  }
+
+  .sk-card-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: var(--sk-stroke-thin) dashed var(--color-sk-ink-soft);
+  }
+
+  /* A titled frame: the heading sits on the top line, like a label on a box. */
+  .sk-panel {
+    position: relative;
+    padding: 1.5rem 1.25rem 1.25rem;
+    border: var(--sk-stroke) solid var(--color-sk-ink);
+  }
+
+  .sk-panel-title {
+    position: absolute;
+    top: 0;
+    left: 0.9rem;
+    translate: 0 -55%;
+    margin: 0;
+    padding: 0 0.4rem;
+    background: var(--color-sk-paper);
+    font-family: var(--font-sk-hand);
+    font-size: var(--sk-text-lg);
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "stickmanui-demo",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Demo page of stickmanUI.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/architects-daughter": "^5.2.0",
+    "@fontsource/lxgw-wenkai-tc": "^5.3.0",
+    "stickmanui-css": "*",
+    "stickmanui-rig": "*"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "~5.9.3",
+    "vite": "^6.0.0"
+  }
+}

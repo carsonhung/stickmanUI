@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>stickmanUI · line-only UI, animation and story kit</title>
+    <meta name="description" content="A line-only UI kit for Tailwind CSS v4 with a stick figure rig, props and a beat-by-beat story player. English, 繁中 and 简中." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body class="sk-paper min-h-screen">
+    <main class="mx-auto flex max-w-5xl flex-col gap-14 px-6 py-10">
+      <header class="flex flex-wrap items-end justify-between gap-6">
+        <div class="flex items-end gap-4">
+          <span class="sk-boil inline-block w-16" data-logo></span>
+          <div class="flex flex-col gap-1">
+            <h1 class="sk-display m-0">stickman<span class="text-sk-accent">UI</span></h1>
+            <p class="sk-hint m-0" data-i18n="tagline">Everything is a line: UI, animation and stories for Tailwind CSS v4.</p>
+          </div>
+        </div>
+        <div class="flex flex-col items-start gap-3 sm:items-end">
+          <div class="sk-tabs" role="tablist" aria-label="Language" data-lang-tabs>
+            <button class="sk-tab" role="tab" aria-selected="true" data-lang="en" lang="en">English</button>
+            <button class="sk-tab" role="tab" aria-selected="false" data-lang="zh-Hant" lang="zh-Hant">繁中</button>
+            <button class="sk-tab" role="tab" aria-selected="false" data-lang="zh-Hans" lang="zh-Hans">简中</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-4">
+            <div class="sk-segmented" role="group" data-i18n-label="theme" aria-label="Theme" data-theme-group>
+              <button type="button" aria-pressed="true" data-theme="paper" data-i18n="themePaper">Paper</button>
+              <button type="button" aria-pressed="false" data-theme="chalk" data-i18n="themeChalk">Chalk</button>
+            </div>
+            <label class="sk-field-row"><input type="checkbox" class="sk-switch" data-boil checked /><span data-i18n="boil">Boil</span></label>
+            <label class="sk-field-row"><input type="checkbox" class="sk-switch" data-motion /><span data-i18n="reduce">Reduce motion</span></label>
+          </div>
+        </div>
+      </header>
+
+      <!-- Story -->
+      <section class="flex flex-col gap-4" aria-labelledby="story-h">
+        <div class="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 class="sk-title m-0" id="story-h"><span data-i18n="storyTitle">Story</span> · <span data-story-title>The Gap</span></h2>
+          <div class="sk-segmented" role="group" data-i18n-label="view" aria-label="View" data-view-group>
+            <button type="button" aria-pressed="true" data-view="play" data-i18n="viewPlay">Play</button>
+            <button type="button" aria-pressed="false" data-view="comic" data-i18n="viewComic">Comic</button>
+          </div>
+        </div>
+        <div data-story-play>
+          <div data-stage></div>
+          <div class="sk-stage-bar">
+            <div class="flex gap-2">
+              <button class="sk-btn sk-btn-sm" type="button" data-prev data-i18n="back">Back</button>
+              <button class="sk-btn sk-btn-sm sk-btn-ghost" type="button" data-restart data-i18n="restart">Restart</button>
+            </div>
+            <span class="sk-stage-count" data-count>1 / 8</span>
+            <button class="sk-btn sk-btn-primary sk-btn-sm" type="button" data-next data-i18n="next">Next</button>
+          </div>
+          <p class="sk-hint mt-2" data-i18n="storyHint">Click the stage, press Space or → for the next beat. ← goes back.</p>
+        </div>
+        <div data-comic hidden></div>
+      </section>
+
+      <!-- Rig -->
+      <section class="flex flex-col gap-4" aria-labelledby="rig-h">
+        <h2 class="sk-title m-0" id="rig-h" data-i18n="rigTitle">Rig</h2>
+        <p class="sk-hint m-0" data-i18n="rigHint">One figure, ten lines and a circle. Poses are joint angles; clips are poses on a timeline, drawn on twos.</p>
+        <div class="grid gap-6 md:grid-cols-[1fr_16rem]">
+          <div data-rig-stage></div>
+          <div class="flex flex-col gap-4">
+            <div class="flex flex-col gap-2">
+              <span class="sk-label" data-i18n="clip">Clip</span>
+              <div class="flex flex-wrap gap-2" data-clips></div>
+            </div>
+            <div class="flex flex-col gap-2">
+              <span class="sk-label" data-i18n="face">Face</span>
+              <div class="flex flex-wrap gap-2" data-faces></div>
+            </div>
+            <div class="flex flex-col gap-2">
+              <span class="sk-label" data-i18n="rate">Drawings per second</span>
+              <div class="sk-segmented" role="group" aria-label="fps" data-fps>
+                <button type="button" aria-pressed="false" data-v="6">6</button>
+                <button type="button" aria-pressed="true" data-v="12">12</button>
+                <button type="button" aria-pressed="false" data-v="24">24</button>
+                <button type="button" aria-pressed="false" data-v="60">60</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button class="sk-btn sk-btn-sm" type="button" data-turn data-i18n="turn">Turn</button>
+              <button class="sk-btn sk-btn-sm" type="button" data-walk data-i18n="walkAcross">Walk across</button>
+              <button class="sk-btn sk-btn-sm" type="button" data-redraw data-i18n="redraw">Redraw</button>
+            </div>
+            <div class="flex flex-col gap-2">
+              <span class="sk-label" data-i18n="props">Props</span>
+              <div class="flex flex-wrap gap-2" data-props></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Components -->
+      <section class="flex flex-col gap-8" aria-labelledby="ui-h">
+        <h2 class="sk-title m-0" id="ui-h" data-i18n="uiTitle">Components</h2>
+
+        <div class="grid gap-8 md:grid-cols-2">
+          <div class="sk-panel flex flex-col gap-4">
+            <h3 class="sk-panel-title" data-i18n="buttons">Buttons</h3>
+            <div class="flex flex-wrap gap-3">
+              <button class="sk-btn sk-btn-primary" type="button" data-i18n="start">Start</button>
+              <button class="sk-btn sk-btn-solid" type="button" data-i18n="draw">Draw</button>
+              <button class="sk-btn" type="button" data-i18n="options">Options</button>
+              <button class="sk-btn sk-btn-ghost" type="button" data-i18n="skip">Skip</button>
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <button class="sk-btn sk-btn-danger" type="button" data-danger-btn><span data-icon="cross"></span><span data-i18n="erase">Erase all</span></button>
+              <button class="sk-btn" type="button" disabled data-i18n="locked">Locked</button>
+              <div class="sk-btn-group">
+                <button class="sk-btn sk-btn-sm" type="button">−</button>
+                <button class="sk-btn sk-btn-sm" type="button" aria-pressed="true">1</button>
+                <button class="sk-btn sk-btn-sm" type="button">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sk-panel flex flex-col gap-4">
+            <h3 class="sk-panel-title" data-i18n="fields">Fields</h3>
+            <div class="sk-field">
+              <label for="f-name" data-i18n="heroName">Hero's name</label>
+              <input id="f-name" class="sk-input" data-i18n-placeholder="heroPh" placeholder="Write it on the line" />
+            </div>
+            <div class="sk-field">
+              <label for="f-world" data-i18n="world">World</label>
+              <select id="f-world" class="sk-select">
+                <option data-i18n="worldPage">A blank page</option>
+                <option data-i18n="worldMargin">The margin</option>
+                <option data-i18n="worldBoard">A chalkboard</option>
+              </select>
+            </div>
+            <div class="sk-field">
+              <label for="f-note" data-i18n="notes">Notes</label>
+              <textarea id="f-note" class="sk-textarea" rows="3" data-i18n-placeholder="notesPh" placeholder="Ruled like a notebook…"></textarea>
+            </div>
+          </div>
+
+          <div class="sk-panel flex flex-col gap-4">
+            <h3 class="sk-panel-title" data-i18n="choices">Choices</h3>
+            <label class="sk-field-row"><input type="checkbox" class="sk-switch" checked /><span data-i18n="sound">Pen sounds</span></label>
+            <label class="sk-field-row"><input type="checkbox" class="sk-check" checked /><span data-i18n="optA">Show captions</span></label>
+            <label class="sk-field-row"><input type="checkbox" class="sk-check" /><span data-i18n="optB">Autoplay story</span></label>
+            <div class="flex flex-wrap gap-4" role="radiogroup" aria-label="Pen">
+              <label class="sk-field-row"><input type="radio" name="pen" class="sk-radio" checked /><span data-i18n="penFine">Fine</span></label>
+              <label class="sk-field-row"><input type="radio" name="pen" class="sk-radio" /><span data-i18n="penBold">Bold</span></label>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label class="sk-label" for="f-speed" data-i18n="speed">Speed</label>
+              <input id="f-speed" type="range" class="sk-slider" min="0" max="100" value="40" data-slider />
+            </div>
+            <div class="flex flex-wrap gap-2" data-chips>
+              <button class="sk-chip" type="button" aria-pressed="true" data-i18n="chipRun">Run</button>
+              <button class="sk-chip" type="button" aria-pressed="false" data-i18n="chipJump">Jump</button>
+              <button class="sk-chip" type="button" aria-pressed="false" data-i18n="chipDraw">Draw</button>
+            </div>
+          </div>
+
+          <div class="sk-panel flex flex-col gap-4">
+            <h3 class="sk-panel-title" data-i18n="progress">Progress</h3>
+            <div class="flex flex-col gap-1">
+              <div class="sk-progress-label"><span data-i18n="chapter">Chapter 2</span><span data-progress-text>60%</span></div>
+              <div class="sk-progress" style="--sk-value: 60" data-progress role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+            <div class="sk-progress sk-progress-accent sk-progress-thin" style="--sk-value: 35"></div>
+            <ol class="sk-stepper">
+              <li class="sk-step" data-state="done"><span class="sk-step-dot"></span><span data-i18n="stepSketch">Sketch</span></li>
+              <li class="sk-step" data-state="current"><span class="sk-step-dot">2</span><span data-i18n="stepPose">Pose</span></li>
+              <li class="sk-step" data-state="todo"><span class="sk-step-dot">3</span><span data-i18n="stepAnimate">Animate</span></li>
+              <li class="sk-step" data-state="todo"><span class="sk-step-dot">4</span><span data-i18n="stepTell">Tell</span></li>
+            </ol>
+            <div class="flex items-center gap-4">
+              <span class="sk-spinner" role="status" aria-label="Loading"></span>
+              <span class="sk-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="w-24" data-runner aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid gap-8 md:grid-cols-3">
+          <article class="sk-card sk-card-echo">
+            <h3 class="sk-card-title" data-i18n="cardTitle">Chapter one</h3>
+            <p class="m-0" data-i18n="cardBody">A figure wakes on an empty page and starts drawing a world.</p>
+            <div class="flex flex-wrap gap-2">
+              <span class="sk-badge sk-badge-accent" data-i18n="badgeNew">New</span>
+              <span class="sk-badge" data-i18n="badgeShort">3 min</span>
+              <span class="sk-badge sk-badge-soft" data-i18n="badgeDraft">Draft</span>
+            </div>
+            <div class="sk-card-footer">
+              <button class="sk-btn sk-btn-primary sk-btn-sm" type="button" data-i18n="read">Read</button>
+            </div>
+          </article>
+          <article class="sk-card sk-card-tape">
+            <h3 class="sk-card-title" data-i18n="statsTitle">Today</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="sk-stat"><span class="sk-stat-value">128</span><span class="sk-stat-label" data-i18n="statLines">lines drawn</span></div>
+              <div class="sk-stat"><span class="sk-stat-value">7</span><span class="sk-stat-label" data-i18n="statFrames">scenes</span></div>
+            </div>
+            <div class="flex items-center gap-2" aria-label="12">
+              <span class="sk-tally" data-gate="true"></span><span class="sk-tally" data-gate="true"></span><span class="sk-tally" style="--sk-tally: 2"></span>
+            </div>
+          </article>
+          <div class="sk-empty">
+            <span data-empty-figure class="w-24"></span>
+            <p class="sk-heading m-0" data-i18n="emptyTitle">Nothing here yet</p>
+            <p class="sk-hint m-0" data-i18n="emptyBody">Draw the first line to begin.</p>
+          </div>
+        </div>
+
+        <div class="grid gap-8 md:grid-cols-2">
+          <div class="flex flex-col gap-3">
+            <div class="sk-alert sk-alert-info" role="status"><span data-icon="info"></span><div><p class="sk-alert-title" data-i18n="alertInfoT">Tip</p><p class="m-0" data-i18n="alertInfo">Hold Shift to draw straight lines.</p></div></div>
+            <div class="sk-alert sk-alert-success" role="status"><span data-icon="tick"></span><div><p class="sk-alert-title" data-i18n="alertOkT">Saved</p><p class="m-0" data-i18n="alertOk">Your scene is on the page.</p></div></div>
+            <div class="sk-alert sk-alert-danger" role="alert"><span data-icon="cross"></span><div><p class="sk-alert-title" data-i18n="alertBadT">Torn page</p><p class="m-0" data-i18n="alertBad">Part of the drawing could not be loaded.</p></div></div>
+            <div class="flex flex-wrap gap-3">
+              <button class="sk-btn" type="button" data-toast data-i18n="showToast">Show toast</button>
+              <button class="sk-btn" type="button" data-open-dialog data-i18n="openDialog">Open dialog</button>
+              <span class="sk-tooltip">
+                <button class="sk-btn sk-btn-ghost" type="button" aria-describedby="tip-1" data-i18n="hoverMe">Hover me</button>
+                <span class="sk-tooltip-text" role="tooltip" id="tip-1" data-i18n="tooltip">A bubble's small cousin</span>
+              </span>
+            </div>
+          </div>
+          <div class="flex flex-col items-start gap-8 pt-2">
+            <p class="sk-bubble"><span class="sk-bubble-name">Dot</span><span data-i18n="bubbleSpeech">Speech has a pointed tail.</span></p>
+            <p class="sk-bubble sk-thought self-center" data-i18n="bubbleThought">Thoughts trail off in rings…</p>
+            <p class="sk-bubble sk-shout self-end" data-i18n="bubbleShout">Shouts are loud!</p>
+            <p class="sk-caption" data-i18n="bubbleCaption">Meanwhile, on the next page…</p>
+          </div>
+        </div>
+
+        <div class="sk-panel flex flex-col gap-4">
+          <h3 class="sk-panel-title" data-i18n="gameTitle">Game parts</h3>
+          <div class="sk-versus">
+            <div class="flex flex-col items-center gap-2" data-vs-a></div>
+            <span class="sk-versus-mark">VS</span>
+            <div class="flex flex-col items-center gap-2" data-vs-b></div>
+          </div>
+          <div class="grid gap-6 md:grid-cols-2">
+            <ul class="sk-quest">
+              <li data-done="true"><input type="checkbox" class="sk-check" checked aria-label="done" /><span data-i18n="quest1">Draw the ground</span></li>
+              <li data-done="true"><input type="checkbox" class="sk-check" checked aria-label="done" /><span data-i18n="quest2">Find the ball</span></li>
+              <li><input type="checkbox" class="sk-check" aria-label="todo" /><span data-i18n="quest3">Cross the gap</span></li>
+            </ul>
+            <div class="flex flex-col gap-3">
+              <div class="sk-rating" data-rating role="group" aria-label="Rating"></div>
+              <div class="flex gap-2"><kbd class="sk-kbd">←</kbd><kbd class="sk-kbd">→</kbd><kbd class="sk-kbd">Space</kbd></div>
+              <div class="flex flex-wrap gap-2"><span class="sk-count">3</span><span class="sk-badge sk-badge-success"><span data-icon="tick"></span><span data-i18n="cleared">Cleared</span></span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="sk-hint flex flex-wrap justify-between gap-2 border-t-2 border-sk-ink pt-4">
+        <span data-i18n="footer">stickmanUI · a sister to gamifiedUI and inkpaperUI.</span>
+        <span>Apache-2.0</span>
+      </footer>
+    </main>
+
+    <dialog class="sk-dialog" data-dialog aria-labelledby="dlg-t">
+      <h2 class="sk-dialog-title" id="dlg-t" data-i18n="dialogTitle">Erase this page?</h2>
+      <div class="flex items-center gap-4">
+        <span class="w-20 shrink-0" data-dialog-figure></span>
+        <p class="m-0" data-i18n="dialogBody">Every line on it goes back into the pencil. You can draw it again, but not undo.</p>
+      </div>
+      <form method="dialog" class="sk-dialog-actions">
+        <button class="sk-btn" value="cancel" data-i18n="keep">Keep it</button>
+        <button class="sk-btn sk-btn-danger" value="erase" data-i18n="eraseIt">Erase</button>
+      </form>
+    </dialog>
+    <div class="sk-toasts" data-toasts aria-live="polite"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

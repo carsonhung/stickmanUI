@@ -1,0 +1,60 @@
+/* Checkbox and radio on native inputs. The tick is two pen strokes (borders of a rotated box), the
+   radio's dot a small ring, both in accent. */
+@layer components {
+  .sk-check,
+  .sk-radio {
+    position: relative;
+    flex: none;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin: 0;
+    appearance: none;
+    border: var(--sk-stroke) solid var(--color-sk-ink);
+    background: var(--color-sk-paper);
+    cursor: pointer;
+  }
+
+  .sk-radio {
+    border-radius: 50%;
+  }
+
+  .sk-check::after {
+    content: "";
+    position: absolute;
+    left: 0.32rem;
+    top: -0.2rem;
+    width: 0.5rem;
+    height: 1.05rem;
+    border-right: var(--sk-stroke-bold) solid var(--color-sk-accent);
+    border-bottom: var(--sk-stroke-bold) solid var(--color-sk-accent);
+    border-radius: 0 0 2px 0;
+    rotate: 40deg;
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path var(--sk-motion-base) ease-out;
+  }
+
+  .sk-check:checked::after {
+    clip-path: inset(0 0 0 0);
+  }
+
+  .sk-radio::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border: var(--sk-stroke-bold) solid var(--color-sk-accent);
+    border-radius: 50%;
+    scale: 0;
+    transition: scale var(--sk-motion-fast) steps(2, end);
+  }
+
+  .sk-radio:checked::after {
+    scale: 1;
+  }
+
+  .sk-check:disabled,
+  .sk-radio:disabled {
+    border-style: dashed;
+    border-color: var(--color-sk-ink-soft);
+    cursor: not-allowed;
+  }
+}

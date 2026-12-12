@@ -1,0 +1,63 @@
+# stickmanUI (working name)
+
+Line-only UI, animation and storytelling for Tailwind CSS v4. Everything on screen, the people, the
+world and the interface, is drawn with one pen: no fills, no shadows, hatching where a shape needs
+weight. A sister to [gamifiedUI](../gamifiedUI) and [inkpaperUI](../inkpaperUI): same component
+names with an `sk-` prefix, so a game can switch kits by swapping one import.
+
+The design brief is [docs/BRIEF.md](docs/BRIEF.md).
+
+## Packages
+
+| Package | What it is |
+| --- | --- |
+| `packages/stickmanui-css` | Tokens, type and one CSS file per component (`sk-btn`, `sk-card`, `sk-tabs`, `sk-switch`, `sk-check`, `sk-input`, `sk-progress`, `sk-stepper`, `sk-badge`, `sk-alert`, `sk-toast`, `sk-tooltip`, `sk-dialog`, `sk-bubble`, `sk-stage`, `sk-comic`, `sk-spinner`, `sk-quest`, `sk-versus` and more). Light paper and `data-sk-theme="chalk"`. |
+| `packages/stickmanui-rig` | Dependency-free TypeScript: a stick-figure skeleton, 14 clips (idle, walk, run, jump, wave, cheer, think, sit, fall, point, push, shrug, draw, bow), 23 line props, a `Stage` with speech bubbles and a camera, a beat-by-beat `StoryPlayer`, and `renderComic()` to turn a story into a strip. |
+| `demo` | One page on port 5396: the story "The Gap", the rig playground and every component, in English, 繁中 (Cantonese) and 简中. |
+
+## Use
+
+```css
+@import "tailwindcss";
+@import "stickmanui-css";
+```
+
+```ts
+import { Stage, StoryPlayer, figureSVG } from 'stickmanui-rig';
+
+const stage = new Stage(document.querySelector('#stage')!, { width: 800, height: 340 });
+const dot = stage.addActor({ id: 'dot', x: 160, tone: 'accent', face: 'happy' });
+await dot.moveTo(400);
+stage.say('dot', 'Hello!');
+```
+
+A story is data: beats of steps, where an array step runs its actions together.
+
+```ts
+const story = {
+  title: 'Hello',
+  beats: [
+    { caption: 'A blank page.', steps: [{ enter: 'dot', x: 170 }, { play: 'dot', clip: 'wave' }, { say: 'dot', text: 'Hi!' }] },
+    { steps: [[{ draw: 'tree', kind: 'tree', x: 600 }, { move: 'dot', to: 520 }]] },
+  ],
+};
+new StoryPlayer(stage, story).goto(0);
+```
+
+## Commands
+
+```powershell
+npm install
+```
+
+```powershell
+npm test
+```
+
+```powershell
+npm run demo
+```
+
+`npm test` checks the CSS rules (colours only in tokens, no `transition: all`, reduced-motion stops)
+and the rig's geometry (proportions, mirroring, every clip and prop). `npm run build` builds the rig
+and the demo.

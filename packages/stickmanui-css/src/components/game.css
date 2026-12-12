@@ -1,0 +1,135 @@
+/* Game parts in line: a stat with a ruled number, a quest list ticked off like a to-do, tally marks
+   for counts, a heart rating of outlines, and versus with a lightning stroke between. */
+@layer components {
+  .sk-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.75rem 1rem;
+    border: var(--sk-stroke) solid var(--color-sk-ink);
+  }
+
+  .sk-stat-value {
+    font-family: var(--font-sk-hand);
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  .sk-stat-label {
+    color: var(--color-sk-ink-soft);
+    font-size: var(--sk-text-sm);
+  }
+
+  .sk-stat-delta {
+    font-family: var(--font-sk-hand);
+    font-size: var(--sk-text-md);
+    color: var(--color-sk-success);
+  }
+
+  .sk-quest {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sk-quest > li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0;
+    border-bottom: var(--sk-stroke-thin) solid var(--color-sk-ink-faint);
+    font-family: var(--font-sk-hand);
+    font-size: var(--sk-text-lg);
+  }
+
+  .sk-quest > li[data-done="true"] > span {
+    text-decoration: line-through;
+    text-decoration-thickness: var(--sk-stroke);
+    text-decoration-color: var(--color-sk-accent);
+    color: var(--color-sk-ink-soft);
+  }
+
+  /* Tally marks: five strokes per gate, from a number set on --sk-tally (1 to 5 per element). */
+  .sk-tally {
+    --sk-tally: 5;
+    position: relative;
+    display: inline-block;
+    width: calc(var(--sk-tally) * 0.42rem);
+    height: 1.25rem;
+    background: repeating-linear-gradient(
+      to right,
+      currentColor 0 var(--sk-stroke),
+      transparent var(--sk-stroke) 0.42rem
+    );
+  }
+
+  .sk-tally[data-gate="true"] {
+    width: 1.7rem;
+  }
+
+  .sk-tally[data-gate="true"]::after {
+    content: "";
+    position: absolute;
+    left: -3px;
+    right: -6px;
+    top: 50%;
+    height: var(--sk-stroke);
+    background: currentColor;
+    rotate: -24deg;
+  }
+
+  .sk-rating {
+    display: inline-flex;
+    gap: 0.15rem;
+  }
+
+  .sk-rating > button {
+    padding: 0.1rem;
+    border: 0;
+    background: none;
+    color: var(--color-sk-ink);
+    cursor: pointer;
+  }
+
+  .sk-rating > button[aria-pressed="true"] {
+    color: var(--color-sk-accent);
+  }
+
+  .sk-rating > button[aria-pressed="true"] .sk-svg {
+    stroke-width: var(--sk-stroke-bold);
+  }
+
+  .sk-versus {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .sk-versus-mark {
+    font-family: var(--font-sk-hand);
+    font-size: 1.75rem;
+    color: var(--color-sk-accent);
+  }
+
+  .sk-hp {
+    display: flex;
+    gap: 2px;
+  }
+
+  .sk-hp > i {
+    flex: 1;
+    height: 0.75rem;
+    border: var(--sk-stroke-thin) solid currentColor;
+  }
+
+  .sk-hp > i[data-on="true"] {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      currentColor 0 1px,
+      transparent 1px 4px
+    );
+  }
+}

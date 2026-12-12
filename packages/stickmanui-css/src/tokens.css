@@ -1,0 +1,68 @@
+/* Theme tokens. `--color-sk-*` and `--font-sk-*` generate utilities (bg-sk-paper, text-sk-ink).
+   The only file with colour values; contrasts are in docs/BRIEF.md. */
+@theme {
+  --color-sk-paper: #fbfbf8;
+  --color-sk-ink: #141414;
+  --color-sk-ink-soft: #5b5b57;
+  --color-sk-ink-faint: #d6d6d0;
+  --color-sk-accent: #2457d6;
+  --color-sk-danger: #c0331f;
+  --color-sk-success: #1f7a4c;
+  --color-sk-veil: #14141440;
+
+  --font-sk-hand: "Architects Daughter", "LXGW WenKai TC", "LXGW WenKai", cursive;
+  --font-sk-body: ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  :root {
+    --sk-stroke: 2.5px;
+    --sk-stroke-thin: 1.5px;
+    --sk-stroke-bold: 4px;
+    --sk-radius: 0;
+    --sk-hatch-gap: 6px;
+
+    --sk-text-sm: 0.8125rem;
+    --sk-text-md: 0.9375rem;
+    --sk-text-lg: 1.0625rem;
+    --sk-text-title: 1.5rem;
+    --sk-text-display: 2.5rem;
+
+    --sk-motion-fast: 120ms;
+    --sk-motion-base: 220ms;
+    --sk-motion-slow: 480ms;
+    --sk-motion-draw: 600ms;
+
+    --sk-z-dropdown: 500;
+    --sk-z-modal: 1000;
+    --sk-z-toast: 1100;
+  }
+
+  /* Chalk on a board: the dark theme. Same tokens, so components need nothing extra. */
+  [data-sk-theme="chalk"] {
+    --color-sk-paper: #1e2420;
+    --color-sk-ink: #ecede6;
+    --color-sk-ink-soft: #a9aea6;
+    --color-sk-ink-faint: #3c443f;
+    --color-sk-accent: #ffd447;
+    --color-sk-danger: #ff8a7a;
+    --color-sk-success: #7ee2a8;
+    --color-sk-veil: #00000080;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --sk-motion-fast: 0ms;
+      --sk-motion-base: 0ms;
+      --sk-motion-slow: 0ms;
+      --sk-motion-draw: 0ms;
+    }
+  }
+
+  [data-sk-motion="reduce"] {
+    --sk-motion-fast: 0ms;
+    --sk-motion-base: 0ms;
+    --sk-motion-slow: 0ms;
+    --sk-motion-draw: 0ms;
+  }
+}

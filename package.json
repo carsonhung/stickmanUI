@@ -1,0 +1,19 @@
+{
+  "name": "stickmanui-monorepo",
+  "private": true,
+  "description": "Line-only UI, animation and storytelling kit for Tailwind CSS v4: stick figures, one stroke weight, one accent.",
+  "license": "Apache-2.0",
+  "author": "Carson Hung (https://github.com/carsonhung)",
+  "workspaces": [
+    "packages/*",
+    "demo"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=stickmanui-rig && npm run build --workspace=stickmanui-demo",
+    "test": "npm run check --workspace=stickmanui-css && npm run check --workspace=stickmanui-rig",
+    "demo": "npm run build --workspace=stickmanui-rig && npm run dev --workspace=stickmanui-demo"
+  },
+  "devDependencies": {
+    "tailwindcss": "^4.1.0"
+  }
+}
