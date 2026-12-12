@@ -32,6 +32,8 @@
   a story written before its words are known.
 - Prop `bamboo`: three jointed stalks with sprays of leaves. `snow` falls when set flowing; still,
   it sits where it always did.
+- Gear `bow`. Props `boat` (a war boat lined with straw bundles), `arrow` (one in flight, for `throw`),
+  `arrows` (`n` arrows stuck fast in straw), `drum` and `tent`.
 
 ## 0.6.0
 

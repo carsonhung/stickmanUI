@@ -136,6 +136,39 @@ export const PROPS = {
     'M-24 -30L-24 -80M24 -30L24 -80M-30 -80L30 -80M0 -80L0 -46M-5 -46L5 -46L4 -38L-4 -38Z',
   // A swaddled baby lying down, set down on the ground.
   baby: () => 'M-12 0Q-14 -9 -2 -9L8 -7Q10 0 0 0Z' + circle(13, -5, 4) + 'M-6 -8L-3 0',
+  // A war boat on the water line: a hull with a raised stern, and a row of straw bundles along it.
+  boat: (o) => {
+    const w = o.w ?? 240;
+    const h = w / 2;
+    let d = `M${-h} -28L${h - 16} -28L${h + 10} -44M${-h} -28L${-h + 22} 0L${h - 26} 0L${h - 16} -28M${-h + 16} -16L${h - 30} -16`;
+    const n = Math.max(3, Math.round(w / 34));
+    for (let i = 0; i < n; i += 1) {
+      const x = -h + 24 + ((w - 56) / (n - 1)) * i;
+      d += `M${(x - 6).toFixed(1)} -28L${(x - 7).toFixed(1)} -56Q${x.toFixed(1)} -64 ${(x + 7).toFixed(1)} -56L${(x + 6).toFixed(1)} -28M${(x - 7).toFixed(1)} -42L${(x + 7).toFixed(1)} -42`;
+    }
+    return d;
+  },
+  // One arrow in flight, pointing left (toward the boats).
+  arrow: () => 'M-20 0L20 0M-20 0L-14 -4M-20 0L-14 4M14 0L20 -5M14 0L20 5M10 0L16 -5M10 0L16 5',
+  // Arrows stuck fast in straw: their shafts and feathers stick out to the right. `n` sets how many.
+  arrows: (o) => {
+    const w = o.w ?? 180;
+    const n = o.n ?? 12;
+    let d = '';
+    for (let i = 0; i < n; i += 1) {
+      const x = -w / 2 + ((i * 37) % 100) / 100 * w;
+      const y = -32 - ((i * 53) % 24);
+      const tilt = ((i * 29) % 7) - 3;
+      d += `M${x.toFixed(1)} ${y}L${(x + 26).toFixed(1)} ${y + tilt}M${(x + 21).toFixed(1)} ${y + tilt}L${(x + 27).toFixed(1)} ${y + tilt - 5}M${(x + 21).toFixed(1)} ${y + tilt}L${(x + 27).toFixed(1)} ${y + tilt + 5}`;
+    }
+    return d;
+  },
+  // A war drum on a stand, and its two sticks.
+  drum: () =>
+    'M-16 -52Q0 -60 16 -52L16 -30Q0 -22 -16 -30Z M-16 -52Q0 -44 16 -52' +
+    'M-12 -28L-18 0M12 -28L18 0M-16 -12L16 -12M22 -60L30 -76M-22 -60L-30 -76',
+  // An army tent with a pennant.
+  tent: () => 'M-64 0L0 -92L64 0M-64 0L64 0M-16 0L0 -42L16 0M0 -92L0 -110L22 -104L0 -98',
   // A puff of dust kicked up behind a runner or a horse.
   dust: () => 'M-14 0C-20 -6 -12 -14 -6 -10C-4 -18 8 -18 8 -10C14 -14 20 -6 14 0M-24 -4L-30 -4M-22 -12L-27 -15',
   speedlines: (o) => {

@@ -96,6 +96,16 @@ export const CAST = {
     },
     costume: { hat: 'topknot', beard: 'none', gear: 'sword' },
   },
+  lusu: {
+    name: { en: 'Lu Su', 'zh-Hant': '魯肅', 'zh-Hans': '鲁肃' },
+    style: { en: 'Zijing', 'zh-Hant': '子敬', 'zh-Hans': '子敬' },
+    note: {
+      en: 'Wu’s kind, honest adviser, forever caught between Zhou Yu and Zhuge Liang.',
+      'zh-Hant': '東吴忠厚長者，夾喺周瑜同孔明中間。',
+      'zh-Hans': '东吴忠厚长者，夹在周瑜与孔明之间。',
+    },
+    costume: { hat: 'crown', beard: 'long', gear: 'none' },
+  },
   lu: {
     name: { en: 'Lü Bu', 'zh-Hant': '呂布', 'zh-Hans': '吕布' },
     style: { en: 'Fengxian', 'zh-Hant': '奉先', 'zh-Hans': '奉先' },

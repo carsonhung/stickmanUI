@@ -3,6 +3,7 @@ import { PEACH_GARDEN_OATH } from './01-peach-garden-oath';
 import { THREE_HEROES_AGAINST_LU_BU } from './02-three-heroes-against-lu-bu';
 import { THREE_VISITS_TO_THE_COTTAGE } from './03-three-visits-to-the-cottage';
 import { CHANGBAN } from './04-changban';
+import { BORROWING_ARROWS } from './05-borrowing-arrows';
 import type { CastId } from './cast';
 
 export { CAST, type CastId, type Character } from './cast';
@@ -89,10 +90,11 @@ export const BOOKS: Book[] = [
     title: { en: 'Borrowing Arrows with Straw Boats', 'zh-Hant': '草船借箭', 'zh-Hans': '草船借箭' },
     blurb: {
       en: 'Asked for a hundred thousand arrows in ten days, Zhuge Liang needs three, and some fog.',
-      'zh-Hant': '十日要十萬枝箭，孔明只要三日，同一場大霧。',
+      'zh-Hant': '十日要十萬枝箭？孔明話三日就得，只要一場大霧。',
       'zh-Hans': '十日要十万支箭，孔明只要三日，和一场大雾。',
     },
     cover: ['zhuge', 'zhou'],
+    story: BORROWING_ARROWS,
   },
   {
     n: 6,
