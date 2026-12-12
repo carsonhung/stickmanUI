@@ -496,7 +496,6 @@ export class Prop {
 
   /** Who sits at this instrument: their arms reach over it and their hands follow the playing. */
   player: Actor | null = null;
-  private lift: ReturnType<typeof setTimeout> | null = null;
 
   /** A point on string `k`, `at` of the way from its left end (0) to its right end (1), in stage units. */
   stringPoint(k: number, at: number): Point {
@@ -512,7 +511,7 @@ export class Prop {
     const st = g.strings[Math.max(0, Math.min(g.n - 1, k))];
     const b = (st.bx - st.x1) / (st.x2 - st.x1);
     // Close either side of the 柱, within a stick arm's reach of a player sitting at the middle.
-    return { pluck: b + (1 - b) * 0.22, press: b * 0.82 };
+    return { pluck: b + (1 - b) * 0.3, press: b * 0.78 };
   }
 
   /** Seat `actor` at the zheng: arms over it, the right hand above the strings, the left resting. */
@@ -545,23 +544,7 @@ export class Prop {
       if (!this.g.isConnected) return;
       const k = Math.max(0, Math.min(n - 1, strings[i]));
       const a = this.player;
-      if (a && !this.stage.reduced) {
-        // Down onto the string, then a flick up and away as it is let go.
-        const s = this.spots(k);
-        const at = this.stringPoint(k, s.pluck);
-        a.reach('F', at);
-        if (o.bend) a.reach('B', this.stringPoint(k, s.press));
-        if (this.lift) clearTimeout(this.lift);
-        const hold = Math.min(110, Math.max(35, gap * 0.45));
-        this.lift = setTimeout(() => {
-          a.reach('F', { x: at.x + 6, y: at.y - 10 });
-          if (o.bend) {
-            // Press down on the far side of the 柱 to bend the note up.
-            const p = this.stringPoint(k, s.press);
-            a.reach('B', { x: p.x, y: p.y + 3 });
-          }
-        }, hold);
-      }
+      if (a && !this.stage.reduced) this.play(a, k, gap, !!o.bend);
       if (this.stage.sound) pluckTone(zhengFreq(k, n), { bend: o.bend, gain: o.gain });
       if (!this.stage.reduced) {
         this.rings = this.rings.filter((r) => r.k !== k);
@@ -569,10 +552,50 @@ export class Prop {
       }
       if (i < strings.length - 1) await new Promise((r) => setTimeout(r, gap));
     }
-    if (o.bend && this.player) {
-      // Let the bend sing, then the hands go back to rest.
-      await new Promise((r) => setTimeout(r, 500));
+    if (this.player && !this.stage.reduced) {
+      // Let the last note ring, then the hands settle back to rest.
+      await new Promise((r) => setTimeout(r, o.bend ? 500 : Math.min(gap, 400)));
+      this.clearMoves();
       this.rest();
+    }
+  }
+
+  private moves: ReturnType<typeof setTimeout>[] = [];
+
+  private clearMoves() {
+    this.moves.forEach(clearTimeout);
+    this.moves = [];
+  }
+
+  private later(ms: number, f: () => void) {
+    this.moves.push(setTimeout(f, ms));
+  }
+
+  /**
+   * The hands for one note on string `k`. The right hand drops onto the string and flicks well up
+   * and out as it lets go; the left hand moves to the same string beside its 柱 and presses, then
+   * rocks (揉), or for a bend pushes down and holds. Each move is a few drawings apart, so it
+   * reads at the stage's drawing rate even in fast passages.
+   */
+  private play(a: Actor, k: number, gap: number, bend: boolean) {
+    this.clearMoves();
+    const s = this.spots(k);
+    const at = this.stringPoint(k, s.pluck);
+    const press = this.stringPoint(k, s.press);
+    const hold = Math.min(120, Math.max(40, gap * 0.4));
+    // A slow note gets a wind-up: the hand is seen coming down onto the string.
+    if (gap >= 300) a.reach('F', { x: at.x - 6, y: at.y - 16 });
+    this.later(gap >= 300 ? 70 : 0, () => {
+      a.reach('F', at);
+      a.reach('B', { x: press.x, y: press.y - 4 });
+    });
+    this.later(hold, () => {
+      a.reach('F', { x: at.x + 14, y: at.y - 22 });
+      a.reach('B', { x: press.x, y: press.y + (bend ? 5 : 3) });
+    });
+    if (!bend && gap >= 200) {
+      this.later(hold * 2.2, () => a.reach('B', { x: press.x + 2, y: press.y - 3 }));
+      this.later(hold * 3.4, () => a.reach('B', { x: press.x, y: press.y + 2 }));
     }
   }
 

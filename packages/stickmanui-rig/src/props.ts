@@ -237,8 +237,8 @@ export function zhengGeometry(o: PropOptions = {}) {
   const l = -w / 2;
   const r = w / 2;
   // At lap height, tipped toward the reader so the strings spread apart.
-  const front = -10;
-  const back = -38;
+  const front = -12;
+  const back = -44;
   const skew = 8;
   // String 0 is nearest the player and highest in pitch, as on the instrument.
   const strings = Array.from({ length: n }, (_, k) => {
