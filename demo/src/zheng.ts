@@ -15,8 +15,8 @@ const TEXT: Record<Locale, Record<string, string>> = {
     soundHint: 'The strings are made in your browser as you read. Turn the sound up.',
     hint: 'Click the picture, press Space or → to turn the page. ← goes back.',
     poemTitle: 'The poem',
-    poemHint: 'Paste the whole poem here, one line per row, with a blank row between stanzas. Its lines are shared out over the seven pages in order. The text stays in this browser only; it is not uploaded or shared.',
-    poemUse: 'Use this text', poemClear: 'Clear', poemLines: '{n} lines over 7 pages.', poemNone: 'No poem yet: the pages show numbered places for its lines.',
+    poemHint: 'Paste the whole poem here, one line per row, with a blank row between stanzas. Each of its ten stanzas gets a page of its own. The text stays in this browser only; it is not uploaded or shared.',
+    poemUse: 'Use this text', poemClear: 'Clear', poemLines: '{n} lines over 10 pages.', poemNone: 'No poem yet: each page shows a place for its stanza.',
   },
   'zh-Hant': {
     kit: '← stickmanUI', open: '打開本書', prevPage: '上一頁', nextPage: '揭頁', lastPage: '合埋本書',
@@ -24,8 +24,8 @@ const TEXT: Record<Locale, Record<string, string>> = {
     soundHint: '箏聲係你睇嘅時候喺瀏覽器即場彈出嚟嘅，記得開聲。',
     hint: '撳幅畫、空白鍵或者 → 揭頁，← 返轉頭。',
     poemTitle: '詩',
-    poemHint: '將成首詩貼喺度，一行一句，段與段之間留一行空白。啲句會按次序分落七頁。詩只會留喺呢個瀏覽器，唔會上載或者分享出去。',
-    poemUse: '用呢段文字', poemClear: '清除', poemLines: '共{n}句，分落七頁。', poemNone: '未有詩：每頁暫時顯示句子嘅位置。',
+    poemHint: '將成首詩貼喺度，一行一句，段與段之間留一行空白。十段詩每段一頁。詩只會留喺呢個瀏覽器，唔會上載或者分享出去。',
+    poemUse: '用呢段文字', poemClear: '清除', poemLines: '共{n}句，分落十頁。', poemNone: '未有詩：每頁暫時顯示嗰段詩嘅位置。',
   },
   'zh-Hans': {
     kit: '← stickmanUI', open: '打开这本书', prevPage: '上一页', nextPage: '翻页', lastPage: '合上书',
@@ -33,8 +33,8 @@ const TEXT: Record<Locale, Record<string, string>> = {
     soundHint: '筝声是你阅读时在浏览器里即时弹出来的，记得打开声音。',
     hint: '点击画面、按空格键或 → 翻页，← 返回。',
     poemTitle: '诗',
-    poemHint: '把整首诗贴在这里，一行一句，段与段之间空一行。诗句会按顺序分配到七页。诗只保存在这个浏览器里，不会上传或分享。',
-    poemUse: '使用这段文字', poemClear: '清除', poemLines: '共{n}句，分配到七页。', poemNone: '还没有诗：每页暂时显示诗句的位置。',
+    poemHint: '把整首诗贴在这里，一行一句，段与段之间空一行。十段诗每段一页。诗只保存在这个浏览器里，不会上传或分享。',
+    poemUse: '使用这段文字', poemClear: '清除', poemLines: '共{n}句，分配到十页。', poemNone: '还没有诗：每页暂时显示那段诗的位置。',
   },
 };
 

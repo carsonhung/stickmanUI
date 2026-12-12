@@ -113,10 +113,18 @@ export const PROPS = {
     'M-74 -46L-30 -46M30 -46L74 -46M44 -84L64 -84L64 -62L44 -62ZM54 -84L54 -62' +
     'M-40 0L-40 -8L40 -8L40 0',
   // A few snowflakes; draw several, spread out and at different heights.
-  snow: () =>
-    [[-30, -150], [10, -120], [40, -170], [-10, -80], [26, -50], [-40, -40]]
-      .map(([x, y]) => `M${x - 4} ${y}L${x + 4} ${y}M${x - 2} ${y - 3.5}L${x + 2} ${y + 3.5}M${x + 2} ${y - 3.5}L${x - 2} ${y + 3.5}`)
-      .join(''),
+  // Snowflakes; set flowing, they drift down and come round again from the top. At phase 0 they
+  // sit where they always did.
+  snow: (o) => {
+    const ph = o.phase ?? 0;
+    return [[-30, -150], [10, -120], [40, -170], [-10, -80], [26, -50], [-40, -40]]
+      .map(([x0, y0], i) => {
+        const y = ((((y0 + 170 + ph * 175) % 175) + 175) % 175) - 170;
+        const x = x0 + (Math.sin(ph * Math.PI * 2 + i) - Math.sin(i)) * 5;
+        return `M${(x - 4).toFixed(1)} ${y.toFixed(1)}L${(x + 4).toFixed(1)} ${y.toFixed(1)}M${(x - 2).toFixed(1)} ${(y - 3.5).toFixed(1)}L${(x + 2).toFixed(1)} ${(y + 3.5).toFixed(1)}M${(x + 2).toFixed(1)} ${(y - 3.5).toFixed(1)}L${(x - 2).toFixed(1)} ${(y + 3.5).toFixed(1)}`;
+      })
+      .join('');
+  },
   // A map of the land on a stand, cut three ways: north, east of the river, and the west.
   map: () =>
     'M-36 0L-24 -40M36 0L24 -40M-46 -40L46 -40L46 -110L-46 -110Z' +
@@ -226,6 +234,20 @@ export const PROPS = {
     }
     return d;
   },
+  // A clump of bamboo: three jointed stalks, each node a short tick, and narrow leaves in sprays.
+  bamboo: () => {
+    let d = '';
+    [[-10, 150, -3], [4, 175, 2], [16, 135, 5]].forEach(([x, h, lean]) => {
+      d += `M${x} 0L${x + lean} ${-h}`;
+      for (let y = 26; y < h; y += 26) {
+        const nx = x + (lean * y) / h;
+        d += `M${(nx - 3).toFixed(1)} ${-y}L${(nx + 3).toFixed(1)} ${-y}`;
+      }
+      const top = x + lean;
+      d += `M${top} ${-h + 18}l14 -8M${top} ${-h + 18}l12 2M${top} ${-h + 40}l-14 -6M${top} ${-h + 40}l-12 4`;
+    });
+    return d;
+  },
   // A lattice window on the wall of the room.
   window: () => 'M-34 -150L34 -150L34 -80L-34 -80ZM0 -150L0 -80M-34 -115L34 -115M-17 -150L-17 -80M17 -150L17 -80',
 } satisfies Record<string, Draw>;
@@ -279,7 +301,7 @@ export const KNOCKOUT: Partial<Record<string, Draw>> = {
 };
 
 /** Props that move on their own when set flowing. */
-export const FLOWING = new Set<string>(['river', 'rain', 'geese', 'mist', 'ripple']);
+export const FLOWING = new Set<string>(['river', 'rain', 'geese', 'mist', 'ripple', 'snow']);
 
 export type PropKind = keyof typeof PROPS;
 
