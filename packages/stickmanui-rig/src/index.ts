@@ -12,7 +12,7 @@ export { liveText, splitPages } from './text.js';
 export type { Action, Beat, PlayerOptions, Step, Story, Text } from './story.js';
 export { figureSVG, injectBoil } from './static.js';
 export { aim, swapSides } from './ik.js';
-export { readingTime, SPEECH_LOCALES, speechVoice } from './voice.js';
+export { readingTime, SPEECH_LOCALES, speechVoice, voiceQuality } from './voice.js';
 export { MOODS, musicBox } from './music.js';
 export type { Key, Mood, Music, Score } from './music.js';
 export type { Voice } from './voice.js';

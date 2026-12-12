@@ -63,6 +63,9 @@
 - Props `begonia` (white crab-apples in a pot), `incense` (a stick in a burner; `h` is how much is
   left, so drawing it again shorter shows time running out) and `poem` (a written sheet, for
   `throw`).
+- `speechVoice()` picks the most natural-sounding voice the device has for each language: neural
+  voices such as Edge's "Online (Natural)" Cantonese and Mandarin first, then premium ones, then
+  network voices, then the old built-in ones. `voiceQuality(voice)` gives the ranking.
 - A `verse` with no Chinese characters in it, such as an English translation, runs across unless
   the step sets `across`.
 

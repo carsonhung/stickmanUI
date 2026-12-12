@@ -34,9 +34,22 @@ function pitchFor(who?: string): number {
 }
 
 /**
+ * How natural a device voice is likely to sound, from its name: neural voices (Edge's
+ * "Online (Natural)", Azure's "Neural") first, then Apple's premium and enhanced ones, then any
+ * voice from the network (Chrome's Google voices), then the old voices built into the system.
+ */
+export function voiceQuality(v: Pick<SpeechSynthesisVoice, 'name' | 'localService'>): number {
+  if (/natural|neural/i.test(v.name)) return 3;
+  if (/premium|enhanced/i.test(v.name)) return 2;
+  if (/google/i.test(v.name) || !v.localService) return 1;
+  return 0;
+}
+
+/**
  * The browser's speech synthesis as a voice. Picks a voice for each language from those the
- * device has (Cantonese for 繁中 where there is one, else any Chinese voice). Where speech is not
- * available it says nothing and resolves at once.
+ * device has (Cantonese for 繁中 where there is one, else any Chinese voice), and of those the
+ * most natural-sounding (see `voiceQuality`). Where speech is not available it says nothing and
+ * resolves at once.
  */
 export function speechVoice(o: { rate?: number; locales?: Record<string, string>; pitch?: (who?: string) => number } = {}): Voice {
   const synth = typeof speechSynthesis !== 'undefined' ? speechSynthesis : null;
@@ -45,9 +58,11 @@ export function speechVoice(o: { rate?: number; locales?: Record<string, string>
   const choose = (tag: string) => {
     const voices = synth?.getVoices() ?? [];
     const norm = (s: string) => s.replace('_', '-').toLowerCase();
+    const best = (list: SpeechSynthesisVoice[]) =>
+      list.reduce<SpeechSynthesisVoice | undefined>((a, v) => (!a || voiceQuality(v) > voiceQuality(a) ? v : a), undefined);
     return (
-      voices.find((v) => norm(v.lang) === norm(tag)) ??
-      voices.find((v) => norm(v.lang).startsWith(norm(tag).split('-')[0]))
+      best(voices.filter((v) => norm(v.lang) === norm(tag))) ??
+      best(voices.filter((v) => norm(v.lang).startsWith(norm(tag).split('-')[0])))
     );
   };
   return {
