@@ -68,6 +68,11 @@ const makePlayer = (s: Story) => new StoryPlayer(stage, s, {
   voice: soundBox.checked ? voice : undefined,
   onBeat: (i, total) => {
     count.textContent = `${i + 1} / ${total}`;
+    $('[data-story-text]').textContent = pick(story.beats[i].caption, lang);
+    const pageEl = $('[data-story-page]');
+    pageEl.classList.remove('is-turning');
+    void pageEl.offsetWidth;
+    pageEl.classList.add('is-turning');
     prevBtn.disabled = i === 0;
     nextBtn.textContent = i === total - 1 ? t('end') : t('next');
     nextBtn.dataset.i18n = i === total - 1 ? 'end' : 'next';

@@ -2,7 +2,7 @@ import type { Costume, Story } from 'stickmanui-rig';
 import { CAST, type CastId } from './cast';
 
 // 三國演義 · 第五回「發矯詔諸鎮應曹公 破關兵三英戰呂布」, the fight at Hulao Pass, in nine pages.
-// Captions follow the novel closely in 繁中 and 简中, with an English rendering.
+// 繁中 is told in Cantonese for children; 简中 follows the novel closely; English is a plain retelling.
 
 const riding = (id: CastId): Costume => ({ ...CAST[id].costume, mount: 'horse' });
 const enter = (id: CastId, from: number, x: number) => ({
@@ -22,7 +22,7 @@ export const THREE_HEROES_AGAINST_LU_BU: Story = {
     {
       caption: {
         en: 'Eighteen lords march against the tyrant Dong Zhuo. At Hulao Pass, Lü Bu rides out to meet them.',
-        'zh-Hant': '十八路諸侯共討董卓，兵臨虎牢關。呂布引鐵騎三千，飛奔來迎。',
+        'zh-Hant': '過咗冇幾耐，有個好壞好壞嘅大官叫董卓，搞到成個國家亂晒。十八個將軍一齊去打佢，行到一個叫虎牢關嘅地方。關入面衝咗個好犀利嘅人出嚟，佢就係呂布！你睇吓佢頂帽，插住兩條好長好長嘅羽毛。',
         'zh-Hans': '十八路诸侯共讨董卓，兵临虎牢关。吕布引铁骑三千，飞奔来迎。',
       },
       steps: [
@@ -34,16 +34,16 @@ export const THREE_HEROES_AGAINST_LU_BU: Story = {
     {
       caption: {
         en: 'General after general goes out against him and falls. The lords turn pale.',
-        'zh-Hant': '諸侯連折數將。呂布往來衝突，如入無人之境。',
+        'zh-Hant': '呂布真係好勁，打贏一個又一個，嚇到啲將軍個個面都青晒。',
         'zh-Hans': '诸侯连折数将。吕布往来冲突，如入无人之境。',
       },
       steps: [
         { play: 'lu', clip: 'guard' },
-        { say: 'lu', style: 'shout', text: { en: 'Who else will face me?', 'zh-Hant': '還有誰人敢來？', 'zh-Hans': '还有谁人敢来？' } },
+        { say: 'lu', style: 'shout', text: { en: 'Who else will face me?', 'zh-Hant': '仲有邊個夠膽過嚟？', 'zh-Hans': '还有谁人敢来？' } },
       ],
     },
     {
-      caption: { en: 'Then a voice like thunder from behind the lines.', 'zh-Hant': '正危急間，一將大叫而來——', 'zh-Hans': '正危急间，一将大叫而来——' },
+      caption: { en: 'Then a voice like thunder from behind the lines.', 'zh-Hant': '就喺呢個時候，有把好似打雷咁嘅聲音大叫——', 'zh-Hans': '正危急间，一将大叫而来——' },
       steps: [
         { hush: 'lu' },
         { draw: 'dust1', kind: 'dust', x: 140 },
@@ -53,7 +53,7 @@ export const THREE_HEROES_AGAINST_LU_BU: Story = {
           style: 'shout',
           text: {
             en: 'Stay, you slave of three fathers! Zhang Fei of Yan is here!',
-            'zh-Hant': '三姓家奴休走！燕人張飛在此！',
+            'zh-Hant': '三姓家奴咪走！燕人張飛喺度！',
             'zh-Hans': '三姓家奴休走！燕人张飞在此！',
           },
         },
@@ -62,7 +62,7 @@ export const THREE_HEROES_AGAINST_LU_BU: Story = {
     {
       caption: {
         en: 'They fight fifty bouts, and neither gives an inch.',
-        'zh-Hant': '呂布便戰張飛。連鬥五十餘合，不分勝負。',
+        'zh-Hant': '係張飛呀！佢同呂布打呀打，打咗五十幾個回合，都分唔到邊個贏。',
         'zh-Hans': '吕布便战张飞。连斗五十余合，不分胜负。',
       },
       steps: [
@@ -85,7 +85,7 @@ export const THREE_HEROES_AGAINST_LU_BU: Story = {
     {
       caption: {
         en: 'Guan Yu spurs his horse and swings his eighty-two-pound glaive into the fight.',
-        'zh-Hant': '雲長見了，把馬一拍，舞八十二斤青龍偃月刀，來夾攻呂布。',
+        'zh-Hant': '二哥關羽一見，即刻拍馬衝過嚟，揮起佢八十二斤重嘅大刀，一齊幫手！',
         'zh-Hans': '云长见了，把马一拍，舞八十二斤青龙偃月刀，来夹攻吕布。',
       },
       steps: [
@@ -110,7 +110,7 @@ export const THREE_HEROES_AGAINST_LU_BU: Story = {
     {
       caption: {
         en: 'Thirty more bouts, and still Lü Bu stands. Liu Bei draws his twin swords and rides in.',
-        'zh-Hant': '戰到三十合，戰不倒呂布。劉玄德掣雙股劍，驟黃鬃馬，刺斜裏也來助戰。',
+        'zh-Hant': '兩個打一個，打咗三十個回合，都仲未打得低呂布。大哥劉備攞起佢兩把劍，都衝埋去喇！',
         'zh-Hans': '战到三十合，战不倒吕布。刘玄德掣双股剑，骤黄鬃马，刺斜里也来助战。',
       },
       steps: [
@@ -126,7 +126,7 @@ export const THREE_HEROES_AGAINST_LU_BU: Story = {
     {
       caption: {
         en: 'The three circle him like a spinning lantern. All eight armies stop to stare.',
-        'zh-Hant': '這三個圍住呂布，轉燈兒般廝殺。八路人馬，都看得呆了。',
+        'zh-Hant': '三兄弟圍住呂布，好似走馬燈咁轉呀轉呀轉，其他將軍睇到眼都唔眨。',
         'zh-Hans': '这三个围住吕布，转灯儿般厮杀。八路人马，都看得呆了。',
       },
       steps: [
@@ -154,7 +154,7 @@ export const THREE_HEROES_AGAINST_LU_BU: Story = {
     {
       caption: {
         en: 'Hard pressed, Lü Bu feints at Liu Bei’s face; Liu Bei ducks, and Lü Bu breaks away, back to the pass.',
-        'zh-Hant': '呂布架隔遮攔不定，看著玄德面上，虛刺一戟，玄德急閃。呂布蕩開陣角，倒拖畫戟，飛馬便回。',
+        'zh-Hant': '呂布頂唔順喇！佢扮咗一下要刺劉備，劉備一閃，呂布就趁機調轉馬頭，走返入關。',
         'zh-Hans': '吕布架隔遮拦不定，看着玄德面上，虚刺一戟，玄德急闪。吕布荡开阵角，倒拖画戟，飞马便回。',
       },
       steps: [
@@ -173,7 +173,7 @@ export const THREE_HEROES_AGAINST_LU_BU: Story = {
     {
       caption: {
         en: 'The three give chase to the very gate, but stones and arrows rain down, and they turn back. End of the fifth chapter.',
-        'zh-Hant': '三個那裏肯捨，拍馬趕來。關上矢石如雨，不能進而回。——第五回完',
+        'zh-Hant': '三兄弟追到關門口，上面啲箭好似落雨咁射落嚟，唯有返轉頭。不過大家都知道，呢三兄弟真係好犀利！今日個故事講到呢度，下次再講啦。',
         'zh-Hans': '三个那里肯舍，拍马赶来。关上矢石如雨，不能进而回。——第五回完',
       },
       steps: [

@@ -47,7 +47,10 @@
         </div>
         <div class="flex flex-wrap gap-2" role="group" data-i18n-label="pickStory" aria-label="Story" data-story-pick></div>
         <div data-story-play>
+          <!-- Told like a book: the words go under the picture, so long lines never cover it. -->
+          <div class="sk-book sk-page" data-story-page>
           <div data-stage></div>
+          <p class="sk-page-text" data-story-text></p>
           <div class="sk-stage-bar">
             <div class="flex gap-2">
               <button class="sk-btn sk-btn-sm" type="button" data-prev data-i18n="back">Back</button>
@@ -55,6 +58,7 @@
             </div>
             <span class="sk-stage-count" data-count>1 / 8</span>
             <button class="sk-btn sk-btn-primary sk-btn-sm" type="button" data-next data-i18n="next">Next</button>
+          </div>
           </div>
           <div class="mt-3 flex flex-wrap items-center gap-4" data-sound-controls>
             <label class="sk-field-row"><input type="checkbox" class="sk-switch" data-autoplay /><span data-i18n="autoplay">Autoplay</span></label>

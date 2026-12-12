@@ -11,7 +11,16 @@ The series lives in `stories/sango`: `cast.ts` holds every character's name, cou
 and costume; `index.ts` lists the books in story order. To write a book that is on the shelf as
 coming soon, add `NN-name.ts` next to the others, take characters from `CAST`, and set `story` on
 its entry in `BOOKS`. Each beat is one page: its caption is the page's text, so every beat that
-turns the story should have one. It then shows in `demo/sango.html` with no other change. It is data only: beats, and in each
+turns the story should have one. It then shows in `demo/sango.html` with no other change.
+
+How the books are told:
+
+- **繁中** is spoken Cantonese, the way a Hong Kong parent tells a story at bedtime: short
+  sentences, everyday words (嘅、咗、喺、佢哋), a few asides to the child (你睇吓……). Keep the
+  novel's most famous lines as they are in a speech bubble, then explain them plainly on the page.
+  Read it aloud with Read aloud on: it should sound natural in Cantonese.
+- **简中** follows the novel closely, in written Chinese.
+- **English** is a plain retelling for young readers. It is data only: beats, and in each
 beat the steps to run, where an array step runs its actions together.
 
 - Write every caption and line for `en`, `zh-Hant` and `zh-Hans`.

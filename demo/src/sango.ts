@@ -96,7 +96,8 @@ const page = $('[data-page]');
 
 // A sound book: autoplay turns the pages, and a voice reads each page and every line aloud
 // (Cantonese for 繁中, Mandarin for 简中, where the device has those voices).
-const voice = speechVoice();
+// A little slower than normal speech: these are read to children.
+const voice = speechVoice({ rate: 0.88 });
 const autoplayBox = $<HTMLInputElement>('[data-autoplay]');
 const soundBox = $<HTMLInputElement>('[data-sound]');
 autoplayBox.checked = localStorage.getItem('stickmanui-autoplay') === '1';

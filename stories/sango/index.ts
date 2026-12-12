@@ -39,7 +39,7 @@ export const BOOKS: Book[] = [
     title: { en: 'The Oath of the Peach Garden', 'zh-Hant': '桃園結義', 'zh-Hans': '桃园结义' },
     blurb: {
       en: 'Three strangers meet over a recruiting notice and swear to be brothers.',
-      'zh-Hant': '一張榜文，三個陌生人，結為異姓兄弟。',
+      'zh-Hant': '一張告示，三個唔識嘅人，變咗三兄弟。',
       'zh-Hans': '一张榜文，三个陌生人，结为异姓兄弟。',
     },
     cover: ['guan', 'liu', 'zhang'],
@@ -51,7 +51,7 @@ export const BOOKS: Book[] = [
     title: { en: 'Three Heroes Against Lü Bu', 'zh-Hant': '三英戰呂布', 'zh-Hans': '三英战吕布' },
     blurb: {
       en: 'At Hulao Pass, the brothers take on the fiercest warrior alive, together.',
-      'zh-Hant': '虎牢關前，三兄弟合戰天下第一猛將。',
+      'zh-Hant': '虎牢關前面，三兄弟一齊大戰全世界最勁嘅呂布。',
       'zh-Hans': '虎牢关前，三兄弟合战天下第一猛将。',
     },
     cover: ['zhang', 'lu', 'guan'],
