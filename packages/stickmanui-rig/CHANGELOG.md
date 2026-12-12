@@ -25,6 +25,8 @@
 - Props `cottage` (a thatched hut with an open front), `snow` (a scatter of flakes) and `map` (a map on
   a stand, cut three ways).
 - Story `enter` takes `scale`, for children and other small figures.
+- Prop `bamboo`: three jointed stalks with sprays of leaves. `snow` falls when set flowing; still,
+  it sits where it always did.
 
 ## 0.6.0
 
