@@ -27,6 +27,9 @@
 - Story `enter` takes `scale`, for children and other small figures.
 - Hat `bun` (hair gathered low with a hairpin) and gear `baby` (a swaddled infant held in the arm).
 - Props `well` and `baby` (a swaddled baby set down).
+- Reader's words: `splitPages(text, pages)` shares a pasted text out over a book's pages, whole
+  stanzas together when there are enough; `liveText(get)` is `Text` read each time it is shown, for
+  a story written before its words are known.
 - Prop `bamboo`: three jointed stalks with sprays of leaves. `snow` falls when set flowing; still,
   it sits where it always did.
 

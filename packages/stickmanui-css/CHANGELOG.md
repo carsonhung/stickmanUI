@@ -1,5 +1,14 @@
 # stickmanui-css changelog
 
+## Unreleased
+
+- Verse (`.sk-verse` in a stage's layer): lines of a poem written on the picture, top to bottom and
+  right to left (`data-side="left"`, `.is-across` for horizontal), each character fading in; set a
+  little larger inside a book's `.sk-page`.
+- `.sk-stage-bare`: a stage with no frame or paper, for a scene set into a cover (`.sk-cover-art`
+  sizes one) or a card.
+- `.sk-textarea-hand`: a textarea in the handwriting face on wider rules, for writing out a poem.
+
 ## 0.2.0
 
 - Animated books (`components/book.css`): `.sk-shelf` of `.sk-spine` volumes (`.is-soon` for ones

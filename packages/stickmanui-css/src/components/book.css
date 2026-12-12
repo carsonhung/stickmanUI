@@ -95,6 +95,16 @@
     border-bottom: 0;
   }
 
+  /* Verse written on a page's picture reads at the size of the book, a little above the caption. */
+  .sk-page .sk-stage-layer > .sk-verse {
+    font-size: clamp(0.875rem, 3cqi, 1.75rem);
+  }
+
+  /* A cover drawn as a small scene on a bare stage. */
+  .sk-cover-art {
+    width: min(22rem, 80vw);
+  }
+
   .sk-page-text {
     min-height: 3.6em;
     margin: 0.75rem 0.25rem;

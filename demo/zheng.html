@@ -24,7 +24,7 @@
 
       <article class="sk-book" data-book>
         <div class="sk-cover" data-cover>
-          <span class="flex justify-center" data-cover-figure></span>
+          <div class="sk-stage-bare sk-cover-art" data-cover-figure></div>
           <h1 class="sk-display m-0" data-title></h1>
           <p class="sk-hint m-0" data-author></p>
           <p class="m-0 max-w-md" data-blurb></p>
@@ -32,7 +32,7 @@
           <p class="sk-hint m-0 max-w-md" data-t="soundHint"></p>
         </div>
 
-        <div class="sk-page zheng-page" data-page hidden>
+        <div class="sk-page" data-page hidden>
           <div data-stage></div>
           <p class="sk-page-text" data-text></p>
           <div class="sk-stage-bar">
@@ -53,7 +53,7 @@
       <section class="flex flex-col gap-3" aria-labelledby="poem-h">
         <h2 class="sk-title m-0" id="poem-h" data-t="poemTitle">The poem</h2>
         <p class="sk-hint m-0 max-w-2xl" data-t="poemHint"></p>
-        <textarea class="sk-textarea zheng-poem" rows="12" lang="zh-Hant" data-poem aria-labelledby="poem-h"></textarea>
+        <textarea class="sk-textarea sk-textarea-hand" rows="12" lang="zh-Hant" data-poem aria-labelledby="poem-h"></textarea>
         <div class="flex flex-wrap items-center gap-3">
           <button class="sk-btn sk-btn-primary sk-btn-sm" type="button" data-poem-use data-t="poemUse">Use this text</button>
           <button class="sk-btn sk-btn-sm" type="button" data-poem-clear data-t="poemClear">Clear</button>

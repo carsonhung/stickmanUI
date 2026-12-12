@@ -4,7 +4,7 @@
 // pastes the poem in on the page (the demo keeps it only in their own browser), or calls
 // `setPoem()`. Until then each page shows a placeholder for its stanza, so the pages can be laid
 // out and timed first.
-import type { Text } from 'stickmanui-rig';
+import { liveText, splitPages, type Text } from 'stickmanui-rig';
 
 /** Pages in the book: one for each of the poem's ten stanzas. */
 export const PAGES = 10;
@@ -13,29 +13,12 @@ export const PAGES = 10;
 let pages: string[][] | null = null;
 
 /**
- * Use `text` as the poem. Stanzas are separated by blank lines: with at least one stanza a page,
- * whole stanzas are kept together on the pages, in order (the poem's ten stanzas land one to a
- * page); otherwise the lines are shared out evenly. Empty text goes back to the placeholders.
- * Returns how many lines it found.
+ * Use `text` as the poem: its ten stanzas land one to a page (see `splitPages()`). Empty text goes
+ * back to the placeholders. Returns how many lines it found.
  */
 export function setPoem(text: string): number {
-  const stanzas = text
-    .replace(/\r/g, '')
-    .split(/\n\s*\n/)
-    .map((s) => s.split('\n').map((l) => l.trim()).filter(Boolean))
-    .filter((s) => s.length);
-  const lines = stanzas.flat();
-  if (!lines.length) {
-    pages = null;
-    return 0;
-  }
-  pages = Array.from({ length: PAGES }, () => [] as string[]);
-  if (stanzas.length >= PAGES) {
-    stanzas.forEach((s, i) => pages![Math.floor((i * PAGES) / stanzas.length)].push(...s));
-  } else {
-    lines.forEach((l, i) => pages![Math.floor((i * PAGES) / lines.length)].push(l));
-  }
-  return lines.length;
+  pages = splitPages(text, PAGES);
+  return pages ? pages.flat().length : 0;
 }
 
 const CN = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
@@ -53,8 +36,4 @@ function text(p: number, half: 0 | 1): string {
  * Verse for a page, read when the page plays, so a poem pasted in later shows at once. The poem is
  * shown as written in every language; English readers get the caption below the picture.
  */
-export function verse(p: number, half: 0 | 1): Text {
-  const t = {} as Record<'zh-Hant' | 'zh-Hans' | 'en', string>;
-  for (const k of ['zh-Hant', 'zh-Hans', 'en'] as const) Object.defineProperty(t, k, { get: () => text(p, half), enumerable: true });
-  return t;
-}
+export const verse = (p: number, half: 0 | 1): Text => liveText(() => text(p, half));
