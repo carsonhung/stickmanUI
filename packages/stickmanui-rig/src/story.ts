@@ -6,6 +6,7 @@ import type { Costume } from './costume.js';
 import type { PropKind } from './props.js';
 import type { Face, Facing } from './skeleton.js';
 import { Stage, type BubbleStyle, type StageOptions, type Tone } from './stage.js';
+import type { Mood, Music } from './music.js';
 import { readingTime, type Voice } from './voice.js';
 
 /** Words in one language, or a table of them by locale (first entry is the fallback). */
@@ -37,6 +38,8 @@ export type Step = Action | Action[];
 
 export interface Beat {
   caption?: Text;
+  /** Background music from this page on, until a later page names another (see `musicBox()`). */
+  mood?: Mood | 'silence';
   steps: Step[];
 }
 
@@ -137,6 +140,8 @@ export interface PlayerOptions {
   onEnd?: () => void;
   /** Reads captions and speech bubbles aloud (see `speechVoice()`). */
   voice?: Voice;
+  /** Plays each page's mood, and dips under the voice (see `musicBox()`). */
+  music?: Music;
   /** Turn to the next beat by itself once a beat has played and been read. */
   autoplay?: boolean;
   /** Pause between beats under autoplay, in ms (default 900). With no voice, reading time is added. */
@@ -150,9 +155,11 @@ export class StoryPlayer {
   private waiting = 0;
   private autoOn: boolean;
   voice: Voice | undefined;
+  private musicBox: Music | undefined;
 
   constructor(readonly stage: Stage, readonly story: Story, private o: PlayerOptions = {}) {
     this.voice = o.voice;
+    this.musicBox = o.music;
     this.autoOn = !!o.autoplay;
   }
 
@@ -186,6 +193,43 @@ export class StoryPlayer {
     return this.story.beats.length;
   }
 
+  /** Background music: setting it plays the mood of the page on screen. */
+  get music() {
+    return this.musicBox;
+  }
+
+  set music(m: Music | undefined) {
+    this.musicBox = m;
+    if (this.index >= 0) this.playMood();
+  }
+
+  /** The mood in force on the page on screen: the last one named at or before it. */
+  moodAt(i: number): Mood | null {
+    for (let b = i; b >= 0; b -= 1) {
+      const m = this.story.beats[b]?.mood;
+      if (m) return m === 'silence' ? null : m;
+    }
+    return null;
+  }
+
+  private playMood() {
+    this.musicBox?.mood(this.moodAt(this.index));
+  }
+
+  /** The voice, with the music dipping under every line it says. */
+  private get speaker(): Voice | undefined {
+    const v = this.voice;
+    const m = this.musicBox;
+    if (!v || !m) return v;
+    return {
+      speak: (text, o) => {
+        m.duck(true);
+        return v.speak(text, o).finally(() => m.duck(false));
+      },
+      stop: () => v.stop(),
+    };
+  }
+
   private get lang() {
     return this.o.lang?.() ?? 'en';
   }
@@ -197,7 +241,7 @@ export class StoryPlayer {
     const caption = pick(beat.caption, this.lang);
     this.stage.caption(caption || null);
     // The narrator reads the caption while the picture starts to move; lines queue after it.
-    const voice = this.stage.instant ? undefined : this.voice;
+    const voice = this.stage.instant ? undefined : this.speaker;
     const narration = voice && caption && !this.stage.reduced ? voice.speak(caption, { lang: this.lang }) : Promise.resolve();
     for (const step of beat.steps) {
       if (token !== this.token) return;
@@ -218,6 +262,7 @@ export class StoryPlayer {
     this.stage.instant = !animate;
     if (token !== this.token) return;
     this.index = target;
+    this.playMood();
     this.playing = true;
     this.o.onBeat?.(target, this.total);
     await this.runBeat(target, token);
@@ -244,7 +289,7 @@ export class StoryPlayer {
   }
 
   /** Stop playing: any beat still running stops after its current step. Call before handing the
-   * stage to another player. */
+   * stage to another player. Music keeps playing: call `music.mood(null)` to fade it. */
   stop() {
     this.token += 1;
     this.playing = false;

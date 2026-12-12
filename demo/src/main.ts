@@ -1,4 +1,4 @@
-import { type Story, speechVoice, CLIPS, figureSVG, injectBoil, mountFigure, pick, renderComic, Stage, StoryPlayer, type ClipName, type Costume, type Face, type Facing, type PropKind } from 'stickmanui-rig';
+import { type Story, musicBox, speechVoice, CLIPS, figureSVG, injectBoil, mountFigure, pick, renderComic, Stage, StoryPlayer, type ClipName, type Costume, type Face, type Facing, type PropKind } from 'stickmanui-rig';
 import { TEXT, type Locale } from './i18n';
 import { mountPoseEditor } from './pose-editor';
 import { THE_GAP } from './story-data';
@@ -80,6 +80,18 @@ const makePlayer = (s: Story) => new StoryPlayer(stage, s, {
 });
 let player = makePlayer(story);
 autoplayBox.addEventListener('change', () => (player.autoplay = autoplayBox.checked));
+// Background music follows the story's moods (桃園結義 has them; The Gap plays none).
+const music = musicBox();
+const musicSwitch = $<HTMLInputElement>('[data-music]');
+musicSwitch.addEventListener('change', () => {
+  if (musicSwitch.checked) {
+    music.start();
+    player.music = music;
+  } else {
+    music.mood(null);
+    player.music = undefined;
+  }
+});
 soundBox.addEventListener('change', () => {
   player.voice = soundBox.checked ? voice : undefined;
   if (!soundBox.checked) voice.stop();
@@ -99,6 +111,9 @@ pickHost.querySelectorAll<HTMLButtonElement>('button').forEach((b) =>
     $('[data-story-title]').textContent = pick(story.title, lang);
     player.stop();
     player = makePlayer(story);
+    // The new story plays its own moods; one with none lets the music fade.
+    if (musicSwitch.checked) player.music = music;
+    else music.mood(null);
     void player.goto(0);
     if (!comicHost.hidden) void renderComic(story, comicHost, lang, { cols: 2 });
   }),

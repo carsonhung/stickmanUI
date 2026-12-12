@@ -23,6 +23,7 @@ export const THREE_VISITS_TO_THE_COTTAGE: Story = {
   stage: { width: 800, height: 340, groundY: 300 },
   beats: [
     {
+      mood: 'calm',
       caption: {
         en: 'Liu Bei hears of a wise man living in the hills of Longzhong: the Sleeping Dragon, Zhuge Liang. The three brothers set out to find him.',
         'zh-Hant': '劉備聽人講，隆中嘅山入面，住咗個好聰明好聰明嘅人，個個都叫佢「臥龍先生」，佢個名叫諸葛亮。劉備好想請佢幫手，就帶埋兩個弟弟，行咗好遠好遠嘅路去搵佢。',
@@ -56,6 +57,7 @@ export const THREE_VISITS_TO_THE_COTTAGE: Story = {
       ],
     },
     {
+      mood: 'sad',
       caption: {
         en: 'Days later, in heavy snow, they come again. Again he is out.',
         'zh-Hant': '過咗幾日，落緊好大好大嘅雪，劉備又去第二次。啲雪落到成地白晒，點知諸葛亮又唔喺屋企。張飛凍到騰騰震，發晒脾氣。',
@@ -83,6 +85,7 @@ export const THREE_VISITS_TO_THE_COTTAGE: Story = {
       ],
     },
     {
+      mood: 'calm',
       caption: {
         en: 'In spring they come a third time. This time he is home, asleep in his hall. Liu Bei will not let anyone wake him.',
         'zh-Hant': '到咗春天，劉備第三次去。今次諸葛亮終於喺屋企喇！不過佢喺草堂度瞓緊晏覺。劉備話：「唔好嘈醒佢，我喺度等。」佢就企喺門口，一直等、一直等。',
@@ -110,6 +113,7 @@ export const THREE_VISITS_TO_THE_COTTAGE: Story = {
       ],
     },
     {
+      mood: 'tense',
       caption: {
         en: 'Hours pass. Zhang Fei loses his temper, and Guan Yu holds him back.',
         'zh-Hant': '等咗好耐好耐，張飛終於忍唔住喇，話要去屋後面放火！好彩二哥關羽一手拉住佢。',
@@ -136,6 +140,7 @@ export const THREE_VISITS_TO_THE_COTTAGE: Story = {
       ],
     },
     {
+      mood: 'calm',
       caption: {
         en: 'At last Zhuge Liang wakes, and says a little poem to himself.',
         'zh-Hant': '終於，諸葛亮醒喇。佢伸個懶腰，自己吟咗首詩。意思即係話：「人生好似發夢咁，邊個最早醒呢？春天瞓得好舒服，窗外面嘅太陽慢慢行。」',
@@ -221,6 +226,7 @@ export const THREE_VISITS_TO_THE_COTTAGE: Story = {
       ],
     },
     {
+      mood: 'triumph',
       caption: {
         en: 'So the Sleeping Dragon leaves his cottage. From this day, Liu Bei has the wisest adviser of all. End of the thirty-eighth chapter.',
         'zh-Hant': '就係咁，臥龍先生行出咗佢間茅屋。由呢日開始，劉備身邊多咗個全世界最叻嘅軍師。你話，三次都唔放棄，係咪好有誠意呢？今日個故事講到呢度，下次再講啦。',

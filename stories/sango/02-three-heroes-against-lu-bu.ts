@@ -20,6 +20,7 @@ export const THREE_HEROES_AGAINST_LU_BU: Story = {
   stage: { width: 800, height: 340, groundY: 300 },
   beats: [
     {
+      mood: 'tense',
       caption: {
         en: 'Eighteen lords march against the tyrant Dong Zhuo. At Hulao Pass, Lü Bu rides out to meet them.',
         'zh-Hant': '過咗冇幾耐，有個好壞好壞嘅大官叫董卓，搞到成個國家亂晒。十八個將軍一齊去打佢，行到一個叫虎牢關嘅地方。關入面衝咗個好犀利嘅人出嚟，佢就係呂布！你睇吓佢頂帽，插住兩條好長好長嘅羽毛。',
@@ -43,6 +44,7 @@ export const THREE_HEROES_AGAINST_LU_BU: Story = {
       ],
     },
     {
+      mood: 'battle',
       caption: { en: 'Then a voice like thunder from behind the lines.', 'zh-Hant': '就喺呢個時候，有把好似打雷咁嘅聲音大叫——', 'zh-Hans': '正危急间，一将大叫而来——' },
       steps: [
         { hush: 'lu' },
@@ -171,6 +173,7 @@ export const THREE_HEROES_AGAINST_LU_BU: Story = {
       ],
     },
     {
+      mood: 'triumph',
       caption: {
         en: 'The three give chase to the very gate, but stones and arrows rain down, and they turn back. End of the fifth chapter.',
         'zh-Hant': '三兄弟追到關門口，上面啲箭好似落雨咁射落嚟，唯有返轉頭。不過大家都知道，呢三兄弟真係好犀利！今日個故事講到呢度，下次再講啦。',

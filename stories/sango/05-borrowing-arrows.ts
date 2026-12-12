@@ -51,6 +51,7 @@ export const BORROWING_ARROWS: Story = {
   stage: { width: 800, height: 440, groundY: 390 },
   beats: [
     {
+      mood: 'calm',
       caption: {
         en: 'Zhou Yu of Wu is jealous of clever Zhuge Liang, and sets him a trap: a hundred thousand arrows, in ten days.',
         'zh-Hant': '東吳有個大都督叫周瑜，佢好妒忌諸葛亮咁聰明，就諗咗個計仔整蠱佢：叫佢十日之內，整十萬枝箭出嚟！',
@@ -80,6 +81,7 @@ export const BORROWING_ARROWS: Story = {
       ],
     },
     {
+      mood: 'tense',
       caption: {
         en: 'Zhou Yu makes him sign a pledge: if the arrows are late, he will be punished. Lu Su can hardly believe it.',
         'zh-Hant': '周瑜暗暗好開心，即刻叫諸葛亮寫低張「軍令狀」，即係話：三日交唔到箭，就要受罰！魯肅喺隔籬聽到，嚇到眼都凸埋。',
@@ -96,6 +98,7 @@ export const BORROWING_ARROWS: Story = {
       ],
     },
     {
+      mood: 'calm',
       caption: {
         en: 'Afterwards Zhuge Liang asks Lu Su, quietly, for twenty boats lined with straw bundles, and thirty men in each. “Don’t tell Zhou Yu.”',
         'zh-Hant': '周瑜走咗之後，諸葛亮靜靜雞同魯肅講：「借我二十隻船，每隻船三十個兵，船邊綁滿一紮紮嘅禾草。千祈唔好話畀周都督知呀！」魯肅聽到一頭霧水，不過都幫咗佢。',
@@ -158,6 +161,7 @@ export const BORROWING_ARROWS: Story = {
       ],
     },
     {
+      mood: 'tense',
       caption: {
         en: 'On the third night a thick fog lies on the river. Zhuge Liang takes Lu Su aboard, and the boats sail north toward Cao Cao’s camp.',
         'zh-Hant': '到咗第三晚，江面起咗好大好大嘅霧，大到對面都睇唔見。諸葛亮拉埋魯肅上船，二十隻草船一隻跟一隻，向住北岸曹操嘅大營划過去。',
@@ -219,6 +223,7 @@ export const BORROWING_ARROWS: Story = {
       ],
     },
     {
+      mood: 'battle',
       caption: {
         en: 'In his camp, Cao Cao hears the drums but cannot see a thing. Afraid of a trap, he orders his archers to shoot into the fog.',
         'zh-Hant': '曹操聽到鼓聲，但係霧咁大，乜都睇唔到。佢驚有埋伏，唔敢派兵出去，就叫啲弓箭手亂咁射！一萬幾個人一齊射，啲箭好似落雨咁，全部插晒落啲禾草度。',
@@ -260,6 +265,7 @@ export const BORROWING_ARROWS: Story = {
       ],
     },
     {
+      mood: 'triumph',
       caption: {
         en: 'Zhuge Liang turns the boats so the other side fills too. At sunrise, the fog lifts, and the boats bristle with arrows. They sail home, and the men shout their thanks.',
         'zh-Hant': '諸葛亮叫啲船掉轉頭，等另外一邊都插滿箭。到天光，霧散咗，二十隻船插到好似箭豬咁！佢哋掉頭返去，仲叫埋啲兵大叫：「多謝丞相嘅箭！」曹操知道中計，激到跳腳。',

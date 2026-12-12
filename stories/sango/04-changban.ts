@@ -37,6 +37,7 @@ export const CHANGBAN: Story = {
   stage: { width: 800, height: 400, groundY: 350 },
   beats: [
     {
+      mood: 'tense',
       caption: {
         en: 'Cao Cao’s great army catches Liu Bei’s people at Changban. In the rout, Liu Bei’s wife and baby son are lost. Zhao Yun turns his horse and rides back to find them.',
         'zh-Hant': '曹操帶住好多好多兵，追劉備追到長坂坡。周圍亂晒，劉備嘅老婆同個BB仔阿斗都唔見咗！趙雲好緊張，即刻調轉馬頭，衝返入去搵佢哋。',
@@ -56,6 +57,7 @@ export const CHANGBAN: Story = {
       ],
     },
     {
+      mood: 'battle',
       caption: {
         en: 'Alone, he charges into the enemy and cuts his way through.',
         'zh-Hant': '趙雲一個人一匹馬，衝入敵人度。佢支槍揮呀揮，啲曹兵一個二個都攔佢唔住！',
@@ -80,6 +82,7 @@ export const CHANGBAN: Story = {
       ],
     },
     {
+      mood: 'sad',
       caption: {
         en: 'By a broken wall and an old well he finds Lady Mi, wounded, holding the baby, A Dou.',
         'zh-Hant': '終於，喺一道爛牆旁邊、一個舊井隔籬，趙雲搵到糜夫人。佢受咗傷，郁唔到，手入面仲攬實個BB仔阿斗。',
@@ -161,6 +164,7 @@ export const CHANGBAN: Story = {
       ],
     },
     {
+      mood: 'battle',
       caption: {
         en: 'With A Dou held tight, he rides out through the whole army, seven times in and seven times out. Watching from a hill, Cao Cao orders: no arrows, take him alive.',
         'zh-Hant': '趙雲將阿斗綁喺心口，再跳上馬，喺曹操幾十萬大軍度殺出殺入，七進七出！曹操企喺山上面睇到呆咗，話：「好一員猛將！要捉生嘅，唔准放箭！」咁就幫咗趙雲一個大忙。',
@@ -202,6 +206,7 @@ export const CHANGBAN: Story = {
       ],
     },
     {
+      mood: 'tense',
       caption: {
         en: 'He breaks free and races for the Changban bridge, where Zhang Fei waits alone. Zhang Fei’s riders drag branches in the woods behind him, so the dust looks like a hidden army.',
         'zh-Hant': '趙雲終於衝咗出嚟，一路跑到長坂橋。橋頭企住一個人，係張飛！佢叫手下喺後面樹林拖住啲樹枝走嚟走去，整到塵土飛揚，好似埋伏咗好多兵噉。',
@@ -231,6 +236,7 @@ export const CHANGBAN: Story = {
       ],
     },
     {
+      mood: 'battle',
       caption: {
         en: 'Cao Cao’s army comes up to the bridge. Zhang Fei roars like thunder, and they turn and run.',
         'zh-Hant': '曹操啲兵追到橋頭，見到張飛一個人企喺度，又見到後面塵土飛揚，個個都唔敢過嚟。張飛大叫一聲，好似打雷咁，嚇到佢哋掉頭就走！',
@@ -261,6 +267,7 @@ export const CHANGBAN: Story = {
       ],
     },
     {
+      mood: 'calm',
       caption: {
         en: 'Zhao Yun reaches Liu Bei and hands him his son. Liu Bei sets the baby down: for this child, he says, I nearly lost a great general. Zhao Yun weeps. End of the forty-second chapter.',
         'zh-Hant': '趙雲終於見到劉備，將阿斗交返畀佢。點知劉備將個BB放低喺地下，話：「為咗呢個細路，差啲冇咗我一員大將！」劉備唔係唔錫個仔，佢係想話畀趙雲知，佢有幾咁緊張呢個好兄弟。趙雲聽完，感動到喊。今日個故事講到呢度，下次再講啦。',

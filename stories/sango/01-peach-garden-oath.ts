@@ -10,6 +10,7 @@ export const PEACH_GARDEN_OATH: Story = {
   stage: { width: 800, height: 340, groundY: 300 },
   beats: [
     {
+      mood: 'sad',
       caption: {
         en: 'The end of the Han. Rebels rise; Zhuo county posts a call for volunteers.',
         'zh-Hant': '好耐好耐以前，有個好大嘅國家叫漢朝。嗰陣周圍都有壞人搞事，大家都好驚。有一日，城門口貼咗張大告示：「招兵呀！想保護大家嘅，快啲嚟報名！」有個叔叔叫劉備，睇完之後，就好大聲噉嘆咗一啖氣。',
@@ -24,6 +25,7 @@ export const PEACH_GARDEN_OATH: Story = {
       ],
     },
     {
+      mood: 'calm',
       caption: { en: 'A voice booms behind him.', 'zh-Hant': '點知佢背後，突然有把好大好大嘅聲——', 'zh-Hans': '随后一人厉声言曰——' },
       steps: [
         { hush: 'liu' },
@@ -162,6 +164,7 @@ export const PEACH_GARDEN_OATH: Story = {
       ],
     },
     {
+      mood: 'triumph',
       caption: {
         en: 'They burn incense, kneel twice, and swear.',
         'zh-Hant': '三個人一齊跪低，點起香，講咗一句好重要嘅說話——',

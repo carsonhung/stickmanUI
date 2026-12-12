@@ -97,6 +97,12 @@ take to read. Speech comes from the device (Cantonese for 繁中, Mandarin for �
 has recorded narration, which plugs in through the same `Voice` interface. Both are off until the
 reader turns them on, and speech only starts after a click.
 
+**Music.** Each page can name a mood (calm, tense, battle, sad, triumph) and the music follows it,
+changing at the next bar. It is made in the browser as it plays, from plucked strings, war drums and
+a gong in pentatonic modes, so there are no files and it never loops. It sits under the narration
+and dips further while a line is read. Off until the reader turns it on; the cover is silent, and
+the end page lets the last mood ring on.
+
 **Riding.** A horse is a costume piece, not a prop: the rider sits astride and any clip plays from
 the waist up, and the horse gallops only while its rider moves.
 

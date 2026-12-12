@@ -1,6 +1,6 @@
 // 三國演義 as a series of animated books: a shelf of volumes, then each book read page by page.
 // A page is one beat of the book's story: the picture animates, the words sit underneath.
-import { figureSVG, pick, renderComic, speechVoice, Stage, StoryPlayer, type ClipName } from 'stickmanui-rig';
+import { figureSVG, musicBox, pick, renderComic, speechVoice, Stage, StoryPlayer, type ClipName } from 'stickmanui-rig';
 import { BOOKS, CAST, SERIES, type Book, type CastId, type Character } from '../../stories/sango';
 
 type Locale = 'en' | 'zh-Hant' | 'zh-Hans';
@@ -12,21 +12,21 @@ const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = doc
 const TEXT: Record<Locale, Record<string, string>> = {
   en: {
     kit: '← stickmanUI', shelf: 'The books', cast: 'Who’s who', castHint: 'Everyone is one pen: tell them apart by hat, beard and what they carry.',
-    autoplay: 'Autoplay', sound: 'Read aloud', toShelf: '← All books', read: 'Read', allPages: 'All pages', open: 'Open the book', prevPage: 'Back', nextPage: 'Turn the page', lastPage: 'Close the book',
+    autoplay: 'Autoplay', sound: 'Read aloud', music: 'Music', toShelf: '← All books', read: 'Read', allPages: 'All pages', open: 'Open the book', prevPage: 'Back', nextPage: 'Turn the page', lastPage: 'Close the book',
     theEnd: 'The end', again: 'Read again', nextBook: 'Next: {t}', soon: 'Coming soon', readBook: 'Read', book: 'Book {n}',
     chapter: 'Chapter {a}', chapters: 'Chapters {a}–{b}', pageOf: 'Page {i} of {n}', endNote: 'Book {n} of {total}. More are on the shelf, being drawn.',
     hint: 'Click the picture, press Space or → to turn the page. ← goes back.', courtesy: 'also called {s}',
   },
   'zh-Hant': {
     kit: '← stickmanUI', shelf: '書架', cast: '人物', castHint: '人人都係一枝筆畫出嚟：睇頂帽、把鬚同手上拎住乜嘢就分得出。',
-    autoplay: '自動揭頁', sound: '讀出嚟', toShelf: '← 返書架', read: '睇書', allPages: '全部頁', open: '打開本書', prevPage: '上一頁', nextPage: '揭頁', lastPage: '合埋本書',
+    autoplay: '自動揭頁', sound: '讀出嚟', music: '配樂', toShelf: '← 返書架', read: '睇書', allPages: '全部頁', open: '打開本書', prevPage: '上一頁', nextPage: '揭頁', lastPage: '合埋本書',
     theEnd: '完', again: '再睇一次', nextBook: '下一本：{t}', soon: '即將出版', readBook: '睇', book: '第{n}冊',
     chapter: '第{a}回', chapters: '第{a}至{b}回', pageOf: '第{i}頁，共{n}頁', endNote: '全套第{n}冊，共{total}冊。其餘幾本仲畫緊。',
     hint: '撳幅畫、空白鍵或者 → 揭頁，← 返轉頭。', courtesy: '字{s}',
   },
   'zh-Hans': {
     kit: '← stickmanUI', shelf: '书架', cast: '人物', castHint: '人人都是一支笔画出来的：看帽子、胡子和手上拿着什么就能分辨。',
-    autoplay: '自动翻页', sound: '朗读', toShelf: '← 回书架', read: '阅读', allPages: '全部页面', open: '打开这本书', prevPage: '上一页', nextPage: '翻页', lastPage: '合上书',
+    autoplay: '自动翻页', sound: '朗读', music: '配乐', toShelf: '← 回书架', read: '阅读', allPages: '全部页面', open: '打开这本书', prevPage: '上一页', nextPage: '翻页', lastPage: '合上书',
     theEnd: '完', again: '再读一遍', nextBook: '下一本：{t}', soon: '即将出版', readBook: '阅读', book: '第{n}册',
     chapter: '第{a}回', chapters: '第{a}至{b}回', pageOf: '第{i}页，共{n}页', endNote: '全套第{n}册，共{total}册。其余几本正在绘制中。',
     hint: '点击画面、按空格键或 → 翻页，← 返回。', courtesy: '字{s}',
@@ -114,9 +114,36 @@ soundBox.addEventListener('change', () => {
   else if (!page.hidden && player.index >= 0) void player.goto(player.index);
 });
 
+// Music made as it plays, following each page's mood (calm, tense, battle, sad, triumph). The switch
+// is remembered, but browsers only start sound from a click, so it begins on the reader's next one.
+const music = musicBox();
+const musicBox_ = $<HTMLInputElement>('[data-music]');
+musicBox_.checked = localStorage.getItem('stickmanui-music') === '1';
+let musicReady = false;
+const startMusic = () => {
+  if (!musicBox_.checked || musicReady) return;
+  music.start();
+  musicReady = true;
+  if (player && !page.hidden) player.music = music;
+};
+document.addEventListener('pointerdown', startMusic);
+document.addEventListener('keydown', startMusic);
+musicBox_.addEventListener('change', () => {
+  localStorage.setItem('stickmanui-music', musicBox_.checked ? '1' : '0');
+  if (musicBox_.checked) {
+    startMusic();
+    if (player && !page.hidden) player.music = music;
+  } else {
+    music.mood(null);
+    if (player) player.music = undefined;
+  }
+});
+
 type Part = 'cover' | 'page' | 'end';
 function show(part: Part) {
   if (part !== 'page') voice.stop();
+  // The cover is quiet; a page plays its mood; the end page lets the last one ring on.
+  if (part === 'cover') music.mood(null);
   $('[data-cover]').hidden = part !== 'cover';
   page.hidden = part !== 'page';
   $('[data-end]').hidden = part !== 'end';
@@ -173,8 +200,12 @@ const turn = () => {
   }
   void player.next();
 };
+const withMusic = () => {
+  if (player && musicReady && musicBox_.checked) player.music = music;
+};
 $('[data-open]').addEventListener('click', () => {
   show('page');
+  withMusic();
   void player?.goto(0);
 });
 $('[data-next]').addEventListener('click', turn);
@@ -182,6 +213,7 @@ stageHost.addEventListener('click', turn);
 $('[data-prev]').addEventListener('click', () => void player?.prev());
 $('[data-again]').addEventListener('click', () => {
   show('page');
+  withMusic();
   void player?.goto(0);
 });
 $('[data-next-book]').addEventListener('click', () => {
@@ -221,6 +253,7 @@ function route() {
   if (b) openBook(b);
   else {
     player?.stop();
+    music.mood(null);
     book = null;
   }
   window.scrollTo({ top: 0 });

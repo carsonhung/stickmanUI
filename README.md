@@ -63,6 +63,16 @@ const player = new StoryPlayer(stage, story, { lang: () => 'zh-Hant', voice: spe
 player.goto(0); // reads each caption and line aloud (Cantonese here), turning the page when done
 ```
 
+Add background music, made in the browser as it plays: give pages a `mood` (`calm`, `tense`,
+`battle`, `sad` or `triumph`) and the player a music box, started from a click.
+
+```ts
+import { musicBox } from 'stickmanui-rig';
+
+const music = musicBox();
+button.onclick = () => { music.start(); player.music = music; };
+```
+
 ## Commands
 
 ```powershell

@@ -32,6 +32,10 @@
   a story written before its words are known.
 - Prop `bamboo`: three jointed stalks with sprays of leaves. `snow` falls when set flowing; still,
   it sits where it always did.
+- Background music: `musicBox()` makes music in the browser as it plays (plucked strings, war
+  drums and a gong in pentatonic modes, written a bar at a time so it never loops) in five moods:
+  `calm`, `tense`, `battle`, `sad` and `triumph`. A beat names its `mood` (or `'silence'`), which
+  holds until a later beat names another; `StoryPlayer` takes `music` and dips it under the voice.
 - Gear `bow`. Props `boat` (a war boat lined with straw bundles), `arrow` (one in flight, for `throw`),
   `arrows` (`n` arrows stuck fast in straw), `drum` and `tent`.
 
