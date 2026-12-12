@@ -27,6 +27,8 @@
 - Story `enter` takes `scale`, for children and other small figures.
 - Hat `bun` (hair gathered low with a hairpin) and gear `baby` (a swaddled infant held in the arm).
 - Props `well` and `baby` (a swaddled baby set down).
+- Prop `bamboo`: three jointed stalks with sprays of leaves. `snow` falls when set flowing; still,
+  it sits where it always did.
 
 ## 0.6.0
 
