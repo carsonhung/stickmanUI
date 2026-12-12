@@ -112,7 +112,7 @@ export function mountPoseEditor(host: HTMLElement, t: T) {
           </select>
         </div>
         <select class="sk-select pe-face" aria-label="Face" data-pe-face>
-          ${(['calm', 'happy', 'sad', 'surprised', 'angry', 'none'] as Face[]).map((f) => `<option value="${f}" data-i18n="face_${f}">${t(`face_${f}`)}</option>`).join('')}
+          ${(['calm', 'happy', 'sad', 'surprised', 'angry', 'sleepy', 'none'] as Face[]).map((f) => `<option value="${f}" data-i18n="face_${f}">${t(`face_${f}`)}</option>`).join('')}
         </select>
       </div>
       <div class="flex flex-wrap gap-2">

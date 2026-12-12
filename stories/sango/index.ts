@@ -1,6 +1,7 @@
 import type { Story } from 'stickmanui-rig';
 import { PEACH_GARDEN_OATH } from './01-peach-garden-oath';
 import { THREE_HEROES_AGAINST_LU_BU } from './02-three-heroes-against-lu-bu';
+import { THREE_VISITS_TO_THE_COTTAGE } from './03-three-visits-to-the-cottage';
 import type { CastId } from './cast';
 
 export { CAST, type CastId, type Character } from './cast';
@@ -63,10 +64,11 @@ export const BOOKS: Book[] = [
     title: { en: 'Three Visits to the Thatched Cottage', 'zh-Hant': '三顧茅廬', 'zh-Hans': '三顾茅庐' },
     blurb: {
       en: 'Liu Bei calls three times on a hermit in the hills: Zhuge Liang.',
-      'zh-Hant': '劉備三上隆中，請出臥龍諸葛亮。',
+      'zh-Hant': '劉備去咗三次隆中，終於請到臥龍先生諸葛亮。',
       'zh-Hans': '刘备三上隆中，请出卧龙诸葛亮。',
     },
     cover: ['liu', 'zhuge'],
+    story: THREE_VISITS_TO_THE_COTTAGE,
   },
   {
     n: 4,

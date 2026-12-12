@@ -21,6 +21,10 @@
   `{ seat: actor, at: prop }` seats a player at a zheng, whose `pluck` then moves the right hand to
   each string and flicks it off, and presses with the left for a bend.
 - `verse` takes several lines at once, separated by line breaks; an empty verse writes nothing.
+- Face `sleepy`: closed eyes and a small mouth, side-on and from the front.
+- Props `cottage` (a thatched hut with an open front), `snow` (a scatter of flakes) and `map` (a map on
+  a stand, cut three ways).
+- Story `enter` takes `scale`, for children and other small figures.
 
 ## 0.6.0
 

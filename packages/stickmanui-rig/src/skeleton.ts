@@ -189,7 +189,7 @@ function solveFront(pose: Pose): Joints {
   return { hip, neck, shoulder, head, elbowF, handF, elbowB, handB, kneeF, footF, kneeB, footB, gaze: { x: 0, y: 0 } };
 }
 
-export type Face = 'none' | 'calm' | 'happy' | 'sad' | 'surprised' | 'angry';
+export type Face = 'none' | 'calm' | 'happy' | 'sad' | 'surprised' | 'angry' | 'sleepy';
 
 const f = (n: number) => Math.round(n * 10) / 10;
 const pt = (p: Point) => `${f(p.x)} ${f(p.y)}`;
@@ -220,6 +220,10 @@ export function facePath(j: Joints, face: Face, facing: Facing = 1): string {
   const at = (a: number, b: number): Point => ({ x: c.x + g.x * a + d.x * b, y: c.y + g.y * a + d.y * b });
   const stroke = (a: number, b1: number, b2: number) => `M${pt(at(a, b1))}L${pt(at(a, b2))}`;
   const r = BONES.headR;
+  if (face === 'sleepy') {
+    const lid = (a: number) => `M${pt(at(a - 1.4, -1.6))}Q${pt(at(a, -0.6))} ${pt(at(a + 1.4, -1.6))}`;
+    return lid(r * 0.3) + lid(r * 0.7) + `M${pt(at(r * 0.5, 4))}L${pt(at(r * 0.62, 4))}`;
+  }
   const h = face === 'surprised' ? 2.4 : 1.5;
   let out = stroke(r * 0.3, -1.5 - h, -1.5 + h) + stroke(r * 0.7, -1.5 - h, -1.5 + h);
   if (face === 'angry') out += `M${pt(at(r * 0.15, -5.2))}L${pt(at(r * 0.85, -3.6))}`;
@@ -235,6 +239,10 @@ export function facePath(j: Joints, face: Face, facing: Facing = 1): string {
 /** The face looking straight out: eyes either side of the middle, the mouth under them. */
 function frontFace(c: Point, face: Face): string {
   const at = (x: number, y: number): Point => ({ x: c.x + x, y: c.y + y });
+  if (face === 'sleepy') {
+    const lid = (x: number) => `M${pt(at(x - 1.6, -1.8))}Q${pt(at(x, -0.6))} ${pt(at(x + 1.6, -1.8))}`;
+    return lid(-3) + lid(3) + `M${pt(at(-1, 4.4))}L${pt(at(1, 4.4))}`;
+  }
   const h = face === 'surprised' ? 2.2 : 1.4;
   let out = `M${pt(at(-3, -1.8 - h))}L${pt(at(-3, -1.8 + h))}M${pt(at(3, -1.8 - h))}L${pt(at(3, -1.8 + h))}`;
   if (face === 'angry') out += `M${pt(at(-5, -5.4))}L${pt(at(-1.2, -4))}M${pt(at(5, -5.4))}L${pt(at(1.2, -4))}`;

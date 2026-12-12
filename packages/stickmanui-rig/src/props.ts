@@ -105,6 +105,23 @@ export const PROPS = {
       'M-58 -100Q-44 -103 -38 -112L-22 -126L22 -126L38 -112Q44 -103 58 -100M-38 -112L38 -112'
     );
   },
+  // A thatched cottage (茅廬): a deep straw roof on four posts, an open front, a low step and a window.
+  cottage: () =>
+    'M-92 -96Q-50 -150 0 -158Q50 -150 92 -96Q60 -104 0 -104Q-60 -104 -92 -96Z' +
+    'M-60 -112L-52 -130M-30 -110L-24 -138M0 -110L0 -146M30 -110L24 -138M60 -112L52 -130' +
+    'M-74 -102L-74 0M74 -102L74 0M-30 -104L-30 0M30 -104L30 0' +
+    'M-74 -46L-30 -46M30 -46L74 -46M44 -84L64 -84L64 -62L44 -62ZM54 -84L54 -62' +
+    'M-40 0L-40 -8L40 -8L40 0',
+  // A few snowflakes; draw several, spread out and at different heights.
+  snow: () =>
+    [[-30, -150], [10, -120], [40, -170], [-10, -80], [26, -50], [-40, -40]]
+      .map(([x, y]) => `M${x - 4} ${y}L${x + 4} ${y}M${x - 2} ${y - 3.5}L${x + 2} ${y + 3.5}M${x + 2} ${y - 3.5}L${x - 2} ${y + 3.5}`)
+      .join(''),
+  // A map of the land on a stand, cut three ways: north, east of the river, and the west.
+  map: () =>
+    'M-36 0L-24 -40M36 0L24 -40M-46 -40L46 -40L46 -110L-46 -110Z' +
+    'M-40 -88Q-10 -80 8 -92Q22 -100 40 -96M4 -90Q0 -66 12 -46M-40 -60Q-22 -66 4 -70' +
+    'M-30 -100L-20 -100M18 -66L28 -66M-28 -50L-18 -50',
   // A puff of dust kicked up behind a runner or a horse.
   dust: () => 'M-14 0C-20 -6 -12 -14 -6 -10C-4 -18 8 -18 8 -10C14 -14 20 -6 14 0M-24 -4L-30 -4M-22 -12L-27 -15',
   speedlines: (o) => {

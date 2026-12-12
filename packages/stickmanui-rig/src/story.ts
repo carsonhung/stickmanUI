@@ -12,7 +12,7 @@ import { readingTime, type Voice } from './voice.js';
 export type Text = string | Record<string, string>;
 
 export type Action =
-  | { enter: string; name?: Text; x: number; from?: number; clip?: ClipName; tone?: Tone; face?: Face; facing?: Facing; costume?: Costume; z?: number }
+  | { enter: string; name?: Text; x: number; from?: number; clip?: ClipName; tone?: Tone; face?: Face; facing?: Facing; costume?: Costume; z?: number; scale?: number }
   | { exit: string; to?: number; clip?: ClipName }
   | { move: string; to: number; clip?: ClipName; speed?: number; then?: ClipName }
   | { play: string; clip: ClipName; speed?: number }
@@ -59,6 +59,7 @@ async function run(stage: Stage, a: Action, lang: string, voice?: Voice): Promis
       name: pick(a.name, lang) || a.enter,
       x: a.from ?? a.x,
       z: a.z,
+      scale: a.scale,
       tone: a.tone,
       face: a.face,
       facing: a.facing,

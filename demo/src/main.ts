@@ -160,7 +160,7 @@ clipsHost.addEventListener('click', (e) => {
   void fig.play(currentClip);
 });
 
-const faces: Face[] = ['calm', 'happy', 'sad', 'surprised', 'angry', 'none'];
+const faces: Face[] = ['calm', 'happy', 'sad', 'surprised', 'angry', 'sleepy', 'none'];
 const facesHost = $('[data-faces]');
 facesHost.innerHTML = faces
   .map((f) => `<button type="button" class="sk-chip" aria-pressed="${f === 'happy'}" data-face="${f}" data-i18n="face_${f}">${t(`face_${f}`)}</button>`)
@@ -214,7 +214,7 @@ $('[data-redraw]').addEventListener('click', async () => {
   void fig.play(currentClip);
 });
 
-const propKinds: PropKind[] = ['tree', 'peach', 'house', 'door', 'box', 'ball', 'chair', 'sign', 'altar', 'jar', 'cloud', 'sun'];
+const propKinds: PropKind[] = ['tree', 'peach', 'house', 'door', 'box', 'ball', 'chair', 'sign', 'altar', 'jar', 'cottage', 'map', 'cloud', 'sun'];
 const propSpots: Record<string, { x: number; z?: number; scale?: number }> = {
   tree: { x: 70 }, peach: { x: 400 }, altar: { x: 400 }, jar: { x: 330 }, house: { x: 400, scale: 0.9 }, door: { x: 370 }, box: { x: 330 }, ball: { x: 300 },
   chair: { x: 150 }, sign: { x: 420 }, cloud: { x: 120, z: 240 }, sun: { x: 410, z: 250, scale: 0.7 },
