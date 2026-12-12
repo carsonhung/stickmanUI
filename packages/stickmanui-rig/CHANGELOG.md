@@ -1,5 +1,12 @@
 # stickmanui-rig changelog
 
+## 0.2.0
+
+- `aim(pose, handle, target, facing)` moves one joint (`hip`, `neck`, `head`, `elbowF`, `handF`,
+  `elbowB`, `handB`, `kneeF`, `footF`, `kneeB`, `footB`) to a point and returns the pose that puts it
+  there. Hands and feet use two-bone IK and keep their elbow or knee bending the same way.
+- `swapSides(pose)` swaps the front and back limbs.
+
 ## 0.1.0
 
 - First release. `solve()`, `bodyParts()`, `bodyPath()` and `facePath()` turn a `Pose` (joint angles)

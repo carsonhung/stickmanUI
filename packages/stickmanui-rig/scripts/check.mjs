@@ -1,6 +1,6 @@
 // Pure-geometry checks on the built rig: proportions hold, feet touch the ground at rest, mirroring
 // is exact, and every clip samples to finite numbers across its whole timeline.
-import { BONES, CLIPS, REST, propPath, PROPS, sample, solve } from '../dist/index.js';
+import { aim, BONES, CLIPS, REST, propPath, PROPS, sample, solve } from '../dist/index.js';
 
 const problems = [];
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
@@ -22,6 +22,27 @@ for (const [name, clip] of Object.entries(CLIPS)) {
     const j = solve(sample(clip, t), 1);
     for (const [k, p] of Object.entries(j)) {
       if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) problems.push(`${name}@${t.toFixed(2)}: ${k} not finite`);
+    }
+  }
+}
+
+// aim() is solve() run backwards: a reachable target ends up under the dragged joint, either way round.
+const targets = {
+  handF: { x: 20, y: -60 }, handB: { x: -18, y: -50 }, footF: { x: 15, y: -8 }, footB: { x: -18, y: -6 },
+  elbowF: { x: 12, y: -60 }, kneeB: { x: -10, y: -25 }, hip: { x: 5, y: -38 },
+};
+for (const facing of [1, -1]) {
+  for (const [h, t] of Object.entries(targets)) {
+    const tgt = { x: t.x * facing, y: t.y };
+    const j = solve(aim(REST, h, tgt, facing), facing);
+    const got = j[h];
+    if (h.startsWith('elbow') || h.startsWith('knee')) {
+      const from = h.startsWith('elbow') ? j.shoulder : j.hip;
+      const a = Math.atan2(got.y - from.y, got.x - from.x);
+      const b = Math.atan2(tgt.y - from.y, tgt.x - from.x);
+      if (Math.abs(a - b) > 0.02) problems.push(`aim ${h} facing ${facing}: points the wrong way`);
+    } else if (Math.hypot(got.x - tgt.x, got.y - tgt.y) > 0.2) {
+      problems.push(`aim ${h} facing ${facing}: off by ${Math.hypot(got.x - tgt.x, got.y - tgt.y).toFixed(2)}`);
     }
   }
 }

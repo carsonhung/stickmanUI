@@ -1,5 +1,6 @@
 import { CLIPS, figureSVG, injectBoil, mountFigure, pick, renderComic, Stage, StoryPlayer, type ClipName, type Face, type PropKind } from 'stickmanui-rig';
 import { TEXT, type Locale } from './i18n';
+import { mountPoseEditor } from './pose-editor';
 import { THE_GAP } from './story-data';
 
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel)!;
@@ -166,6 +167,10 @@ propsHost.addEventListener('click', (e) => {
   if (on) void rig.removeProp(kind);
   else rig.addProp({ id: kind, kind, ...propSpots[kind], text: kind === 'sign' ? t('signText') : undefined });
 });
+
+// ---------------------------------------------------------------- pose editor
+
+mountPoseEditor($('[data-pose-editor]'), t);
 
 // ---------------------------------------------------------------- page controls
 

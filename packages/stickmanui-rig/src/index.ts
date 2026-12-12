@@ -9,3 +9,5 @@ export type { ActorOptions, BubbleStyle, PropSpec, StageOptions, Tone } from './
 export { StoryPlayer, pick, renderComic } from './story.js';
 export type { Action, Beat, PlayerOptions, Step, Story, Text } from './story.js';
 export { figureSVG, injectBoil } from './static.js';
+export { aim, swapSides } from './ik.js';
+export type { Handle } from './ik.js';
