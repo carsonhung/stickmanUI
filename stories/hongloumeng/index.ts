@@ -4,6 +4,7 @@ import { BURYING_THE_BLOSSOMS } from './02-burying-the-blossoms';
 import { CRAB_APPLE_CLUB } from './03-crab-apple-club';
 import { GRANNY_LIU } from './04-granny-liu';
 import { RED_PLUM_IN_THE_SNOW } from './05-red-plum-in-the-snow';
+import { QINGWEN_MENDS_THE_CLOAK } from './06-qingwen-mends-the-cloak';
 import type { CastId } from './cast';
 
 export { CAST, type CastId, type Character } from './cast';
@@ -106,6 +107,7 @@ export const BOOKS: Book[] = [
       'zh-Hans': '勇晴雯病补雀金裘。',
     },
     cover: ['qingwen', 'baoyu'],
+    story: QINGWEN_MENDS_THE_CLOAK,
   },
   {
     n: 7,
