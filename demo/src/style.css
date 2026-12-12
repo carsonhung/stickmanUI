@@ -171,3 +171,12 @@ body {
   border: 0;
   background: transparent;
 }
+
+.zheng-poem {
+  width: 100%;
+  min-height: 14rem;
+  font-family: var(--font-sk-hand);
+  font-size: var(--sk-text-lg);
+  line-height: 1.6;
+  resize: vertical;
+}

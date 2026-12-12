@@ -2,7 +2,7 @@
 // it. One shared ticker drives every stage on the page; poses are sampled at `fps` drawings a
 // second ("on twos" at 12) so motion reads as hand animation, not tweening.
 import { CLIPS, keyPose, sample, type Clip, type ClipName } from './clips.js';
-import { bodyParts, BONES, facePath, mixPose, REST, solve, type Face, type Facing, type Pose, type PoseInput, fillPose } from './skeleton.js';
+import { bodyParts, BONES, facePath, mixPose, REST, solve, type Face, type Facing, type Point, type Pose, type PoseInput, fillPose } from './skeleton.js';
 import { costumePaths, GALLOP, horseBob, mountedPose, mountPath, type Costume } from './costume.js';
 import { FLOWING, knockoutPath, LABEL_Y, propPath, thinPath, zhengGeometry, type PropKind, type PropOptions } from './props.js';
 import { pluckTone, zhengFreq } from './sound.js';
@@ -61,6 +61,29 @@ const toneColor: Record<Tone, string> = {
 
 // ---------------------------------------------------------------- actor
 
+/**
+ * Elbow for a two-bone arm from `s` reaching `t`, bending out to the side `side` (+1 right, -1
+ * left): a drawn reach, used where an arm is placed on something rather than posed by angles.
+ */
+function elbowFor(s: Point, t: Point, side: 1 | -1): { elbow: Point; hand: Point } {
+  const l1 = BONES.upperArm;
+  const l2 = BONES.forearm;
+  const vx = t.x - s.x;
+  const vy = t.y - s.y;
+  const dist = Math.hypot(vx, vy) || 0.001;
+  const d = Math.min(l1 + l2 - 0.01, Math.max(Math.abs(l1 - l2) + 0.01, dist));
+  const base = Math.atan2(vy, vx);
+  const inner = Math.acos((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d));
+  const at = (a: number) => ({ x: s.x + Math.cos(a) * l1, y: s.y + Math.sin(a) * l1 });
+  const e1 = at(base + inner);
+  const e2 = at(base - inner);
+  const elbow = (e1.x - e2.x) * side > 0 ? e1 : e2;
+  const hand = { x: s.x + (vx / dist) * d, y: s.y + (vy / dist) * d };
+  // Out of reach: straighten along the line instead.
+  if (dist > l1 + l2) return { elbow: { x: s.x + (vx / dist) * l1, y: s.y + (vy / dist) * l1 }, hand };
+  return { elbow, hand };
+}
+
 export interface ActorOptions {
   id: string;
   name?: string;
@@ -110,6 +133,13 @@ export class Actor {
   private revealDir = 0;
   private revealDone: (() => void) | null = null;
   pose: Pose = REST;
+  /** Where each hand is placed, in stage units; set by `reach()`. */
+  private hands: { F: Point | null; B: Point | null } = { F: null, B: null };
+  /** Arms drawn over props in front of the figure, for a player at an instrument. */
+  armsOver = false;
+  /** The arms, when drawn over the props; the stage keeps it above everything else. */
+  readonly overG: SVGGElement;
+  private overArms: SVGPathElement;
 
   constructor(private stage: Stage, o: ActorOptions) {
     this.id = o.id;
@@ -130,6 +160,10 @@ export class Actor {
     this.mountEl = el('path');
     this.dress = o.costume ?? {};
     this.g.append(this.mountEl, this.gearBEl, this.headEl, ...this.parts, this.wearEl, this.faceEl, this.gearEl);
+    this.overG = el('g', { 'data-sk-actor-over': this.id });
+    this.overG.style.color = toneColor[o.tone ?? 'ink'];
+    this.overArms = el('path');
+    this.overG.append(this.overArms);
     if (o.clip) this.setClip(o.clip);
     if (o.drawOn !== false && !stage.instant && !stage.reduced) {
       this.reveal = 0;
@@ -285,6 +319,15 @@ export class Actor {
     void st;
   }
 
+  /**
+   * Place a hand (`F` front, `B` back) at a point in stage units, or `null` to give it back to
+   * the pose. The arm reaches there from the shoulder whatever the clip does with it.
+   */
+  reach(hand: 'F' | 'B', p: Point | null) {
+    this.hands[hand] = p ? { ...p } : null;
+    this.render();
+  }
+
   render() {
     const st = this.stage;
     let pose: Pose;
@@ -305,7 +348,16 @@ export class Actor {
     pose = mountedPose(pose, this.dress, horseBob(phase, moving));
     this.pose = pose;
     const j = solve(pose, this.facing);
-    bodyParts(j).forEach((d, i) => this.parts[i].setAttribute('d', d));
+    // Placed hands: the arm reaches from the shoulder to the point, elbow out to its own side.
+    const toLocal = (p: Point): Point => ({ x: (p.x - this.x) / this.scale, y: (p.y - (st.groundY - this.z)) / this.scale });
+    if (this.hands.F) Object.assign(j, ((r) => ({ elbowF: r.elbow, handF: r.hand }))(elbowFor(j.shoulder, toLocal(this.hands.F), this.facing === -1 ? -1 : 1)));
+    if (this.hands.B) Object.assign(j, ((r) => ({ elbowB: r.elbow, handB: r.hand }))(elbowFor(j.shoulder, toLocal(this.hands.B), this.facing === 1 ? 1 : -1)));
+    const parts = bodyParts(j);
+    if (this.armsOver) {
+      this.overArms.setAttribute('d', this.reveal > 0.95 ? parts[1] : '');
+      parts[1] = '';
+    } else this.overArms.setAttribute('d', '');
+    parts.forEach((d, i) => this.parts[i].setAttribute('d', d));
     this.headEl.setAttribute('cx', j.head.x.toFixed(1));
     this.headEl.setAttribute('cy', j.head.y.toFixed(1));
     const shown = this.reveal > 0.95;
@@ -318,6 +370,7 @@ export class Actor {
     this.mountEl.setAttribute('d', shown ? mountPath(this.dress, this.facing, phase, moving) : '');
     const x = Math.round(this.x * 2) / 2;
     this.g.setAttribute('transform', `translate(${x} ${st.groundY - this.z}) scale(${this.scale})`);
+    this.overG.setAttribute('transform', this.g.getAttribute('transform')!);
     // Head, spine, arms, legs: each traces in its own quarter of the reveal, like a hand drawing.
     [this.headEl, ...this.parts].forEach((p, i) => {
       const local = Math.max(0, Math.min(1, this.reveal * 4 - i));
@@ -441,9 +494,48 @@ export class Prop {
     return d.promise;
   }
 
+  /** Who sits at this instrument: their arms reach over it and their hands follow the playing. */
+  player: Actor | null = null;
+  private lift: ReturnType<typeof setTimeout> | null = null;
+
+  /** A point on string `k`, `at` of the way from its left end (0) to its right end (1), in stage units. */
+  stringPoint(k: number, at: number): Point {
+    const g = zhengGeometry(this.spec);
+    const st = g.strings[Math.max(0, Math.min(g.n - 1, k))];
+    const sc = this.spec.scale ?? 1;
+    return { x: this.x + (st.x1 + (st.x2 - st.x1) * at) * sc, y: this.stage.groundY - this.z + st.y * sc };
+  }
+
+  /** Where string `k` is plucked (right of its 柱) and pressed (left of it), as fractions along it. */
+  private spots(k: number) {
+    const g = zhengGeometry(this.spec);
+    const st = g.strings[Math.max(0, Math.min(g.n - 1, k))];
+    const b = (st.bx - st.x1) / (st.x2 - st.x1);
+    // Close either side of the 柱, within a stick arm's reach of a player sitting at the middle.
+    return { pluck: b + (1 - b) * 0.22, press: b * 0.82 };
+  }
+
+  /** Seat `actor` at the zheng: arms over it, the right hand above the strings, the left resting. */
+  seat(actor: Actor) {
+    this.player = actor;
+    actor.armsOver = true;
+    this.rest();
+  }
+
+  private rest() {
+    const a = this.player;
+    if (!a) return;
+    const k = Math.floor(zhengGeometry(this.spec).n / 2);
+    const s = this.spots(k);
+    const up = this.stringPoint(k, s.pluck);
+    a.reach('F', { x: up.x, y: up.y - 5 });
+    a.reach('B', this.stringPoint(k + 2, s.press));
+  }
+
   /**
    * Pluck strings of a zheng, one after another `gap` ms apart: each sounds (when sound is on) and
-   * shimmers in the accent pen while it rings.
+   * shimmers in the accent pen while it rings, and a seated player's hand plucks it. With `bend`
+   * the other hand presses the string left of its 柱 to raise the note.
    */
   async pluck(strings: number[], o: { gap?: number; bend?: number; gain?: number } = {}) {
     if (this.kind !== 'zheng' || this.stage.instant) return;
@@ -452,12 +544,35 @@ export class Prop {
     for (let i = 0; i < strings.length; i += 1) {
       if (!this.g.isConnected) return;
       const k = Math.max(0, Math.min(n - 1, strings[i]));
+      const a = this.player;
+      if (a && !this.stage.reduced) {
+        // Down onto the string, then a flick up and away as it is let go.
+        const s = this.spots(k);
+        const at = this.stringPoint(k, s.pluck);
+        a.reach('F', at);
+        if (o.bend) a.reach('B', this.stringPoint(k, s.press));
+        if (this.lift) clearTimeout(this.lift);
+        const hold = Math.min(110, Math.max(35, gap * 0.45));
+        this.lift = setTimeout(() => {
+          a.reach('F', { x: at.x + 6, y: at.y - 10 });
+          if (o.bend) {
+            // Press down on the far side of the 柱 to bend the note up.
+            const p = this.stringPoint(k, s.press);
+            a.reach('B', { x: p.x, y: p.y + 3 });
+          }
+        }, hold);
+      }
       if (this.stage.sound) pluckTone(zhengFreq(k, n), { bend: o.bend, gain: o.gain });
       if (!this.stage.reduced) {
         this.rings = this.rings.filter((r) => r.k !== k);
         this.rings.push({ k, t: 0, dur: 1.1 });
       }
       if (i < strings.length - 1) await new Promise((r) => setTimeout(r, gap));
+    }
+    if (o.bend && this.player) {
+      // Let the bend sing, then the hands go back to rest.
+      await new Promise((r) => setTimeout(r, 500));
+      this.rest();
     }
   }
 
@@ -548,6 +663,8 @@ export class Stage implements Tickable {
   fps: number;
   readonly svg: SVGSVGElement;
   readonly world: SVGGElement;
+  /** Arms reaching over props in front: above everything else in the world. */
+  private over: SVGGElement;
   readonly layer: HTMLDivElement;
   readonly actors = new Map<string, Actor>();
   readonly props = new Map<string, Prop>();
@@ -578,7 +695,8 @@ export class Stage implements Tickable {
     });
     this.world = el('g');
     this.groundEl = el('path', { 'data-sk-ground': '' });
-    this.world.append(this.groundEl);
+    this.over = el('g');
+    this.world.append(this.groundEl, this.over);
     this.svg.append(this.world);
     this.layer = document.createElement('div');
     this.layer.className = 'sk-stage-layer';
@@ -604,9 +722,11 @@ export class Stage implements Tickable {
 
   addActor(o: ActorOptions): Actor {
     this.actors.get(o.id)?.g.remove();
+    this.actors.get(o.id)?.overG.remove();
     const a = new Actor(this, o);
     this.actors.set(o.id, a);
-    this.world.append(a.g);
+    this.world.insertBefore(a.g, this.over);
+    this.over.append(a.overG);
     return a;
   }
 
@@ -622,6 +742,7 @@ export class Stage implements Tickable {
     this.hush(id);
     await a.draw(-1);
     a.g.remove();
+    a.overG.remove();
     this.actors.delete(id);
   }
 
@@ -630,7 +751,7 @@ export class Stage implements Tickable {
     const p = new Prop(this, spec);
     this.props.set(spec.id, p);
     // Props go behind figures, so a figure can stand in front of a tree or a door, unless `front`.
-    if (spec.front) this.world.append(p.g);
+    if (spec.front) this.world.insertBefore(p.g, this.over);
     else this.world.insertBefore(p.g, this.groundEl.nextSibling);
     return p;
   }
@@ -692,7 +813,8 @@ export class Stage implements Tickable {
 
   /**
    * Write a line of verse on the page, set vertically, right to left, as Chinese poems are
-   * printed. Lines pile up until `verse(null)`; each writes in a character at a time.
+   * printed. Lines pile up until `verse(null)`; each writes in a character at a time. A text with
+   * line breaks writes several lines, one after another; an empty one writes nothing.
    */
   verse(text: string | null, o: { side?: 'left' | 'right'; across?: boolean } = {}) {
     if (text === null) {
@@ -700,6 +822,8 @@ export class Stage implements Tickable {
       this.verseEl = null;
       return Promise.resolve();
     }
+    const rows = text.split('\n').filter((r) => r.trim());
+    if (!rows.length) return Promise.resolve();
     if (!this.verseEl) {
       this.verseEl = document.createElement('div');
       this.verseEl.className = 'sk-verse';
@@ -707,21 +831,24 @@ export class Stage implements Tickable {
     }
     this.verseEl.dataset.side = o.side ?? 'right';
     this.verseEl.classList.toggle('is-across', !!o.across);
-    const line = document.createElement('p');
-    line.className = 'sk-verse-line';
-    const chars = [...text];
     const animate = !this.instant && !this.reduced;
-    chars.forEach((ch, i) => {
-      const c = document.createElement('span');
-      c.textContent = ch;
-      if (animate) {
-        c.className = 'is-entering';
-        c.style.animationDelay = `${i * 110}ms`;
+    let i = 0;
+    for (const row of rows) {
+      const line = document.createElement('p');
+      line.className = 'sk-verse-line';
+      for (const ch of row) {
+        const c = document.createElement('span');
+        c.textContent = ch;
+        if (animate) {
+          c.className = 'is-entering';
+          c.style.animationDelay = `${i * 110}ms`;
+        }
+        i += 1;
+        line.append(c);
       }
-      line.append(c);
-    });
-    this.verseEl.append(line);
-    return this.wait(animate ? chars.length * 110 + 300 : 0);
+      this.verseEl.append(line);
+    }
+    return this.wait(animate ? i * 110 + 300 : 0);
   }
 
   /** Pan the camera so stage x `x` is at the left edge. */
@@ -745,7 +872,10 @@ export class Stage implements Tickable {
 
   /** Clear everything for a fresh run of a story. */
   clear() {
-    for (const a of this.actors.values()) a.g.remove();
+    for (const a of this.actors.values()) {
+      a.g.remove();
+      a.overG.remove();
+    }
     for (const p of this.props.values()) p.g.remove();
     this.actors.clear();
     this.props.clear();

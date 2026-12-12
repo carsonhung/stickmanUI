@@ -1,10 +1,9 @@
 import type { Action, Story } from 'stickmanui-rig';
-import { line } from './verses';
+import { verse } from './verses';
 
 // 聽陳蕾士的琴箏: a poet listens to 陳蕾士 play the zheng, and the music fills the room with
-// water, hills, geese and rain, then leaves it quiet. A first draft of the pages: each page holds
-// two placeholder lines of the poem; move the `line()` numbers to match the stanzas once the text
-// is in `verses.ts`. The captions are our own words, not the poem's.
+// water, hills, geese and rain, then leaves it quiet. Each page writes in its share of the poem in
+// two halves (see `verses.ts`); the captions are our own words, not the poem's.
 
 type T = Record<'en' | 'zh-Hant' | 'zh-Hans', string>;
 
@@ -50,9 +49,9 @@ export const ZHENG: Story = {
           { turn: player, facing: 0 },
           { draw: 'zheng', kind: 'zheng', x: 400, front: true },
         ],
-        { play: player, clip: 'pluck', speed: 0.15 },
-        { verse: line(0) },
-        { verse: line(1) },
+        [{ play: player, clip: 'pluck', speed: 0.15 }, { seat: player, at: 'zheng' }],
+        { verse: verse(0, 0) },
+        { verse: verse(0, 1) },
       ],
     },
     {
@@ -63,10 +62,10 @@ export const ZHENG: Story = {
       },
       steps: [
         { play: player, clip: 'pluck', speed: 1 },
-        [pluck([8, 6, 5], 650), { verse: line(2) }],
+        [pluck([8, 6, 5], 650), { verse: verse(1, 0) }],
         pluck([3], 0, 2),
         { wait: 600 },
-        [pluck([6, 5, 3, 2], 420), { verse: line(3) }],
+        [pluck([6, 5, 3, 2], 420), { verse: verse(1, 1) }],
       ],
     },
     {
@@ -77,8 +76,8 @@ export const ZHENG: Story = {
       },
       steps: [
         [pluck(run(12, 4), 130), { draw: 'river', kind: 'river', x: 320, z: -6, w: 620, tone: 'soft', flow: 0.35 }],
-        [pluck([4, 5, 6, 5, 4, 3], 260), { verse: line(4) }, { draw: 'ripple', kind: 'ripple', x: 250, z: -2, tone: 'soft', flow: 0.6 }],
-        { verse: line(5) },
+        [pluck([4, 5, 6, 5, 4, 3], 260), { verse: verse(2, 0) }, { draw: 'ripple', kind: 'ripple', x: 250, z: -2, tone: 'soft', flow: 0.6 }],
+        { verse: verse(2, 1) },
       ],
     },
     {
@@ -95,9 +94,9 @@ export const ZHENG: Story = {
           pluck([10], 0, 2),
         ],
         { wait: 700 },
-        [pluck([7], 0, 2), { verse: line(6) }],
+        [pluck([7], 0, 2), { verse: verse(3, 0) }],
         { wait: 500 },
-        [pluck([9, 7, 5], 600), { verse: line(7) }],
+        [pluck([9, 7, 5], 600), { verse: verse(3, 1) }],
       ],
     },
     {
@@ -111,8 +110,8 @@ export const ZHENG: Story = {
           pluck(run(0, 12), 45),
           { draw: 'geese', kind: 'geese', x: 700, z: 200, tone: 'soft', flow: 1.4 },
         ],
-        [{ throw: 'geese', to: -60, z: 215, h: 0, duration: 7 }, pluck(run(12, 0), 60), { verse: line(8) }],
-        { verse: line(9) },
+        [{ throw: 'geese', to: -60, z: 215, h: 0, duration: 7 }, pluck(run(12, 0), 60), { verse: verse(4, 0) }],
+        { verse: verse(4, 1) },
       ],
     },
     {
@@ -129,8 +128,8 @@ export const ZHENG: Story = {
           { play: poet, clip: 'ponder' },
           { face: poet, is: 'sad' },
         ],
-        [pluck(tremolo(5, 14), 70), { verse: line(10) }],
-        [pluck(tremolo(2, 18), 60), { verse: line(11) }],
+        [pluck(tremolo(5, 14), 70), { verse: verse(5, 0) }],
+        [pluck(tremolo(2, 18), 60), { verse: verse(5, 1) }],
       ],
     },
     {
@@ -141,10 +140,10 @@ export const ZHENG: Story = {
       },
       steps: [
         [{ erase: 'rain' }, { flow: 'river', speed: 0.15 }, pluck([5, 6, 8], 700)],
-        [{ erase: 'hills' }, { erase: 'ripple' }, { verse: line(12) }],
+        [{ erase: 'hills' }, { erase: 'ripple' }, { verse: verse(6, 0) }],
         [pluck([12], 0), { play: player, clip: 'pluck', speed: 0.15 }, { play: poet, clip: 'listen' }, { face: poet, is: 'calm' }],
         [{ erase: 'river' }, { draw: 'window', kind: 'window', x: 250 }, { draw: 'moon', kind: 'moon', x: 254, z: 115, scale: 0.45, tone: 'soft' }],
-        { verse: line(13) },
+        { verse: verse(6, 1) },
       ],
     },
   ],
