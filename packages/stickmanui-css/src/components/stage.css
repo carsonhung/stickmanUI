@@ -32,11 +32,19 @@
 
   /* Bubbles are anchored at their tail: the rig sets left/top to the speaker's head. */
   .sk-stage-layer > .sk-bubble {
+    /* The tail sits nearer the bubble's end on a small stage, so a speaker near the edge keeps
+       their whole bubble on the picture. */
+    --sk-tail-in: min(2rem, 5cqi);
+    --sk-tail-x: var(--sk-tail-in);
     translate: calc(-1 * var(--sk-tail-x) - 7px) calc(-100% - 12px);
     width: max-content;
     max-width: min(18rem, 45%);
     font-size: clamp(0.6875rem, 2.1cqi, var(--sk-text-lg));
     padding: 0.4em 0.8em 0.5em;
+  }
+
+  .sk-stage-layer > .sk-bubble[data-tail="right"] {
+    --sk-tail-x: calc(100% - var(--sk-tail-in) - 14px);
   }
 
   .sk-stage-layer > .sk-caption {
@@ -137,7 +145,8 @@
     color: var(--color-sk-ink-soft);
   }
 
-  /* Comic: panels share gutters like a printed strip; captions sit on the top line. */
+  /* Comic: panels share gutters like a printed strip; each caption is a box above its picture, so
+     a long caption never covers the top of the drawing or a bubble there. */
   .sk-comic {
     display: grid;
     grid-template-columns: repeat(var(--sk-comic-cols, 3), minmax(0, 1fr));
@@ -160,11 +169,8 @@
   }
 
   .sk-comic-panel > .sk-caption {
-    position: absolute;
-    z-index: 1;
-    top: 0;
-    left: 0;
-    border-width: 0 var(--sk-stroke) var(--sk-stroke) 0;
+    position: static;
+    border-width: 0 0 var(--sk-stroke);
   }
 
   .sk-comic-panel-wide {

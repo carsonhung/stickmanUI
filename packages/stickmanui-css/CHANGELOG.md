@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Comic panels put their caption in a box above the picture instead of over its top corner, so a
+  long caption no longer hides the top of the drawing or a speech bubble there.
+- On a small stage a bubble's tail sits nearer its end, so a speaker near the right edge keeps the
+  whole bubble on the picture.
 - Verse (`.sk-verse` in a stage's layer): lines of a poem written on the picture, top to bottom and
   right to left (`data-side="left"`, `.is-across` for horizontal), each character fading in; set a
   little larger inside a book's `.sk-page`.
