@@ -13,7 +13,8 @@
     "./*.css": "./src/*.css"
   },
   "files": [
-    "src"
+    "src",
+    "CHANGELOG.md"
   ],
   "keywords": [
     "tailwindcss",
