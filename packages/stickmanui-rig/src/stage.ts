@@ -3,8 +3,8 @@
 // second ("on twos" at 12) so motion reads as hand animation, not tweening.
 import { CLIPS, keyPose, sample, type Clip, type ClipName } from './clips.js';
 import { bodyParts, BONES, facePath, mixPose, REST, solve, type Face, type Facing, type Pose, type PoseInput, fillPose } from './skeleton.js';
-import { costumePaths, type Costume } from './costume.js';
-import { propPath, type PropKind, type PropOptions } from './props.js';
+import { costumePaths, GALLOP, horseBob, mountedPose, mountPath, type Costume } from './costume.js';
+import { LABEL_Y, propPath, type PropKind, type PropOptions } from './props.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -93,6 +93,8 @@ export class Actor {
   private wearEl: SVGPathElement;
   private gearEl: SVGPathElement;
   private gearBEl: SVGPathElement;
+  private mountEl: SVGPathElement;
+  private gait = 0;
   private dress: Costume = {};
   private clip: Clip = CLIPS.idle;
   clipName: ClipName | 'pose' = 'idle';
@@ -124,8 +126,9 @@ export class Actor {
     this.wearEl = el('path', { 'stroke-width': 1.6 });
     this.gearEl = el('path', { 'stroke-width': 2 });
     this.gearBEl = el('path', { 'stroke-width': 2 });
+    this.mountEl = el('path');
     this.dress = o.costume ?? {};
-    this.g.append(this.gearBEl, this.headEl, ...this.parts, this.wearEl, this.faceEl, this.gearEl);
+    this.g.append(this.mountEl, this.gearBEl, this.headEl, ...this.parts, this.wearEl, this.faceEl, this.gearEl);
     if (o.clip) this.setClip(o.clip);
     if (o.drawOn !== false && !stage.instant && !stage.reduced) {
       this.reveal = 0;
@@ -197,20 +200,23 @@ export class Actor {
   /** Walk (or run) to `x`, facing the way of travel, then settle into `then` (idle by default). */
   moveTo(x: number, o: { clip?: ClipName; speed?: number; then?: ClipName; face?: boolean } = {}): Promise<void> {
     this.move?.resolve();
-    const clip = o.clip ?? 'walk';
-    const speed = o.speed ?? (clip === 'run' ? 260 : 110);
+    // On horseback the horse does the moving; the rider keeps a guard (or the given clip).
+    const riding = this.dress.mount === 'horse';
+    const clip = o.clip ?? (riding ? 'guard' : 'walk');
+    const speed = o.speed ?? (riding ? 240 : clip === 'run' ? 260 : 110);
+    const then = o.then ?? (riding ? 'guard' : 'idle');
     if (o.face !== false && x !== this.x) this.facing = x > this.x ? 1 : -1;
     if (this.stage.instant || this.stage.reduced || x === this.x) {
       this.x = x;
       this.move = null;
-      this.setClip(o.then ?? 'idle');
+      this.setClip(then);
       this.blend = 1;
       this.render();
       return Promise.resolve();
     }
     this.setClip(clip);
     const d = deferred();
-    this.move = { to: x, speed, resolve: d.resolve, then: o.then ?? 'idle' };
+    this.move = { to: x, speed, resolve: d.resolve, then };
     return d.promise;
   }
 
@@ -245,6 +251,7 @@ export class Actor {
   tick(dt: number) {
     const st = this.stage;
     if (this.move) {
+      this.gait += dt;
       const m = this.move;
       const step = m.speed * dt;
       const dist = m.to - this.x;
@@ -291,6 +298,10 @@ export class Actor {
     if (this.blendFrom && this.blend < 1 && !st.reduced) {
       pose = mixPose(this.blendFrom, pose, Math.floor(this.blend * 3) / 3);
     }
+    // A rider sits astride: the horse's stride sets the bob, on the same drawing rate as the body.
+    const moving = !!this.move && !st.reduced;
+    const phase = ((Math.floor(this.gait * st.fps) / st.fps) / GALLOP) % 1;
+    pose = mountedPose(pose, this.dress, horseBob(phase, moving));
     this.pose = pose;
     const j = solve(pose, this.facing);
     bodyParts(j).forEach((d, i) => this.parts[i].setAttribute('d', d));
@@ -303,6 +314,7 @@ export class Actor {
     this.wearEl.setAttribute('d', shown ? c.wear : '');
     this.gearEl.setAttribute('d', shown ? c.front : '');
     this.gearBEl.setAttribute('d', shown ? c.back : '');
+    this.mountEl.setAttribute('d', shown ? mountPath(this.dress, this.facing, phase, moving) : '');
     const x = Math.round(this.x * 2) / 2;
     this.g.setAttribute('transform', `translate(${x} ${st.groundY - this.z}) scale(${this.scale})`);
     // Head, spine, arms, legs: each traces in its own quarter of the reveal, like a hand drawing.
@@ -349,7 +361,7 @@ export class Prop {
     if (spec.text) {
       this.label = el('text', {
         x: 0,
-        y: -72,
+        y: LABEL_Y[spec.kind] ?? -72,
         'text-anchor': 'middle',
         'dominant-baseline': 'middle',
         fill: 'currentColor',

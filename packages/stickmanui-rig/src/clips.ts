@@ -199,6 +199,26 @@ export const CLIPS = {
       { t: 1, pose: { y: 4, spine: 18, head: -12, armF: [18, 0], armB: [-40, 20], legF: [34, 24], legB: [-28, 4] } },
     ],
   },
+  // Draw back, then drive the weapon straight forward along the arm.
+  thrust: {
+    duration: 0.7,
+    loop: false,
+    keys: [
+      { t: 0, pose: { spine: -2, armF: [25, 75], armB: [-14, 20] } },
+      { t: 0.4, pose: { spine: -8, armF: [-15, 100], armB: [-20, 20] } },
+      { t: 0.65, pose: { spine: 12, head: -6, armF: [90, 2], armB: [-35, 20] } },
+      { t: 1, pose: { spine: 10, head: -6, armF: [88, 4], armB: [-35, 20] } },
+    ],
+  },
+  // Weapon thrown up overhead to block a blow.
+  parry: {
+    duration: 0.45,
+    loop: false,
+    keys: [
+      { t: 0, pose: { spine: -2, armF: [25, 75], armB: [-14, 20] } },
+      { t: 1, pose: { spine: -8, head: -10, armF: [150, 30], armB: [135, 40] } },
+    ],
+  },
 } satisfies Record<string, Clip>;
 
 export type ClipName = keyof typeof CLIPS;

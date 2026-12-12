@@ -1,7 +1,7 @@
 // A costume is a few strokes that say who a figure is, and what it holds, without filling anything
 // in: a hat, a beard, something in each hand. Everything is worked out from the solved joints, so
 // it follows every pose, clip and view (side-on either way, or facing the reader).
-import { type Facing, type Joints, type Point } from './skeleton.js';
+import { type Facing, type Joints, type Point, type Pose } from './skeleton.js';
 
 /** topknot: a hair bun. scholar: a soft cloth cap with a ribbon. crown: an official's cap with a
  * flat board. helmet: a domed helmet with a crest. band: a headband tied at the back. plumes: a helmet
@@ -13,6 +13,9 @@ export type Beard = 'none' | 'long' | 'spiky' | 'whiskers';
  * point with a crescent blade either side. flag: a war banner. */
 export type Gear = 'none' | 'glaive' | 'spear' | 'halberd' | 'sword' | 'fan' | 'cup' | 'flag';
 
+/** horse: the figure rides; any clip still plays from the waist up. */
+export type Mount = 'none' | 'horse';
+
 export interface Costume {
   hat?: Hat;
   beard?: Beard;
@@ -20,11 +23,13 @@ export interface Costume {
   gear?: Gear;
   /** Held in the back hand, drawn behind the body. */
   gearB?: Gear;
+  mount?: Mount;
 }
 
 export const HATS = ['none', 'topknot', 'scholar', 'crown', 'helmet', 'band', 'plumes'] as const satisfies readonly Hat[];
 export const BEARDS = ['none', 'long', 'spiky', 'whiskers'] as const satisfies readonly Beard[];
 export const GEAR = ['none', 'glaive', 'spear', 'halberd', 'sword', 'fan', 'cup', 'flag'] as const satisfies readonly Gear[];
+export const MOUNTS = ['none', 'horse'] as const satisfies readonly Mount[];
 
 type V = Point;
 const f = (n: number) => Math.round(n * 10) / 10;
@@ -149,16 +154,22 @@ function spikes(c: V, d: V, toward: V, angles: number[]): string {
  * Something held in one hand. A fist grips across the forearm, so the grip runs perpendicular to
  * it: pole arms also lean toward upright (held at the ready), blades sit halfway between the two
  * (pointing down-forward with the arm hanging, overhead when raised), and a cup stays level.
+ * A straight arm held level or higher points the weapon along it instead, as in a thrust.
  */
-function gearPath(elbow: V, hand: V, gear: Gear, s: 1 | -1): string {
+function gearPath(shoulder: V, elbow: V, hand: V, gear: Gear, s: 1 | -1): string {
   if (gear === 'none') return '';
   if (gear === 'cup') return M(at(hand, [{ x: -3, y: -7 }, 1]), at(hand, [{ x: -2, y: -1 }, 1]), at(hand, [{ x: 2, y: -1 }, 1]), at(hand, [{ x: 3, y: -7 }, 1]));
   const a = norm({ x: hand.x - elbow.x, y: hand.y - elbow.y });
+  const u = norm({ x: elbow.x - shoulder.x, y: elbow.y - shoulder.y });
+  const bend = (Math.acos(Math.max(-1, Math.min(1, u.x * a.x + u.y * a.y))) * 180) / Math.PI;
+  const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
+  const along = clamp01((25 - bend) / 15) * clamp01((0.4 - a.y) / 0.4);
+  const toward = (v: V) => norm({ x: v.x + (a.x - v.x) * along, y: v.y + (a.y - v.y) * along });
   const perp = s === 1 ? { x: a.y, y: -a.x } : { x: -a.y, y: a.x };
-  const lean = (upright: number) => norm({ x: perp.x, y: perp.y - upright });
+  const lean = (upright: number) => toward(norm({ x: perp.x, y: perp.y - upright }));
   const h = hand;
   if (gear === 'sword' || gear === 'fan') {
-    const p = norm({ x: a.x + perp.x, y: a.y + perp.y });
+    const p = toward(norm({ x: a.x + perp.x, y: a.y + perp.y }));
     const q = { x: -p.y * s, y: p.x * s };
     if (gear === 'sword') return M(at(h, [p, -4]), at(h, [p, 28])) + M(at(h, [p, 3], [q, -4]), at(h, [p, 3], [q, 4]));
     const F = at(h, [p, 6]);
@@ -170,7 +181,7 @@ function gearPath(elbow: V, hand: V, gear: Gear, s: 1 | -1): string {
       M(F, at(F, [p, 11], [q, -5]))
     );
   }
-  const p = lean(gear === 'flag' ? 2.5 : 0.6);
+  const p = gear === 'flag' ? norm({ x: perp.x, y: perp.y - 2.5 }) : lean(0.6);
   const q = { x: -p.y * s, y: p.x * s };
   if (gear === 'glaive') {
     const T = at(h, [p, 48]);
@@ -203,8 +214,69 @@ export function costumePaths(j: Joints, c: Costume, facing: Facing = 1): { back:
   const sF: 1 | -1 = facing === -1 ? -1 : 1;
   const sB: 1 | -1 = facing === 0 ? -1 : sF;
   return {
-    back: gearPath(j.elbowB, j.handB, c.gearB ?? 'none', sB),
+    back: gearPath(j.shoulder, j.elbowB, j.handB, c.gearB ?? 'none', sB),
     wear: hatPath(j, c.hat ?? 'none', facing) + beardPath(j, c.beard ?? 'none', facing),
-    front: gearPath(j.elbowF, j.handF, c.gear ?? 'none', sF),
+    front: gearPath(j.shoulder, j.elbowF, j.handF, c.gear ?? 'none', sF),
   };
+}
+
+// ---------------------------------------------------------------- horse
+
+/** How long one gallop stride takes, in seconds. */
+export const GALLOP = 0.55;
+
+/** The body's rise and fall in a gallop, in figure units (up is negative). */
+export function horseBob(phase: number, moving: boolean): number {
+  return moving ? -1.6 * Math.sin(phase * Math.PI * 4) : 0;
+}
+
+/**
+ * A rider's pose: the clip's upper body as it is, the hips on the horse's back and the legs astride.
+ * So any clip (guard, strike, wave, salute) also plays on horseback.
+ */
+export function mountedPose(pose: Pose, c: Costume, bob = 0): Pose {
+  if (c.mount !== 'horse') return pose;
+  return { ...pose, x: 0, y: -7 + bob, legF: [58, 78], legB: [50, 74] };
+}
+
+/**
+ * The horse, side-on, facing `dir`, saddle under the rider's hips. `phase` (0..1) runs a gallop:
+ * each leg swings on its own beat and folds as it comes forward; standing, the legs are planted.
+ * Seen from the front a horse would hide its rider, so it stays side-on then.
+ */
+export function horsePath(dir: 1 | -1, phase = 0, moving = false): string {
+  const b = horseBob(phase, moving);
+  const P = (x: number, y: number): V => ({ x: x * dir, y: y + b });
+  const RAD = Math.PI / 180;
+  const leg = (hx: number, off: number, rest: number) => {
+    const t = (phase + off) * Math.PI * 2;
+    const swing = moving ? 34 * Math.sin(t) : rest;
+    const fold = moving ? Math.max(0, Math.sin(t + Math.PI / 2)) * 55 : 0;
+    const hip = P(hx, -36);
+    const knee = { x: hip.x + dir * Math.sin(swing * RAD) * 17, y: hip.y + Math.cos(swing * RAD) * 17 };
+    const lower = swing - fold;
+    const hoof = { x: knee.x + dir * Math.sin(lower * RAD) * 19, y: knee.y + Math.cos(lower * RAD) * 19 };
+    return M(hip, knee, hoof);
+  };
+  return (
+    // back, chest, belly and rump in one stroke round the barrel
+    `M${pt(P(-34, -50))}Q${pt(P(-4, -56))} ${pt(P(22, -50))}Q${pt(P(32, -44))} ${pt(P(24, -35))}` +
+    `Q${pt(P(-2, -29))} ${pt(P(-30, -35))}Q${pt(P(-40, -42))} ${pt(P(-34, -50))}` +
+    // neck and head
+    Q(P(20, -50), P(30, -62), P(36, -79)) +
+    Q(P(28, -40), P(40, -52), P(45, -71)) +
+    M(P(36, -79), P(57, -65), P(55, -60), P(45, -62), P(45, -71)) +
+    M(P(37, -78), P(36, -86), P(41, -79)) +
+    // mane and tail
+    M(P(33, -70), P(26, -70)) + M(P(29, -63), P(22, -62)) + M(P(25, -56), P(18, -55)) +
+    Q(P(-35, -48), P(-50, -46), P(-47, -22)) + Q(P(-35, -46), P(-45, -38), P(-41, -20)) +
+    // legs: far ones first, near ones over them
+    leg(14, 0.55, 3) + leg(-28, 0.05, -3) + leg(19, 0.65, -2) + leg(-23, 0.15, 2)
+  );
+}
+
+/** The mount as path data, drawn behind the rider. */
+export function mountPath(c: Costume, facing: Facing = 1, phase = 0, moving = false): string {
+  if (c.mount !== 'horse') return '';
+  return horsePath(facing === -1 ? -1 : 1, phase, moving);
 }

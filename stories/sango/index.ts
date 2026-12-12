@@ -1,5 +1,6 @@
 import type { Story } from 'stickmanui-rig';
 import { PEACH_GARDEN_OATH } from './01-peach-garden-oath';
+import { THREE_HEROES_AGAINST_LU_BU } from './02-three-heroes-against-lu-bu';
 import type { CastId } from './cast';
 
 export { CAST, type CastId, type Character } from './cast';
@@ -54,6 +55,7 @@ export const BOOKS: Book[] = [
       'zh-Hans': '虎牢关前，三兄弟合战天下第一猛将。',
     },
     cover: ['zhang', 'lu', 'guan'],
+    story: THREE_HEROES_AGAINST_LU_BU,
   },
   {
     n: 3,

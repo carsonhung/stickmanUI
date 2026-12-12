@@ -59,7 +59,7 @@ async function run(stage: Stage, a: Action, lang: string): Promise<void> {
       facing: a.facing,
       costume: a.costume,
     });
-    if (a.from !== undefined && a.from !== a.x) await actor.moveTo(a.x, { clip: a.clip ?? 'walk' });
+    if (a.from !== undefined && a.from !== a.x) await actor.moveTo(a.x, { clip: a.clip });
     else if (a.clip) await actor.play(a.clip);
     if (a.facing !== undefined) actor.turn(a.facing);
     return;
@@ -67,7 +67,7 @@ async function run(stage: Stage, a: Action, lang: string): Promise<void> {
   if ('exit' in a) {
     const actor = stage.actor(a.exit);
     stage.hush(a.exit);
-    if (a.to !== undefined) await actor.moveTo(a.to, { clip: a.clip ?? 'walk' });
+    if (a.to !== undefined) await actor.moveTo(a.to, { clip: a.clip });
     await stage.removeActor(a.exit);
     return;
   }

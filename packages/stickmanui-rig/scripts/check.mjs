@@ -1,6 +1,6 @@
 // Pure-geometry checks on the built rig: proportions hold, feet touch the ground at rest, mirroring
 // is exact, and every clip samples to finite numbers across its whole timeline.
-import { aim, BEARDS, BONES, CLIPS, costumePaths, GEAR, HATS, keyPose, REST, propPath, PROPS, sample, solve } from '../dist/index.js';
+import { aim, BEARDS, horsePath, mountedPose, MOUNTS, BONES, CLIPS, costumePaths, GEAR, HATS, keyPose, REST, propPath, PROPS, sample, solve } from '../dist/index.js';
 
 const problems = [];
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
@@ -26,13 +26,27 @@ for (const [a, b] of [['handF', 'handB'], ['elbowF', 'elbowB'], ['kneeF', 'kneeB
 }
 if (!(front.handF.x > 0 && front.handB.x < 0)) problems.push('front view: front limbs should sit on the right');
 
+// The horse gallops to finite numbers in both directions, stands on the ground at rest, and a rider
+// sits with the hips on its back.
+for (const dir of [1, -1]) {
+  for (let ph = 0; ph < 1; ph += 0.05) {
+    const d = horsePath(dir, ph, true);
+    if (/NaN|Infinity/.test(d)) problems.push(`horse dir ${dir} phase ${ph.toFixed(2)} not finite`);
+  }
+}
+const standing = horsePath(1).match(/-?\d+(\.\d+)?/g).map(Number);
+const lowest = Math.max(...standing.filter((_, i) => i % 2 === 1));
+if (Math.abs(lowest) > 1.5) problems.push(`standing horse's hooves at y=${lowest}`);
+const rider = solve(mountedPose(REST, { mount: 'horse' }), 1);
+if (Math.abs(rider.hip.y + 50) > 2) problems.push(`rider's hips at y=${rider.hip.y.toFixed(1)}, expected on the horse's back (about -50)`);
+
 // Every hat, beard and held thing gives finite path data in every clip and view.
 let costumes = 0;
 for (const [name, clip] of Object.entries(CLIPS)) {
   for (const facing of [1, -1, 0]) {
     const j = solve(keyPose(clip), facing);
     for (let i = 0; i < Math.max(HATS.length, BEARDS.length, GEAR.length); i += 1) {
-      const c = { hat: HATS[i % HATS.length], beard: BEARDS[i % BEARDS.length], gear: GEAR[i % GEAR.length], gearB: GEAR[(i + 3) % GEAR.length] };
+      const c = { mount: MOUNTS[i % MOUNTS.length], hat: HATS[i % HATS.length], beard: BEARDS[i % BEARDS.length], gear: GEAR[i % GEAR.length], gearB: GEAR[(i + 3) % GEAR.length] };
       const out = costumePaths(j, c, facing);
       for (const d of Object.values(out)) {
         if (/NaN|Infinity|undefined/.test(d)) problems.push(`${name} facing ${facing}: costume ${JSON.stringify(c)} gave ${d.slice(0, 40)}`);

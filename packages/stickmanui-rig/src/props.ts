@@ -85,6 +85,24 @@ export const PROPS = {
     'M0 -68C-4 -74 4 -78 0 -84C-4 -90 4 -94 0 -100',
   // A wine jar, its mouth tied and a diamond label on its belly.
   jar: () => 'M-8 -40L8 -40M-8 -40C-24 -34 -22 -8 -12 0L12 0C22 -8 24 -34 8 -40M-12 -35L12 -35M0 -30L7 -21L0 -12L-7 -21Z',
+  // A pass in the wall: battlements, an arched gate and a gate tower with a name plaque (text).
+  gate: (o) => {
+    const w = o.w ?? 240;
+    let d = `M${-w / 2} 0L${-w / 2} -70L${w / 2} -70L${w / 2} 0`;
+    for (let x = -w / 2; x + 8 <= w / 2; x += 16) {
+      if (x > -48 && x < 40) continue;
+      d += `M${x} -70L${x} -78L${x + 8} -78L${x + 8} -70`;
+    }
+    return (
+      d +
+      'M-20 0L-20 -34Q0 -56 20 -34L20 0M0 0L0 -45' +
+      'M-36 -70L-36 -104M36 -70L36 -104M-42 -78L42 -78' +
+      'M-26 -82L26 -82L26 -99L-26 -99Z' +
+      'M-58 -100Q-44 -103 -38 -112L-22 -126L22 -126L38 -112Q44 -103 58 -100M-38 -112L38 -112'
+    );
+  },
+  // A puff of dust kicked up behind a runner or a horse.
+  dust: () => 'M-14 0C-20 -6 -12 -14 -6 -10C-4 -18 8 -18 8 -10C14 -14 20 -6 14 0M-24 -4L-30 -4M-22 -12L-27 -15',
   speedlines: (o) => {
     const w = o.w ?? 40;
     return `M0 -70L${-w} -70M-6 -50L${-w - 10} -50M0 -30L${-w} -30`;
@@ -92,6 +110,9 @@ export const PROPS = {
 } satisfies Record<string, Draw>;
 
 export type PropKind = keyof typeof PROPS;
+
+/** Where a prop's `text` sits, in prop units above its base. */
+export const LABEL_Y: Partial<Record<PropKind, number>> = { sign: -72, gate: -90 };
 
 export function propPath(kind: PropKind, o: PropOptions = {}): string {
   return (PROPS[kind] as Draw)(o);
