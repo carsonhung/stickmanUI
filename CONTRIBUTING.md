@@ -33,6 +33,8 @@ house, mostly girls and women, so:
 - A poem the characters write or sing goes on the picture with `verse`: the novel's lines in
   Chinese, read top to bottom, and two short lines of plain English, which run across. Keep the
   English short, or it reaches down to the figures.
+- Leave the right third of the stage clear of heads on a page with a `verse`: the poem is set down
+  the right side, and on a narrow stage it reaches well down.
 - A child's speech bubble starts lower than a grown-up's head, so when it grows sideways it can
   cover that head. Stand children right of centre, where their bubbles grow left.
 

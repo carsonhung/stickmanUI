@@ -67,6 +67,9 @@
   pair held out ahead). Props `basket` (of melons and greens), `table` (dining, with dishes; `w`),
   `egg` (a pigeon egg, for `throw`), `mirror` (tall, in a frame on a stand) and `bed` (a canopy bed
   with curtains; `w`).
+- Robe `cloak` (a long hooded cape for the snow; side-on it hangs out behind) and gear `plum` (a
+  branch of plum blossom held up). Props `plum` (a red plum tree with snow on its branches) and
+  `grill` (a brazier with venison on the grate).
 - `speechVoice()` picks the most natural-sounding voice the device has for each language: neural
   voices such as Edge's "Online (Natural)" Cantonese and Mandarin first, then premium ones, then
   network voices, then the old built-in ones. `voiceQuality(voice)` gives the ranking.

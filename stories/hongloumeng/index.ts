@@ -3,6 +3,7 @@ import { DAIYU_ARRIVES } from './01-daiyu-arrives';
 import { BURYING_THE_BLOSSOMS } from './02-burying-the-blossoms';
 import { CRAB_APPLE_CLUB } from './03-crab-apple-club';
 import { GRANNY_LIU } from './04-granny-liu';
+import { RED_PLUM_IN_THE_SNOW } from './05-red-plum-in-the-snow';
 import type { CastId } from './cast';
 
 export { CAST, type CastId, type Character } from './cast';
@@ -93,6 +94,7 @@ export const BOOKS: Book[] = [
       'zh-Hans': '琉璃世界白雪红梅，脂粉香娃割腥啖膻。',
     },
     cover: ['xiangyun', 'baoyu', 'baochai'],
+    story: RED_PLUM_IN_THE_SNOW,
   },
   {
     n: 6,

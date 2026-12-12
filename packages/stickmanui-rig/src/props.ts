@@ -436,6 +436,20 @@ export const PROPS = {
       `M${l + 10} -10L${l + 10} -18L${l + 34} -18L${l + 34} -10`
     );
   },
+  // A red plum (紅梅) in the snow: a gnarled trunk and crooked branches, blossoms along them as
+  // rings, and caps of snow lying on the branches.
+  plum: () =>
+    'M-6 0C-2 -20 -12 -34 -4 -52C2 -64 -8 -76 -2 -90M6 0C10 -18 2 -30 8 -46' +
+    'M-4 -52C-18 -58 -26 -70 -44 -74M8 -46C20 -52 26 -66 44 -70M-2 -90C10 -98 14 -112 26 -118M-2 -90C-12 -100 -14 -110 -26 -120M-30 -64L-34 -54M26 -60L32 -50' +
+    'M-44 -76Q-38 -80 -30 -76M44 -72Q38 -76 30 -72M26 -120Q20 -124 14 -118M-26 -122Q-20 -126 -14 -120M-4 -55Q2 -58 8 -54' +
+    [[-40, -80], [-24, -72], [-34, -52], [40, -76], [22, -64], [32, -48], [24, -124], [12, -110], [-26, -126], [-12, -104], [4, -96], [-8, -70], [14, -86]]
+      .map(([x, y]) => circle(x, y, 3.4))
+      .join(''),
+  // A brazier on legs with an iron grate over it and pieces of venison grilling (燒鹿肉).
+  grill: () =>
+    'M-22 -24C-20 -8 20 -8 22 -24ZM-14 -12L-18 0M14 -12L18 0M0 -10L0 0' +
+    'M-24 -24L24 -24M-24 -28L24 -28M-16 -28L-16 -24M-6 -28L-6 -24M4 -28L4 -24M14 -28L14 -24' +
+    'M-16 -28C-16 -35 -6 -35 -6 -28M2 -28C2 -33 12 -34 13 -28',
   // A folding screen (屏風): four panels with a branch of plum blossom painted across them.
   screen: (o) => {
     const w = o.w ?? 160;

@@ -20,14 +20,16 @@ export type Beard = 'none' | 'long' | 'spiky' | 'whiskers';
  * hanky: a handkerchief hanging from the fingers. cane: a walking stick with a crook. hoe: a flower hoe
  * over the shoulder with a gauze bag hung on it (花鋤、紗囊). needle: a needle trailing a thread.
  * brush: a writing brush held upright, tip down. book: a book held open in front. chopsticks: a
- * long, heavy pair held out ahead (象牙鑲金的筷子). */
-export type Gear = 'none' | 'glaive' | 'spear' | 'halberd' | 'sword' | 'fan' | 'cup' | 'flag' | 'baby' | 'bow' | 'broom' | 'hanky' | 'cane' | 'hoe' | 'needle' | 'brush' | 'book' | 'chopsticks';
+ * long, heavy pair held out ahead (象牙鑲金的筷子). plum: a branch of plum blossom held up. */
+export type Gear = 'none' | 'glaive' | 'spear' | 'halberd' | 'sword' | 'fan' | 'cup' | 'flag' | 'baby' | 'bow' | 'broom' | 'hanky' | 'cane' | 'hoe' | 'needle' | 'brush' | 'book' | 'chopsticks' | 'plum';
 
 /** horse: the figure rides; any clip still plays from the waist up. */
 export type Mount = 'none' | 'horse';
 
-/** skirt: a long skirt from the waist to the ankles with a sash, that follows the legs. */
-export type Robe = 'none' | 'skirt';
+/** skirt: a long skirt from the waist to the ankles with a sash, that follows the legs. cloak: a
+ * long hooded cape for the snow (斗篷), from the shoulders to the ankles, the hood gathered at the
+ * neck; side-on it hangs out behind. */
+export type Robe = 'none' | 'skirt' | 'cloak';
 /** Worn on a cord round the neck. jade: a jade pendant with a tassel (通靈寶玉). lock: a small gold lock (金鎖). */
 export type Charm = 'none' | 'jade' | 'lock';
 
@@ -45,9 +47,9 @@ export interface Costume {
 
 export const HATS = ['none', 'topknot', 'scholar', 'crown', 'helmet', 'band', 'plumes', 'bun', 'updo', 'twinbuns', 'phoenix', 'circlet', 'matron', 'blossoms'] as const satisfies readonly Hat[];
 export const BEARDS = ['none', 'long', 'spiky', 'whiskers'] as const satisfies readonly Beard[];
-export const GEAR = ['none', 'glaive', 'spear', 'halberd', 'sword', 'fan', 'cup', 'flag', 'baby', 'bow', 'broom', 'hanky', 'cane', 'hoe', 'needle', 'brush', 'book', 'chopsticks'] as const satisfies readonly Gear[];
+export const GEAR = ['none', 'glaive', 'spear', 'halberd', 'sword', 'fan', 'cup', 'flag', 'baby', 'bow', 'broom', 'hanky', 'cane', 'hoe', 'needle', 'brush', 'book', 'chopsticks', 'plum'] as const satisfies readonly Gear[];
 export const MOUNTS = ['none', 'horse'] as const satisfies readonly Mount[];
-export const ROBES = ['none', 'skirt'] as const satisfies readonly Robe[];
+export const ROBES = ['none', 'skirt', 'cloak'] as const satisfies readonly Robe[];
 export const CHARMS = ['none', 'jade', 'lock'] as const satisfies readonly Charm[];
 
 type V = Point;
@@ -245,7 +247,8 @@ function spikes(c: V, d: V, toward: V, angles: number[]): string {
 }
 
 /** A long skirt: from the waist out to just above each ankle, a hem curving between, and a sash. */
-function robePath(j: Joints, robe: Robe): string {
+function robePath(j: Joints, robe: Robe, facing: Facing): string {
+  if (robe === 'cloak') return cloakPath(j, facing);
   if (robe !== 'skirt') return '';
   const { hip, footF, footB } = j;
   const mid = (footF.x + footB.x) / 2;
@@ -264,6 +267,32 @@ function robePath(j: Joints, robe: Robe): string {
     M(b, wb) +
     M({ x: hip.x - 6, y: hip.y - 4 }, { x: hip.x + 6, y: hip.y - 4 }) +
     M({ x: hip.x + outB * 2, y: hip.y - 4 }, { x: hip.x + outB * 4, y: hip.y + 9 })
+  );
+}
+
+/** A long cape hung from the shoulders, flaring to the ankles, with the hood gathered at the neck. */
+function cloakPath(j: Joints, facing: Facing): string {
+  const { neck, hip, footF, footB } = j;
+  const down = norm({ x: hip.x - neck.x, y: hip.y - neck.y });
+  const across = { x: -down.y, y: down.x };
+  const feet = { x: (footF.x + footB.x) / 2, y: (footF.y + footB.y) / 2 };
+  // Side-on the cape hangs behind the body; from the front it falls either side.
+  const back = facing === 0 ? 0 : -facing;
+  const hemY = neck.y + (feet.y - neck.y) * 0.9;
+  const hemX = hip.x + (feet.x - hip.x) * 0.6 + back * 5;
+  const top = at(neck, [down, 3]);
+  const l = at(top, [across, -6]);
+  const r = at(top, [across, 6]);
+  const hl = { x: hemX - 17 + back * 4, y: hemY };
+  const hr = { x: hemX + 17 + back * 4, y: hemY };
+  return (
+    `M${pt(l)}Q${pt({ x: l.x - 10 + back * 4, y: (l.y + hemY) / 2 })} ${pt(hl)}` +
+    `M${pt(r)}Q${pt({ x: r.x + 10 + back * 4, y: (r.y + hemY) / 2 })} ${pt(hr)}` +
+    `M${pt(hl)}Q${pt({ x: hemX + back * 4, y: hemY + 5 })} ${pt(hr)}` +
+    // The hood, gathered in folds round the back of the neck, and a tie in front.
+    `M${pt(at(neck, [across, -7]))}Q${pt(at(neck, [down, -5], [across, back * 3]))} ${pt(at(neck, [across, 7]))}` +
+    M(at(neck, [down, 3]), at(neck, [down, 8], [across, -2])) +
+    M(at(neck, [down, 3]), at(neck, [down, 8], [across, 2]))
   );
 }
 
@@ -361,6 +390,16 @@ function gearPath(shoulder: V, elbow: V, hand: V, gear: Gear, s: 1 | -1): string
     const k = s;
     return M(at(hand, [{ x: -4 * k, y: 3 }, 1]), at(hand, [{ x: 20 * k, y: -9 }, 1])) + M(at(hand, [{ x: -4 * k, y: 5 }, 1]), at(hand, [{ x: 21 * k, y: -4 }, 1]));
   }
+  // A branch of plum blossom held up over the shoulder, twigs off it and flowers along them.
+  if (gear === 'plum') {
+    const k = s;
+    const p = (x: number, y: number) => at(hand, [{ x: x * k, y }, 1]);
+    return (
+      M(p(0, 4), p(-3, -14), p(2, -30), p(-1, -40)) +
+      M(p(-3, -14), p(-11, -22)) + M(p(2, -30), p(9, -36)) +
+      [[-11, -24], [-6, -18], [9, -38], [4, -26], [-2, -42], [1, -34]].map(([x, y]) => ring(p(x, y), 2.2)).join('')
+    );
+  }
   if (gear === 'cup') return M(at(hand, [{ x: -3, y: -7 }, 1]), at(hand, [{ x: -2, y: -1 }, 1]), at(hand, [{ x: 2, y: -1 }, 1]), at(hand, [{ x: 3, y: -7 }, 1]));
   const a = norm({ x: hand.x - elbow.x, y: hand.y - elbow.y });
   const u = norm({ x: elbow.x - shoulder.x, y: elbow.y - shoulder.y });
@@ -430,7 +469,7 @@ export function costumePaths(j: Joints, c: Costume, facing: Facing = 1): { back:
   const sB: 1 | -1 = facing === 0 ? -1 : sF;
   return {
     back: gearPath(j.shoulder, j.elbowB, j.handB, c.gearB ?? 'none', sB),
-    wear: robePath(j, c.robe ?? 'none') + charmPath(j, c.charm ?? 'none', facing) + hatPath(j, c.hat ?? 'none', facing) + beardPath(j, c.beard ?? 'none', facing),
+    wear: robePath(j, c.robe ?? 'none', facing) + charmPath(j, c.charm ?? 'none', facing) + hatPath(j, c.hat ?? 'none', facing) + beardPath(j, c.beard ?? 'none', facing),
     front: gearPath(j.shoulder, j.elbowF, j.handF, c.gear ?? 'none', sF),
   };
 }
