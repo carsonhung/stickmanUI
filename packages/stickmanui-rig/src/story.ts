@@ -6,7 +6,7 @@ import type { Costume } from './costume.js';
 import type { PropKind } from './props.js';
 import type { Face, Facing } from './skeleton.js';
 import { Stage, type BubbleStyle, type StageOptions, type Tone } from './stage.js';
-import type { Mood, Music } from './music.js';
+import type { Mood, Music, Score } from './music.js';
 import { readingTime, type Voice } from './voice.js';
 
 /** Words in one language, or a table of them by locale (first entry is the fallback). */
@@ -47,6 +47,8 @@ export interface Story {
   title: Text;
   beats: Beat[];
   stage?: StageOptions;
+  /** The story's own music: its key and theme, played in each page's mood (see `musicBox()`). */
+  music?: Score;
 }
 
 export function pick(t: Text | undefined, lang: string): string {
@@ -213,7 +215,7 @@ export class StoryPlayer {
   }
 
   private playMood() {
-    this.musicBox?.mood(this.moodAt(this.index));
+    this.musicBox?.mood(this.moodAt(this.index), this.story.music ?? null);
   }
 
   /** The voice, with the music dipping under every line it says. */

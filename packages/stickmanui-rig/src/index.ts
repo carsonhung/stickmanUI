@@ -14,7 +14,7 @@ export { figureSVG, injectBoil } from './static.js';
 export { aim, swapSides } from './ik.js';
 export { readingTime, SPEECH_LOCALES, speechVoice } from './voice.js';
 export { MOODS, musicBox } from './music.js';
-export type { Mood, Music } from './music.js';
+export type { Key, Mood, Music, Score } from './music.js';
 export type { Voice } from './voice.js';
 export { BEARDS, costumePaths, GALLOP, GEAR, HATS, horseBob, horsePath, mountedPose, mountPath, MOUNTS } from './costume.js';
 export type { Beard, Costume, Gear, Hat, Mount } from './costume.js';

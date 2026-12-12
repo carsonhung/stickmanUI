@@ -18,9 +18,10 @@ const enter = (id: CastId, from: number, x: number) => ({
 export const THREE_HEROES_AGAINST_LU_BU: Story = {
   title: { en: 'Three Heroes Against Lü Bu', 'zh-Hant': '三英戰呂布', 'zh-Hans': '三英战吕布' },
   stage: { width: 800, height: 340, groundY: 300 },
+  music: { key: 'D', theme: [[0, 0.5], [0, 0.5], [2, 1], [4, 1], [5, 1], [4, 0.5], [5, 0.5], [7, 1], [5, 2], [4, 1], [2, 1], [4, 2], [0, 4]] },
   beats: [
     {
-      mood: 'tense',
+      mood: 'march',
       caption: {
         en: 'Eighteen lords march against the tyrant Dong Zhuo. At Hulao Pass, Lü Bu rides out to meet them.',
         'zh-Hant': '過咗冇幾耐，有個好壞好壞嘅大官叫董卓，搞到成個國家亂晒。十八個將軍一齊去打佢，行到一個叫虎牢關嘅地方。關入面衝咗個好犀利嘅人出嚟，佢就係呂布！你睇吓佢頂帽，插住兩條好長好長嘅羽毛。',
@@ -33,6 +34,7 @@ export const THREE_HEROES_AGAINST_LU_BU: Story = {
       ],
     },
     {
+      mood: 'tense',
       caption: {
         en: 'General after general goes out against him and falls. The lords turn pale.',
         'zh-Hant': '呂布真係好勁，打贏一個又一個，嚇到啲將軍個個面都青晒。',
@@ -44,7 +46,7 @@ export const THREE_HEROES_AGAINST_LU_BU: Story = {
       ],
     },
     {
-      mood: 'battle',
+      mood: 'heroic',
       caption: { en: 'Then a voice like thunder from behind the lines.', 'zh-Hant': '就喺呢個時候，有把好似打雷咁嘅聲音大叫——', 'zh-Hans': '正危急间，一将大叫而来——' },
       steps: [
         { hush: 'lu' },
@@ -62,6 +64,7 @@ export const THREE_HEROES_AGAINST_LU_BU: Story = {
       ],
     },
     {
+      mood: 'battle',
       caption: {
         en: 'They fight fifty bouts, and neither gives an inch.',
         'zh-Hant': '係張飛呀！佢同呂布打呀打，打咗五十幾個回合，都分唔到邊個贏。',
@@ -85,6 +88,7 @@ export const THREE_HEROES_AGAINST_LU_BU: Story = {
       ],
     },
     {
+      mood: 'battle',
       caption: {
         en: 'Guan Yu spurs his horse and swings his eighty-two-pound glaive into the fight.',
         'zh-Hant': '二哥關羽一見，即刻拍馬衝過嚟，揮起佢八十二斤重嘅大刀，一齊幫手！',
@@ -110,6 +114,7 @@ export const THREE_HEROES_AGAINST_LU_BU: Story = {
       ],
     },
     {
+      mood: 'battle',
       caption: {
         en: 'Thirty more bouts, and still Lü Bu stands. Liu Bei draws his twin swords and rides in.',
         'zh-Hant': '兩個打一個，打咗三十個回合，都仲未打得低呂布。大哥劉備攞起佢兩把劍，都衝埋去喇！',
@@ -126,6 +131,7 @@ export const THREE_HEROES_AGAINST_LU_BU: Story = {
       ],
     },
     {
+      mood: 'battle',
       caption: {
         en: 'The three circle him like a spinning lantern. All eight armies stop to stare.',
         'zh-Hant': '三兄弟圍住呂布，好似走馬燈咁轉呀轉呀轉，其他將軍睇到眼都唔眨。',
@@ -154,6 +160,7 @@ export const THREE_HEROES_AGAINST_LU_BU: Story = {
       ],
     },
     {
+      mood: 'tense',
       caption: {
         en: 'Hard pressed, Lü Bu feints at Liu Bei’s face; Liu Bei ducks, and Lü Bu breaks away, back to the pass.',
         'zh-Hant': '呂布頂唔順喇！佢扮咗一下要刺劉備，劉備一閃，呂布就趁機調轉馬頭，走返入關。',

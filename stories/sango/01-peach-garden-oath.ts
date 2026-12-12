@@ -8,6 +8,7 @@ import { CAST } from './cast';
 export const PEACH_GARDEN_OATH: Story = {
   title: { en: 'The Oath of the Peach Garden', 'zh-Hant': '桃園結義', 'zh-Hans': '桃园结义' },
   stage: { width: 800, height: 340, groundY: 300 },
+  music: { key: 'F', theme: [[0, 1], [2, 1], [4, 2], [5, 1], [4, 1], [2, 2], [1, 1], [2, 1], [4, 1], [2, 1], [0, 4]] },
   beats: [
     {
       mood: 'sad',
@@ -25,7 +26,7 @@ export const PEACH_GARDEN_OATH: Story = {
       ],
     },
     {
-      mood: 'calm',
+      mood: 'comic',
       caption: { en: 'A voice booms behind him.', 'zh-Hant': '點知佢背後，突然有把好大好大嘅聲——', 'zh-Hans': '随后一人厉声言曰——' },
       steps: [
         { hush: 'liu' },
@@ -47,6 +48,7 @@ export const PEACH_GARDEN_OATH: Story = {
       ],
     },
     {
+      mood: 'comic',
       caption: {
         en: 'Liu Bei turns round: a big man with a beard as bristly as a hedgehog. His name is Zhang Fei.',
         'zh-Hant': '劉備轉頭一望，係個好大隻嘅人，啲鬍鬚好似箭豬咁周圍企。佢個名叫張飛。',
@@ -82,6 +84,7 @@ export const PEACH_GARDEN_OATH: Story = {
       ],
     },
     {
+      mood: 'warm',
       caption: { en: 'They go to an inn to drink on it.', 'zh-Hant': '兩個人越傾越開心，就走咗去一間小酒館，飲杯嘢慢慢傾。', 'zh-Hans': '二人同入村店中饮酒。' },
       steps: [
         { hush: 'zhang' },
@@ -110,6 +113,7 @@ export const PEACH_GARDEN_OATH: Story = {
       ],
     },
     {
+      mood: 'heroic',
       caption: {
         en: 'Nine feet tall, a beard two feet long. Liu asks his name.',
         'zh-Hant': '嘩，你睇吓呢個人，好高好高，把鬍鬚長到落心口！劉備就請佢一齊坐，問佢叫咩名。',
@@ -138,6 +142,7 @@ export const PEACH_GARDEN_OATH: Story = {
       ],
     },
     {
+      mood: 'calm',
       caption: {
         en: 'The next day, in the peach garden behind Zhang Fei’s farm.',
         'zh-Hant': '第二日，張飛屋企後面有個桃花園，啲桃花開到成棵樹都係。佢哋喺度擺好張香案……',
@@ -164,7 +169,7 @@ export const PEACH_GARDEN_OATH: Story = {
       ],
     },
     {
-      mood: 'triumph',
+      mood: 'heroic',
       caption: {
         en: 'They burn incense, kneel twice, and swear.',
         'zh-Hant': '三個人一齊跪低，點起香，講咗一句好重要嘅說話——',
@@ -194,6 +199,7 @@ export const PEACH_GARDEN_OATH: Story = {
       ],
     },
     {
+      mood: 'warm',
       caption: {
         en: 'Liu Bei is eldest, Guan Yu second, Zhang Fei the youngest.',
         'zh-Hant': '意思即係話：我哋唔係同一日出世，但以後無論有咩事，都會一齊面對。劉備做大哥，關羽做二哥，張飛最細，做三弟。',
@@ -226,6 +232,7 @@ export const PEACH_GARDEN_OATH: Story = {
       ],
     },
     {
+      mood: 'triumph',
       caption: {
         en: 'Liu Bei takes two swords, Guan Yu his crescent glaive, Zhang Fei his serpent spear. End of the first chapter.',
         'zh-Hant': '佢哋仲打好咗兵器：大哥兩把劍，二哥一把好大嘅青龍偃月刀，三弟一支彎彎曲曲嘅蛇矛。三兄弟嘅故事，就係咁開始㗎喇！下一本書，我哋再講。',

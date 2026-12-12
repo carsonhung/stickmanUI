@@ -97,9 +97,12 @@ take to read. Speech comes from the device (Cantonese for 繁中, Mandarin for �
 has recorded narration, which plugs in through the same `Voice` interface. Both are off until the
 reader turns them on, and speech only starts after a click.
 
-**Music.** Each page can name a mood (calm, tense, battle, sad, triumph) and the music follows it,
-changing at the next bar. It is made in the browser as it plays, from plucked strings, war drums and
-a gong in pentatonic modes, so there are no files and it never loops. It sits under the narration
+**Music.** It should sound like the score of a Chinese historical drama: an erhu and a dizi carry
+a tune, a zheng plucks under them, and opera percussion (clapper, small gong, cymbals), war drums
+and a big gong mark the action. Each book has its own key and theme, and each page names one of ten
+moods (calm, warm, mystery, tense, march, battle, heroic, sad, comic, triumph), which changes the
+moment the page turns. It is made in the browser as it plays, so there are no files and it never
+loops. It sits under the narration
 and dips further while a line is read. Off until the reader turns it on; the cover is silent, and
 the end page lets the last mood ring on.
 

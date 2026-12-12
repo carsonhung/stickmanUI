@@ -35,6 +35,7 @@ export const CHANGBAN: Story = {
   title: { en: 'Alone Through the Army at Changban', 'zh-Hant': '長坂坡', 'zh-Hans': '长坂坡' },
   // Taller than the other books: riders on a hill and shouts from horseback need the headroom.
   stage: { width: 800, height: 400, groundY: 350 },
+  music: { key: 'A', theme: [[5, 1.5], [4, 0.5], [2, 1], [4, 1], [2, 1], [1, 1], [0, 2], [1, 1], [2, 1], [4, 1], [5, 1], [4, 4]] },
   beats: [
     {
       mood: 'tense',
@@ -113,6 +114,7 @@ export const CHANGBAN: Story = {
       ],
     },
     {
+      mood: 'sad',
       caption: {
         en: 'She gives him the baby. He begs her to take his horse, but she will not: one horse cannot carry them all out.',
         'zh-Hant': '糜夫人將阿斗交畀趙雲。趙雲話：「夫人，你騎我匹馬，我行路保護你！」但係糜夫人知道，一匹馬，冇可能帶晒大家衝出去。',
@@ -141,6 +143,7 @@ export const CHANGBAN: Story = {
       ],
     },
     {
+      mood: 'sad',
       caption: {
         en: 'While he looks away, Lady Mi slips behind the well, so that he will save the child and not her. Zhao Yun pulls down the wall to cover the well, and bows.',
         'zh-Hant': '糜夫人唔想拖累趙雲，趁佢一個唔留神，就靜靜雞走咗去口井後面……佢用自己嘅命，換阿斗一條生路。趙雲好傷心，推倒道牆蓋住口井，向佢拜咗一拜。',
@@ -236,7 +239,7 @@ export const CHANGBAN: Story = {
       ],
     },
     {
-      mood: 'battle',
+      mood: 'heroic',
       caption: {
         en: 'Cao Cao’s army comes up to the bridge. Zhang Fei roars like thunder, and they turn and run.',
         'zh-Hant': '曹操啲兵追到橋頭，見到張飛一個人企喺度，又見到後面塵土飛揚，個個都唔敢過嚟。張飛大叫一聲，好似打雷咁，嚇到佢哋掉頭就走！',
@@ -267,7 +270,7 @@ export const CHANGBAN: Story = {
       ],
     },
     {
-      mood: 'calm',
+      mood: 'warm',
       caption: {
         en: 'Zhao Yun reaches Liu Bei and hands him his son. Liu Bei sets the baby down: for this child, he says, I nearly lost a great general. Zhao Yun weeps. End of the forty-second chapter.',
         'zh-Hant': '趙雲終於見到劉備，將阿斗交返畀佢。點知劉備將個BB放低喺地下，話：「為咗呢個細路，差啲冇咗我一員大將！」劉備唔係唔錫個仔，佢係想話畀趙雲知，佢有幾咁緊張呢個好兄弟。趙雲聽完，感動到喊。今日個故事講到呢度，下次再講啦。',

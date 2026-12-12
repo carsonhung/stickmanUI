@@ -21,6 +21,7 @@ const BOY = { en: 'Houseboy', 'zh-Hant': '書童', 'zh-Hans': '书童' };
 export const THREE_VISITS_TO_THE_COTTAGE: Story = {
   title: { en: 'Three Visits to the Thatched Cottage', 'zh-Hant': '三顧茅廬', 'zh-Hans': '三顾茅庐' },
   stage: { width: 800, height: 340, groundY: 300 },
+  music: { key: 'G', theme: [[4, 2], [3, 1], [2, 1], [1, 2], [2, 1], [0, 1], [-1, 2], [0, 2], [1, 1], [2, 3]] },
   beats: [
     {
       mood: 'calm',
@@ -43,6 +44,7 @@ export const THREE_VISITS_TO_THE_COTTAGE: Story = {
       ],
     },
     {
+      mood: 'mystery',
       caption: {
         en: 'A boy answers the gate. The master went out this morning, and no one knows when he will be back.',
         'zh-Hant': '劉備好有禮貌噉喺門口叫人，出嚟嘅係個細路書童。點知書童話：「先生今朝一早出咗去，唔知幾時返嚟喎。」劉備好失望，唯有返屋企先。',
@@ -113,7 +115,7 @@ export const THREE_VISITS_TO_THE_COTTAGE: Story = {
       ],
     },
     {
-      mood: 'tense',
+      mood: 'comic',
       caption: {
         en: 'Hours pass. Zhang Fei loses his temper, and Guan Yu holds him back.',
         'zh-Hant': '等咗好耐好耐，張飛終於忍唔住喇，話要去屋後面放火！好彩二哥關羽一手拉住佢。',
@@ -140,7 +142,7 @@ export const THREE_VISITS_TO_THE_COTTAGE: Story = {
       ],
     },
     {
-      mood: 'calm',
+      mood: 'mystery',
       caption: {
         en: 'At last Zhuge Liang wakes, and says a little poem to himself.',
         'zh-Hant': '終於，諸葛亮醒喇。佢伸個懶腰，自己吟咗首詩。意思即係話：「人生好似發夢咁，邊個最早醒呢？春天瞓得好舒服，窗外面嘅太陽慢慢行。」',
@@ -169,6 +171,7 @@ export const THREE_VISITS_TO_THE_COTTAGE: Story = {
       ],
     },
     {
+      mood: 'mystery',
       caption: {
         en: 'They talk at last. On a map he shows how the land will split in three, and where Liu Bei can make his stand.',
         'zh-Hant': '兩個人終於見面喇。諸葛亮攞出張地圖，話：「北邊畀曹操，東邊畀孫權，你就去西邊，三個人分天下。」劉備聽完，好似突然睇得好清楚噉。',
@@ -194,6 +197,7 @@ export const THREE_VISITS_TO_THE_COTTAGE: Story = {
       ],
     },
     {
+      mood: 'warm',
       caption: {
         en: 'Liu Bei bows and begs him, with tears, to come. Zhuge Liang agrees.',
         'zh-Hant': '劉備喊住同佢講：「先生你唔出嚟幫手，天下咁多百姓點算呀？」諸葛亮見佢咁有誠意，就答應咗佢。',

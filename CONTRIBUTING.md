@@ -20,12 +20,11 @@ How the books are told:
   novel's most famous lines as they are in a speech bubble, then explain them plainly on the page.
   Read it aloud with Read aloud on: it should sound natural in Cantonese.
 - **简中** follows the novel closely, in written Chinese.
-- **English** is a plain retelling for young readers.
-
-Give pages a `mood` for the background music where the feeling changes (`calm`, `tense`, `battle`,
-`sad`, `triumph`, or `'silence'`); a page without one keeps the last. End a book on `triumph` or
-`calm`. It is data only: beats, and in each
+- **English** is a plain retelling for young readers. It is data only: beats, and in each
 beat the steps to run, where an array step runs its actions together.
+
+Give every page a `mood` for the background music, chosen for what happens on that page: `calm`, `warm`, `mystery`, `tense`, `march`, `battle`, `heroic`, `sad`, `comic` or `triumph` (or `'silence'`). Give each book its own `music`: a key and a
+theme of 16 beats, so books sound apart. End a book on `triumph`, `warm` or `calm`.
 
 - Write every caption and line for `en`, `zh-Hant` and `zh-Hans`.
 - Give each character a `costume` so they read apart by line alone, and keep it in a `CAST` table.

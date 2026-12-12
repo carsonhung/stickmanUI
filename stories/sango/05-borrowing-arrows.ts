@@ -49,9 +49,10 @@ export const BORROWING_ARROWS: Story = {
   title: { en: 'Borrowing Arrows with Straw Boats', 'zh-Hant': '草船借箭', 'zh-Hans': '草船借箭' },
   // Tall: people speak from a boat's deck, so their bubbles sit high.
   stage: { width: 800, height: 440, groundY: 390 },
+  music: { key: 'C', theme: [[0, 0.5], [1, 0.5], [2, 1], [4, 0.5], [2, 0.5], [4, 1], [5, 1], [6, 0.5], [5, 0.5], [4, 1], [2, 1], [1, 1], [2, 1], [0, 2], [-1, 1], [0, 3]] },
   beats: [
     {
-      mood: 'calm',
+      mood: 'tense',
       caption: {
         en: 'Zhou Yu of Wu is jealous of clever Zhuge Liang, and sets him a trap: a hundred thousand arrows, in ten days.',
         'zh-Hant': '東吳有個大都督叫周瑜，佢好妒忌諸葛亮咁聰明，就諗咗個計仔整蠱佢：叫佢十日之內，整十萬枝箭出嚟！',
@@ -98,7 +99,7 @@ export const BORROWING_ARROWS: Story = {
       ],
     },
     {
-      mood: 'calm',
+      mood: 'mystery',
       caption: {
         en: 'Afterwards Zhuge Liang asks Lu Su, quietly, for twenty boats lined with straw bundles, and thirty men in each. “Don’t tell Zhou Yu.”',
         'zh-Hant': '周瑜走咗之後，諸葛亮靜靜雞同魯肅講：「借我二十隻船，每隻船三十個兵，船邊綁滿一紮紮嘅禾草。千祈唔好話畀周都督知呀！」魯肅聽到一頭霧水，不過都幫咗佢。',
@@ -124,6 +125,7 @@ export const BORROWING_ARROWS: Story = {
       ],
     },
     {
+      mood: 'comic',
       caption: {
         en: 'The first day: nothing. The second day: nothing. Lu Su paces up and down. Zhuge Liang just fans himself.',
         'zh-Hant': '第一日，諸葛亮冇做嘢。第二日，佢都係冇做嘢。魯肅急到行嚟行去，諸葛亮就坐喺度，撥吓佢把扇，一啲都唔緊張。',
@@ -161,7 +163,7 @@ export const BORROWING_ARROWS: Story = {
       ],
     },
     {
-      mood: 'tense',
+      mood: 'mystery',
       caption: {
         en: 'On the third night a thick fog lies on the river. Zhuge Liang takes Lu Su aboard, and the boats sail north toward Cao Cao’s camp.',
         'zh-Hant': '到咗第三晚，江面起咗好大好大嘅霧，大到對面都睇唔見。諸葛亮拉埋魯肅上船，二十隻草船一隻跟一隻，向住北岸曹操嘅大營划過去。',
@@ -193,6 +195,7 @@ export const BORROWING_ARROWS: Story = {
       ],
     },
     {
+      mood: 'comic',
       caption: {
         en: 'Near Cao Cao’s camp, Zhuge Liang has the drums beaten and the men shout. Lu Su is terrified. Zhuge Liang pours them both some wine.',
         'zh-Hant': '去到曹營附近，諸葛亮叫啲兵擂鼓、大叫，扮成要打埋去噉。魯肅嚇到腳都軟：「曹兵衝出嚟點算呀？」諸葛亮就笑笑口，倒杯酒畀佢。',
@@ -301,6 +304,7 @@ export const BORROWING_ARROWS: Story = {
       ],
     },
     {
+      mood: 'triumph',
       caption: {
         en: 'Back in camp they count more than a hundred thousand arrows. Zhou Yu sighs: Zhuge Liang is cleverer than he is. End of the forty-sixth chapter.',
         'zh-Hant': '返到東吳，一數，有成十萬幾枝箭！周瑜呆咗，嘆咗一啖氣話：「孔明真係料事如神，我真係比唔上佢！」原來借箭，只需要一個聰明嘅腦，同埋一場大霧。今日個故事講到呢度，下次再講啦。',

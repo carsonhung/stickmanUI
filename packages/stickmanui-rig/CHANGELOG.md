@@ -34,10 +34,12 @@
   a story written before its words are known.
 - Prop `bamboo`: three jointed stalks with sprays of leaves. `snow` falls when set flowing; still,
   it sits where it always did.
-- Background music: `musicBox()` makes music in the browser as it plays (plucked strings, war
-  drums and a gong in pentatonic modes, written a bar at a time so it never loops) in five moods:
-  `calm`, `tense`, `battle`, `sad` and `triumph`. A beat names its `mood` (or `'silence'`), which
-  holds until a later beat names another; `StoryPlayer` takes `music` and dips it under the voice.
+- Background music: `musicBox()` makes music in the browser as it plays in the manner of a
+  Chinese historical drama score: erhu, dizi and zheng voices, opera clapper, small gong, cymbals,
+  war drums and a big gong, written a bar at a time so it never loops. Ten moods (`calm`, `warm`, `mystery`, `tense`, `march`, `battle`, `heroic`, `sad`, `comic` or `triumph`); a beat names its `mood` (or `'silence'`) and a story its `music`: a key
+  and a theme, played in every mood. A mood changes at once, the old one fading in half a second.
+  `StoryPlayer` takes `music` and dips it under the voice. `musicBox({ context })` also renders
+  into an OfflineAudioContext.
 - Gear `bow`. Props `boat` (a war boat lined with straw bundles), `arrow` (one in flight, for `throw`),
   `arrows` (`n` arrows stuck fast in straw), `drum` and `tent`.
 

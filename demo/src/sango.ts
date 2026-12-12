@@ -114,7 +114,7 @@ soundBox.addEventListener('change', () => {
   else if (!page.hidden && player.index >= 0) void player.goto(player.index);
 });
 
-// Music made as it plays, following each page's mood (calm, tense, battle, sad, triumph). The switch
+// Music made as it plays, in each book's own key and theme, following each page's mood. The switch
 // is remembered, but browsers only start sound from a click, so it begins on the reader's next one.
 const music = musicBox();
 const musicBox_ = $<HTMLInputElement>('[data-music]');
