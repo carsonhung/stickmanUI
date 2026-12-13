@@ -68,6 +68,10 @@
   pair held out ahead). Props `basket` (of melons and greens), `table` (dining, with dishes; `w`),
   `egg` (a pigeon egg, for `throw`), `mirror` (tall, in a frame on a stand) and `bed` (a canopy bed
   with curtains; `w`).
+- Clip `sew` (seated, head bent, drawing a needle up and out; hold `gear: 'needle'`). Props
+  `peacock` (the peacock-feather cloak on a clothes stand), `burn` (a burnt hole with a wisp of
+  smoke), `darn` (stitches woven across a hole), `clock` (a western striking clock at four
+  o'clock) and `snuff` (a little snuff bottle).
 - Robe `cloak` (a long hooded cape for the snow; side-on it hangs out behind) and gear `plum` (a
   branch of plum blossom held up). Props `plum` (a red plum tree with snow on its branches) and
   `grill` (a brazier with venison on the grate).

@@ -224,6 +224,18 @@ export const CLIPS = {
       { t: 1, pose: { y: 21, spine: 10, head: 14, legF: [88, 88], legB: [84, 86], armF: [40, 150], armB: [24, 50] } },
     ],
   },
+  // Seated at work with a needle: head bent close, the back hand holds the cloth, the front hand
+  // pushes the needle in and draws the thread up and out. Hold `gear: 'needle'`.
+  sew: {
+    duration: 1.6,
+    loop: true,
+    keys: [
+      { t: 0, pose: { y: 21, spine: 12, head: 18, legF: [88, 88], legB: [84, 86], armF: [40, 70], armB: [34, 64] } },
+      { t: 0.35, pose: { y: 21, spine: 13, head: 20, legF: [88, 88], legB: [84, 86], armF: [36, 64], armB: [34, 64] } },
+      { t: 0.7, pose: { y: 21, spine: 10, head: 14, legF: [88, 88], legB: [84, 86], armF: [80, 120], armB: [34, 64] } },
+      { t: 1, pose: { y: 21, spine: 12, head: 18, legF: [88, 88], legB: [84, 86], armF: [40, 70], armB: [34, 64] } },
+    ],
+  },
   // Lift a cup high: hold `gear: 'cup'` in the front hand.
   toast: {
     duration: 0.8,

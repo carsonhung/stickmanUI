@@ -450,6 +450,29 @@ export const PROPS = {
     'M-22 -24C-20 -8 20 -8 22 -24ZM-14 -12L-18 0M14 -12L18 0M0 -10L0 0' +
     'M-24 -24L24 -24M-24 -28L24 -28M-16 -28L-16 -24M-6 -28L-6 -24M4 -28L4 -24M14 -28L14 -24' +
     'M-16 -28C-16 -35 -6 -35 -6 -28M2 -28C2 -33 12 -34 13 -28',
+  // The peacock-feather cloak (雀金裘) hung on a clothes stand: a cross-bar on a post, the cloak
+  // falling from it with its collar, and peacock eyes woven all over it.
+  peacock: () =>
+    'M-22 0L22 0M0 0L0 -30M0 -124L0 -132M-46 -124L46 -124' +
+    'M-14 -124L-40 -30Q0 -24 40 -30L14 -124M-14 -124Q0 -112 14 -124M0 -114L0 -30' +
+    [[-24, -44], [-8, -48], [12, -46], [26, -40], [-18, -68], [16, -68], [-8, -90], [8, -88], [0, -66]]
+      .map(([x, y]) => circle(x, y, 3) + `M${x} ${y + 3}L${x} ${y + 8}`)
+      .join(''),
+  // A burnt hole the size of a fingertip, ragged at the edge, with a wisp of smoke: draw it over
+  // the cloak with `z`.
+  burn: () => 'M-5 -6L-2 -10L2 -8L6 -10L7 -5L4 -2L6 2L1 1L-3 3L-6 -1ZM2 -12C-2 -16 4 -18 0 -22',
+  // Fine stitches woven across a hole, warp then weft (界線), as 晴雯 mends it.
+  darn: () =>
+    'M-5 -11L-5 1M0 -12L0 2M5 -11L5 1' +
+    'M-7 -8L7 -8M-7 -3L7 -3',
+  // A western striking clock (自鳴鐘) in a tall case, its hands at four o'clock, the pendulum
+  // swinging behind a little window.
+  clock: () =>
+    'M-14 0L-14 -88L14 -88L14 0ZM-18 0L18 0M-17 -88L0 -100L17 -88' +
+    circle(0, -72, 10) + 'M0 -72L0 -80M0 -72L5 -69' +
+    'M-8 -54L8 -54L8 -14L-8 -14ZM0 -54L0 -28' + circle(0, -25, 3),
+  // A little bottle of western snuff (鼻煙) with a stopper, the size it is in the hand.
+  snuff: () => 'M-3 0L-4.5 -5L-2 -8L-2 -10L2 -10L2 -8L4.5 -5L3 0ZM-2.6 -11.6L2.6 -11.6',
   // A folding screen (屏風): four panels with a branch of plum blossom painted across them.
   screen: (o) => {
     const w = o.w ?? 160;
