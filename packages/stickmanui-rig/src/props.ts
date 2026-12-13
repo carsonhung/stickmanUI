@@ -473,6 +473,34 @@ export const PROPS = {
     'M-8 -54L8 -54L8 -14L-8 -14ZM0 -54L0 -28' + circle(0, -25, 3),
   // A little bottle of western snuff (鼻煙) with a stopper, the size it is in the hand.
   snuff: () => 'M-3 0L-4.5 -5L-2 -8L-2 -10L2 -10L2 -8L4.5 -5L3 0ZM-2.6 -11.6L2.6 -11.6',
+  // A long stone bench (青板石凳) on two stone feet, low enough to lie on. `w` sets its length.
+  bench: (o) => {
+    const w = o.w ?? 120;
+    const l = -w / 2;
+    const r = w / 2;
+    return (
+      `M${l} -15L${r} -15L${r} -9L${l} -9Z` +
+      `M${l + 10} -9L${l + 8} 0L${l + 26} 0L${l + 24} -9M${r - 10} -9L${r - 8} 0L${r - 26} 0L${r - 24} -9`
+    );
+  },
+  // A round silk fan dropped on the ground, half under fallen petals.
+  fan: () => 'M-12 -1C-14 -10 -4 -14 2 -9C7 -5 4 0 -2 0ZM2 -3L14 0M-10 -4Q-5 -8 0 -6',
+  // Bees buzzing round flowers; set flowing, they dart about and their wings flick. Draw with `z`.
+  bees: (o) => {
+    const ph = o.phase ?? 0;
+    const f = (v: number) => v.toFixed(1);
+    return [[0, 0], [18, -10], [-14, -16]]
+      .map(([x0, y0], i) => {
+        const x = x0 + Math.sin((ph * 4 + i * 0.3) * Math.PI * 2) * 6;
+        const y = y0 + Math.cos((ph * 6 + i * 0.5) * Math.PI * 2) * 4;
+        const k = Math.abs(Math.cos((ph * 16 + i * 0.4) * Math.PI));
+        return (
+          `M${f(x - 3)} ${f(y)}Q${f(x)} ${f(y - 2.6)} ${f(x + 3)} ${f(y)}Q${f(x)} ${f(y + 2.6)} ${f(x - 3)} ${f(y)}Z` +
+          `M${f(x)} ${f(y - 2)}Q${f(x - 4)} ${f(y - 2 - 5 * k)} ${f(x - 1)} ${f(y - 2)}M${f(x)} ${f(y - 2)}Q${f(x + 4)} ${f(y - 2 - 5 * k)} ${f(x + 1)} ${f(y - 2)}`
+        );
+      })
+      .join('');
+  },
   // A folding screen (屏風): four panels with a branch of plum blossom painted across them.
   screen: (o) => {
     const w = o.w ?? 160;

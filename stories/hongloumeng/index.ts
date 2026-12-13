@@ -5,6 +5,7 @@ import { CRAB_APPLE_CLUB } from './03-crab-apple-club';
 import { GRANNY_LIU } from './04-granny-liu';
 import { RED_PLUM_IN_THE_SNOW } from './05-red-plum-in-the-snow';
 import { QINGWEN_MENDS_THE_CLOAK } from './06-qingwen-mends-the-cloak';
+import { ASLEEP_AMONG_THE_PEONIES } from './07-asleep-among-the-peonies';
 import type { CastId } from './cast';
 
 export { CAST, type CastId, type Character } from './cast';
@@ -119,5 +120,6 @@ export const BOOKS: Book[] = [
       'zh-Hans': '憨湘云醉眠芍药裀。',
     },
     cover: ['xiangyun', 'baochai'],
+    story: ASLEEP_AMONG_THE_PEONIES,
   },
 ];

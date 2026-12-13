@@ -68,6 +68,9 @@
   pair held out ahead). Props `basket` (of melons and greens), `table` (dining, with dishes; `w`),
   `egg` (a pigeon egg, for `throw`), `mirror` (tall, in a frame on a stand) and `bed` (a canopy bed
   with curtains; `w`).
+- Clip `nap` (sit down on a low bench and lie back along it, asleep). Props `bench` (a long stone
+  bench, `w` for its length), `fan` (a round fan dropped on the ground) and `bees` (bees that dart
+  about when set flowing).
 - Clip `sew` (seated, head bent, drawing a needle up and out; hold `gear: 'needle'`). Props
   `peacock` (the peacock-feather cloak on a clothes stand), `burn` (a burnt hole with a wisp of
   smoke), `darn` (stitches woven across a hole), `clock` (a western striking clock at four
