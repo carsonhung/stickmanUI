@@ -15,7 +15,7 @@ export { aim, swapSides } from './ik.js';
 export { readingTime, SPEECH_LOCALES, speechVoice, voiceQuality } from './voice.js';
 export { MOODS, musicBox } from './music.js';
 export type { Key, Mood, Music, Score } from './music.js';
-export type { Voice } from './voice.js';
+export type { SpeakOptions, Voice } from './voice.js';
 export { BEARDS, CHARMS, costumePaths, GALLOP, GEAR, HATS, horseBob, horsePath, mountedPose, mountPath, MOUNTS, ROBES } from './costume.js';
 export type { Beard, Charm, Costume, Gear, Hat, Mount, Robe } from './costume.js';
 export type { Handle } from './ik.js';

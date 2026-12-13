@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- A speaker's mouth moves while its line is read aloud: `actor.talking`, and `facePath()` takes
+  an `open` amount. The story player sets it for as long as the voice says the line.
+- `Voice.speak()` takes `onStart` and `onProgress` (how much of the line has been said, 0 to 1),
+  and the player's `onRead(text, done, who)` passes them on, for marking the words being read.
+- `player.repeat(who)` says an actor's last line on the page again, with its bubble back up;
+  `stage.actorAt(clientX, clientY)` finds the actor or bubble under a tap, and `stage.line(who)`
+  gives that line.
 - Sound: plucked strings made in the browser (Karplus-Strong, no recordings). `setSound(true)`
   inside a click turns it on; `pluckTone()` plays a pitch, `zhengFreq()` tunes a zheng's strings
   to the D pentatonic. `stage.sound = false` silences one stage.

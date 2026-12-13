@@ -210,10 +210,14 @@ export function bodyPath(j: Joints): string {
 
 /** Two short strokes for eyes and one for a mouth, all line: on the facing side of the head when
  * side-on, centred when the figure faces the reader. */
-export function facePath(j: Joints, face: Face, facing: Facing = 1): string {
+/**
+ * The face as one path. `open` (0 to 1) opens the mouth for talking: the lips part and the lower
+ * one drops, whatever the face's mood. A sleeping face keeps its mouth shut.
+ */
+export function facePath(j: Joints, face: Face, facing: Facing = 1, open = 0): string {
   if (face === 'none') return '';
   const c = j.head;
-  if (facing === 0) return frontFace(c, face);
+  if (facing === 0) return frontFace(c, face, open);
   const g = j.gaze;
   // `a` runs along the gaze, `b` down the face; d is the face's "down", whichever way it looks.
   const d = { x: -g.y * facing, y: g.x * facing };
@@ -227,8 +231,10 @@ export function facePath(j: Joints, face: Face, facing: Facing = 1): string {
   const h = face === 'surprised' ? 2.4 : 1.5;
   let out = stroke(r * 0.3, -1.5 - h, -1.5 + h) + stroke(r * 0.7, -1.5 - h, -1.5 + h);
   if (face === 'angry') out += `M${pt(at(r * 0.15, -5.2))}L${pt(at(r * 0.85, -3.6))}`;
-  if (face === 'surprised') {
+  if (face === 'surprised' && !(open > 0)) {
     out += `M${pt(at(r * 0.45, 3.4))}L${pt(at(r * 0.65, 3.4))}L${pt(at(r * 0.65, 5.6))}L${pt(at(r * 0.45, 5.6))}Z`;
+  } else if (open > 0) {
+    out += `M${pt(at(r * 0.3, 4))}L${pt(at(r * 0.8, 4))}Q${pt(at(r * 0.55, 5.4 + open * 5.2))} ${pt(at(r * 0.3, 4))}Z`;
   } else {
     const curve = face === 'happy' ? 6.8 : face === 'sad' || face === 'angry' ? 2.2 : 4.4;
     out += `M${pt(at(r * 0.22, 4.2))}Q${pt(at(r * 0.52, curve))} ${pt(at(r * 0.82, 4.2))}`;
@@ -237,7 +243,7 @@ export function facePath(j: Joints, face: Face, facing: Facing = 1): string {
 }
 
 /** The face looking straight out: eyes either side of the middle, the mouth under them. */
-function frontFace(c: Point, face: Face): string {
+function frontFace(c: Point, face: Face, open = 0): string {
   const at = (x: number, y: number): Point => ({ x: c.x + x, y: c.y + y });
   if (face === 'sleepy') {
     const lid = (x: number) => `M${pt(at(x - 1.6, -1.8))}Q${pt(at(x, -0.6))} ${pt(at(x + 1.6, -1.8))}`;
@@ -246,7 +252,8 @@ function frontFace(c: Point, face: Face): string {
   const h = face === 'surprised' ? 2.2 : 1.4;
   let out = `M${pt(at(-3, -1.8 - h))}L${pt(at(-3, -1.8 + h))}M${pt(at(3, -1.8 - h))}L${pt(at(3, -1.8 + h))}`;
   if (face === 'angry') out += `M${pt(at(-5, -5.4))}L${pt(at(-1.2, -4))}M${pt(at(5, -5.4))}L${pt(at(1.2, -4))}`;
-  if (face === 'surprised') return out + `M${pt(at(-1.2, 3.2))}L${pt(at(1.2, 3.2))}L${pt(at(1.2, 5.6))}L${pt(at(-1.2, 5.6))}Z`;
+  if (face === 'surprised' && !(open > 0)) return out + `M${pt(at(-1.2, 3.2))}L${pt(at(1.2, 3.2))}L${pt(at(1.2, 5.6))}L${pt(at(-1.2, 5.6))}Z`;
+  if (open > 0) return out + `M${pt(at(-3, 4))}L${pt(at(3, 4))}Q${pt(at(0, 5.4 + open * 5.2))} ${pt(at(-3, 4))}Z`;
   const curve = face === 'happy' ? 7 : face === 'sad' || face === 'angry' ? 2.4 : 4.6;
   return out + `M${pt(at(-3.6, 4.2))}Q${pt(at(0, curve))} ${pt(at(3.6, 4.2))}`;
 }

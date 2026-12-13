@@ -6,9 +6,19 @@
 // recorded narration, implement `Voice` with audio files instead: `speak` plays the clip for a
 // line and resolves when it ends.
 
+export interface SpeakOptions {
+  lang: string;
+  /** The speaker's actor id; none for the narrator. */
+  who?: string;
+  /** Called when the line starts to sound (it may have waited behind another). */
+  onStart?: () => void;
+  /** Called as the line is said, with how much of it has been said so far, from 0 to 1. */
+  onProgress?: (done: number) => void;
+}
+
 export interface Voice {
   /** Say a line; resolves once it has been said, or skipped. `who` is the speaker's actor id, if any. */
-  speak(text: string, o: { lang: string; who?: string }): Promise<void>;
+  speak(text: string, o: SpeakOptions): Promise<void>;
   /** Stop at once, settling anything still being said. */
   stop(): void;
 }
@@ -66,7 +76,7 @@ export function speechVoice(o: { rate?: number; locales?: Record<string, string>
     );
   };
   return {
-    speak(text, { lang, who }) {
+    speak(text, { lang, who, onStart, onProgress }) {
       if (!synth || !text.trim()) return Promise.resolve();
       return new Promise((resolve) => {
         const tag = locales[lang] ?? lang;
@@ -84,6 +94,9 @@ export function speechVoice(o: { rate?: number; locales?: Record<string, string>
         };
         // Some engines never fire `end`; give up after a generous reading time.
         timer = window.setTimeout(done, 4000 + readingTime(text) * 2);
+        u.onstart = () => onStart?.();
+        // Word boundaries, where the engine reports them, say how far the reading has got.
+        u.onboundary = (e) => onProgress?.(Math.min(1, e.charIndex / text.length));
         u.onend = done;
         // Refused (no click yet) or failed: keep the page up for as long as it takes to read.
         u.onerror = () => {

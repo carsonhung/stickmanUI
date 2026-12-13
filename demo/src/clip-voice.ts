@@ -3,7 +3,7 @@
 // Lines are said one after another, in the order they were asked for: the player asks for the
 // caption and then each bubble's line while the picture moves.
 
-import { readingTime, type Voice } from 'stickmanui-rig';
+import { readingTime, type SpeakOptions, type Voice } from 'stickmanui-rig';
 
 type Manifest = Record<string, string>;
 
@@ -26,7 +26,7 @@ export function clipVoice(fallback: Voice, folder: () => string | null): Voice {
   let audio: HTMLAudioElement | null = null;
   const pending = new Set<() => void>();
 
-  const play = (url: string, text: string) =>
+  const play = (url: string, text: string, o: SpeakOptions) =>
     new Promise<void>((resolve) => {
       const a = new Audio(url);
       audio = a;
@@ -38,6 +38,8 @@ export function clipVoice(fallback: Voice, folder: () => string | null): Voice {
         resolve();
       };
       pending.add(done);
+      a.onplaying = () => o.onStart?.();
+      a.ontimeupdate = () => a.duration && o.onProgress?.(Math.min(1, a.currentTime / a.duration));
       a.onended = done;
       // Not loaded, or the browser wants a click first: keep the line up as long as it takes to read.
       a.onerror = () => {
@@ -58,7 +60,7 @@ export function clipVoice(fallback: Voice, folder: () => string | null): Voice {
         const lines = dir ? await load(`${dir}/${o.lang}`) : {};
         if (mine !== epoch) return;
         const clip = lines[text];
-        if (clip) await play(`${import.meta.env.BASE_URL}voice/${dir}/${o.lang}/${clip}`, text);
+        if (clip) await play(`${import.meta.env.BASE_URL}voice/${dir}/${o.lang}/${clip}`, text, o);
         else await fallback.speak(text, o);
       });
       queue = line;

@@ -102,6 +102,9 @@ export interface ActorOptions {
   drawOn?: boolean;
 }
 
+/** How far a talking mouth opens, shape after shape. */
+const MOUTH = [1, 0.3, 0.8, 0, 1, 0.5, 0.15, 0.9, 0];
+
 export class Actor {
   readonly id: string;
   name: string;
@@ -110,6 +113,8 @@ export class Actor {
   facing: Facing;
   scale: number;
   face: Face;
+  /** Talking: the mouth opens and closes until this is false again. The story player sets it while a line is said. */
+  talking = false;
   readonly g: SVGGElement;
   private parts: SVGPathElement[];
   private headEl: SVGCircleElement;
@@ -361,7 +366,9 @@ export class Actor {
     this.headEl.setAttribute('cx', j.head.x.toFixed(1));
     this.headEl.setAttribute('cy', j.head.y.toFixed(1));
     const shown = this.reveal > 0.95;
-    this.faceEl.setAttribute('d', shown ? facePath(j, this.face, this.facing) : '');
+    // A talking mouth flaps on a loose rhythm, about six shapes a second; still under reduced motion.
+    const open = this.talking && !st.reduced ? MOUTH[Math.floor(performance.now() / 160) % MOUTH.length] : 0;
+    this.faceEl.setAttribute('d', shown ? facePath(j, this.face, this.facing, open) : '');
     // The costume appears once the figure is drawn, like the face.
     const c = costumePaths(j, this.dress, this.facing);
     this.wearEl.setAttribute('d', shown ? c.wear : '');
@@ -693,6 +700,7 @@ export class Stage implements Tickable {
   readonly props = new Map<string, Prop>();
   private groundEl: SVGPathElement;
   private bubbles = new Map<string, HTMLElement>();
+  private said = new Map<string, string>();
   private captionEl: HTMLElement | null = null;
   private cam = { x: 0, to: 0, speed: 0, resolve: null as null | (() => void) };
   /** When true every action completes at once: used to replay earlier beats when scrubbing. */
@@ -812,6 +820,7 @@ export class Stage implements Tickable {
     b.dataset.speaker = id;
     this.layer.append(b);
     this.bubbles.set(id, b);
+    this.said.set(id, text);
     this.placeBubble(a, b);
   }
 
@@ -821,6 +830,37 @@ export class Stage implements Tickable {
       b.remove();
       this.bubbles.delete(k);
     }
+    // Hushing everyone starts a new page: nobody has said anything on it yet.
+    if (!id) this.said.clear();
+  }
+
+  /** The line an actor last said on this page, whether or not its bubble is still up. */
+  line(id: string): string | undefined {
+    return this.said.get(id);
+  }
+
+  hasBubble(id: string): boolean {
+    return this.bubbles.has(id);
+  }
+
+  /**
+   * The actor under a point on screen (a tap's `clientX`, `clientY`), or the speaker whose
+   * bubble is there. A figure is thin lines, so its whole outline box counts, with a margin.
+   */
+  actorAt(clientX: number, clientY: number, margin = 10): string | null {
+    for (const [id, b] of this.bubbles) {
+      const r = b.getBoundingClientRect();
+      if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) return id;
+    }
+    let best: string | null = null;
+    let near = Infinity;
+    for (const [id, a] of this.actors) {
+      const r = a.g.getBoundingClientRect();
+      if (!r.width || clientX < r.left - margin || clientX > r.right + margin || clientY < r.top - margin || clientY > r.bottom + margin) continue;
+      const d = Math.abs(clientX - (r.left + r.right) / 2);
+      if (d < near) [best, near] = [id, d];
+    }
+    return best;
   }
 
   caption(text: string | null) {

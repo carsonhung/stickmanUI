@@ -2,6 +2,7 @@
 // The same reader as the 三國演義 series (sango.ts), with its own shelf, cast and wording.
 // A page is one beat of the book's story: the picture animates, the words sit underneath.
 import { figureSVG, musicBox, pick, renderComic, speechVoice, Stage, StoryPlayer, type ClipName } from 'stickmanui-rig';
+import { readAlong } from './read-along';
 import { clipVoice } from './clip-voice';
 import { BOOKS, CAST, SERIES, type Book, type CastId, type Character } from '../../stories/hongloumeng';
 
@@ -95,6 +96,7 @@ const stage = new Stage(stageHost, { width: 800, height: 340, groundY: 300, labe
 let book: Book | null = null;
 let player: StoryPlayer | null = null;
 const page = $('[data-page]');
+const pageText = readAlong($('[data-text]'));
 
 // A sound book: autoplay turns the pages, and a voice reads each page and every line aloud
 // (Cantonese for 繁中, Mandarin for 简中, where the device has those voices).
@@ -178,9 +180,11 @@ function openBook(b: Book) {
     autoplay: autoplayBox.checked,
     voice: soundBox.checked ? voice : undefined,
     onEnd: () => show('end'),
+    // The sentence being read is marked on the page; a character's own line needs no mark.
+    onRead: (text, done, who) => who || pageText.read(text, done),
     onBeat: (i, total) => {
       $('[data-count]').textContent = t('pageOf', { i: num(i + 1), n: num(total) });
-      $('[data-text]').textContent = pick(b.story!.beats[i].caption, lang);
+      pageText.set(pick(b.story!.beats[i].caption, lang));
       $<HTMLButtonElement>('[data-prev]').disabled = i === 0;
       $('[data-next]').textContent = i === total - 1 ? t('lastPage') : t('nextPage');
       // A page turn: the new page slides in, unless motion is reduced.
@@ -212,7 +216,12 @@ $('[data-open]').addEventListener('click', () => {
   void player?.goto(0);
 });
 $('[data-next]').addEventListener('click', turn);
-stageHost.addEventListener('click', turn);
+// A tap on a character who has spoken says the line again; anywhere else turns the page.
+stageHost.addEventListener('click', (e) => {
+  const who = soundBox.checked && player && !player.playing ? stage.actorAt(e.clientX, e.clientY) : null;
+  if (who && stage.line(who)) void player!.repeat(who);
+  else turn();
+});
 $('[data-prev]').addEventListener('click', () => void player?.prev());
 $('[data-again]').addEventListener('click', () => {
   show('page');

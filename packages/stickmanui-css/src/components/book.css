@@ -115,6 +115,14 @@
     line-height: 1.5;
   }
 
+  /* Read-along: wrap each sentence in a span and put .is-reading on the one being read aloud. */
+  .sk-page-text > .is-reading {
+    text-decoration: underline;
+    text-decoration-color: var(--color-sk-accent);
+    text-decoration-thickness: var(--sk-stroke);
+    text-underline-offset: 0.3em;
+  }
+
   /* A page turn: the new page slides in from the right edge. */
   .sk-page.is-turning {
     animation: sk-page-turn var(--sk-motion-slow) ease-out;

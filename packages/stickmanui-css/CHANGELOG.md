@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Read-along: in `sk-page-text`, a sentence span with `.is-reading` is underlined in the accent
+  pen while it is read aloud.
 - Comic panels put their caption in a box above the picture instead of over its top corner, so a
   long caption no longer hides the top of the drawing or a speech bubble there.
 - On a small stage a bubble's tail sits nearer its end, so a speaker near the right edge keeps the

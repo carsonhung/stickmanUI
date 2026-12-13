@@ -57,6 +57,16 @@ export function pick(t: Text | undefined, lang: string): string {
   return t[lang] ?? Object.values(t)[0] ?? '';
 }
 
+/** Say an actor's line aloud, the mouth moving for as long as it sounds. */
+async function sayAloud(stage: Stage, voice: Voice, who: string, text: string, lang: string): Promise<void> {
+  const actor = stage.actors.get(who);
+  try {
+    await voice.speak(text, { lang, who, onStart: () => actor && (actor.talking = true) });
+  } finally {
+    if (actor) actor.talking = false;
+  }
+}
+
 async function run(stage: Stage, a: Action, lang: string, voice?: Voice): Promise<void> {
   if ('enter' in a) {
     const actor = stage.addActor({
@@ -121,7 +131,7 @@ async function run(stage: Stage, a: Action, lang: string, voice?: Voice): Promis
     const text = pick(a.text, lang);
     stage.say(a.say, text, { style: a.style, accent: a.accent });
     // With a voice, the line is said before the story goes on.
-    if (voice && !stage.instant && !stage.reduced) await voice.speak(text, { lang, who: a.say });
+    if (voice && !stage.instant && !stage.reduced) await sayAloud(stage, voice, a.say, text, lang);
     return;
   }
   if ('hush' in a || 'all' in a) {
@@ -144,6 +154,11 @@ export interface PlayerOptions {
   onEnd?: () => void;
   /** Reads captions and speech bubbles aloud (see `speechVoice()`). */
   voice?: Voice;
+  /**
+   * Called as the voice reads: the text being read, how much of it has been read (0 to 1, and 1
+   * once more when it ends), and the speaker, or none for the narrator reading the caption.
+   */
+  onRead?: (text: string, done: number, who?: string) => void;
   /** Plays each page's mood, and dips under the voice (see `musicBox()`). */
   music?: Music;
   /** Turn to the next beat by itself once a beat has played and been read. */
@@ -157,6 +172,7 @@ export class StoryPlayer {
   playing = false;
   private token = 0;
   private waiting = 0;
+  private repeating = false;
   private autoOn: boolean;
   voice: Voice | undefined;
   private musicBox: Music | undefined;
@@ -224,11 +240,18 @@ export class StoryPlayer {
   private get speaker(): Voice | undefined {
     const v = this.voice;
     const m = this.musicBox;
-    if (!v || !m) return v;
+    const onRead = this.o.onRead;
+    if (!v || (!m && !onRead)) return v;
     return {
       speak: (text, o) => {
-        m.duck(true);
-        return v.speak(text, o).finally(() => m.duck(false));
+        m?.duck(true);
+        const read = (done: number) => onRead?.(text, done, o.who);
+        const said = v.speak(text, {
+          ...o,
+          onStart: () => (o.onStart?.(), read(0)),
+          onProgress: (done) => (o.onProgress?.(done), read(done)),
+        });
+        return said.finally(() => (m?.duck(false), read(1)));
       },
       stop: () => v.stop(),
     };
@@ -253,6 +276,28 @@ export class StoryPlayer {
       else await run(this.stage, step, this.lang, voice);
     }
     await narration;
+  }
+
+  /**
+   * Say an actor's line again: the last one it said on this page, with its bubble back up. For a
+   * reader who taps a character.
+   * Does nothing while the page is still playing, with no voice, or if the actor has said nothing.
+   */
+  async repeat(who: string): Promise<boolean> {
+    const voice = this.speaker;
+    const text = this.stage.line(who);
+    if (!voice || !text || this.playing || this.repeating) return false;
+    const token = this.token;
+    this.repeating = true;
+    const shown = this.stage.hasBubble(who);
+    if (!shown) this.stage.say(who, text);
+    try {
+      await sayAloud(this.stage, voice, who, text, this.lang);
+    } finally {
+      this.repeating = false;
+      if (!shown && token === this.token) this.stage.hush(who);
+    }
+    return token === this.token;
   }
 
   /** Jump to beat `i`: replay everything before it instantly, then play it. */
