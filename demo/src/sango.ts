@@ -42,6 +42,14 @@ const t = (key: string, vars: Record<string, string | number> = {}) =>
 const num = (n: number) => {
   if (lang === 'en') return String(n);
   if (n <= 10) return NUM_HANT[n];
+  // Hundreds: 一百、一百零三、一百一十、一百二十。
+  if (n >= 100) {
+    const rest = n % 100;
+    const head = `${NUM_HANT[Math.floor(n / 100)]}百`;
+    if (!rest) return head;
+    if (rest < 10) return `${head}零${NUM_HANT[rest]}`;
+    return `${head}${NUM_HANT[Math.floor(rest / 10)]}十${rest % 10 ? NUM_HANT[rest % 10] : ''}`;
+  }
   const tens = Math.floor(n / 10);
   return `${tens > 1 ? NUM_HANT[tens] : ''}十${NUM_HANT[n % 10]}`;
 };

@@ -95,9 +95,11 @@
     border-bottom: 0;
   }
 
-  /* Verse written on a page's picture reads at the size of the book, a little above the caption. */
+  /* Verse written on a page's picture reads at the size of the book, a little above the caption:
+     about 23px on a 975px stage, the size the books are laid out for, and in step with the stage
+     on a phone. */
   .sk-page .sk-stage-layer > .sk-verse {
-    font-size: clamp(0.875rem, 3cqi, 1.75rem);
+    font-size: clamp(0.5625rem, 2.4cqw, 1.75rem);
   }
 
   /* A cover drawn as a small scene on a bare stage. */

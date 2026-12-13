@@ -136,6 +136,16 @@ export const CAST = {
     },
     costume: { hat: 'helmet', beard: 'whiskers', gear: 'sword' },
   },
+  jiangwei: {
+    name: { en: 'Jiang Wei', 'zh-Hant': '姜維', 'zh-Hans': '姜维' },
+    style: { en: 'Boyue', 'zh-Hant': '伯約', 'zh-Hans': '伯约' },
+    note: {
+      en: 'Zhuge Liang’s pupil and heir, the young general who carried out his last plan.',
+      'zh-Hant': '孔明嘅徒弟，接佢班嘅年輕大將。',
+      'zh-Hans': '孔明传人，继其遗志的年轻大将。',
+    },
+    costume: { hat: 'helmet', beard: 'none', gear: 'spear' },
+  },
   simazhao: {
     name: { en: 'Sima Zhao', 'zh-Hant': '司馬昭', 'zh-Hans': '司马昭' },
     style: { en: 'Zishang', 'zh-Hant': '子上', 'zh-Hans': '子上' },

@@ -6,6 +6,7 @@ import { CHANGBAN } from './04-changban';
 import { BORROWING_ARROWS } from './05-borrowing-arrows';
 import { RED_CLIFFS } from './06-red-cliffs';
 import { EMPTY_CITY } from './07-empty-city';
+import { WUZHANG_PLAINS } from './08-wuzhang-plains';
 import type { CastId } from './cast';
 
 export { CAST, type CastId, type Character } from './cast';
@@ -121,5 +122,17 @@ export const BOOKS: Book[] = [
     },
     cover: ['zhuge', 'simayi', 'simazhao'],
     story: EMPTY_CITY,
+  },
+  {
+    n: 8,
+    chapters: [103, 104],
+    title: { en: 'The Last Trick of Zhuge Liang', 'zh-Hant': '死諸葛走生仲達', 'zh-Hans': '死诸葛走生仲达' },
+    blurb: {
+      en: 'Fire in the valley, rain from the sky, and a statue in a carriage: Zhuge Liang’s last game with Sima Yi.',
+      'zh-Hant': '上方谷一把火，天降大雨；五丈原星落，一個木像仲嚇走司馬懿。',
+      'zh-Hans': '上方谷火起，天降大雨；五丈原星落，木像吓退司马懿。',
+    },
+    cover: ['zhuge', 'simayi', 'jiangwei'],
+    story: WUZHANG_PLAINS,
   },
 ];
