@@ -50,7 +50,7 @@ export const QINGWEN_MENDS_THE_CLOAK: Story = {
       },
       steps: [
         ...inBed,
-        enter('baoyu', 400, { from: 880, facing: -1 }),
+        enter('baoyu', 440, { from: 880, facing: -1 }),
         {
           say: 'baoyu',
           text: {
@@ -61,7 +61,7 @@ export const QINGWEN_MENDS_THE_CLOAK: Story = {
         },
         [
           { hush: 'baoyu' },
-          { draw: 'snuff', kind: 'snuff', x: 382, z: 52 },
+          { draw: 'snuff', kind: 'snuff', x: 422, z: 52 },
         ],
         { throw: 'snuff', to: 124, z: 30, h: 20, duration: 0.7 },
         [
