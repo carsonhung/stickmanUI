@@ -280,9 +280,9 @@ export const ASLEEP_AMONG_THE_PEONIES: Story = {
           { draw: 'bfly', kind: 'butterfly', x: 250, z: 120, flow: 0.5 },
         ],
         [
-          enter('baoyu', 410, { from: 880, facing: -1 }),
-          enter('daiyu', 464, { from: 880, facing: -1 }),
-          enter('baochai', 516, { from: 880, facing: -1, scale: 0.94 }),
+          enter('baoyu', 432, { from: 880, facing: -1 }),
+          enter('daiyu', 482, { from: 880, facing: -1 }),
+          enter('baochai', 530, { from: 880, facing: -1, scale: 0.94 }),
         ],
         { face: 'daiyu', is: 'happy' },
         {

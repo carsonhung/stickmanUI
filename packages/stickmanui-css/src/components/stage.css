@@ -36,15 +36,25 @@
        their whole bubble on the picture. */
     --sk-tail-in: min(2rem, 5cqi);
     --sk-tail-x: var(--sk-tail-in);
-    translate: calc(-1 * var(--sk-tail-x) - 7px) calc(-100% - 12px);
+    /* The tail, and the gap it spans above the head, shrink with a phone-sized stage: 14px and
+       12px from about 600px wide up. */
+    --sk-tail-size: min(14px, 2.4cqi);
+    translate: calc(-1 * var(--sk-tail-x) - var(--sk-tail-size) / 2) calc(-100% - var(--sk-tail-size) * 6 / 7);
     width: max-content;
     max-width: min(18rem, 45%);
-    font-size: clamp(0.6875rem, 2.1cqi, var(--sk-text-lg));
+    /* Text scales with the stage, so a phone shows the same composition, down to a floor of 8px. */
+    font-size: clamp(0.5rem, 2.1cqi, var(--sk-text-lg));
     padding: 0.4em 0.8em 0.5em;
   }
 
+  .sk-stage-layer > .sk-bubble:not(.sk-thought)::after {
+    width: var(--sk-tail-size);
+    height: var(--sk-tail-size);
+    margin-top: calc(var(--sk-tail-size) * -3 / 7);
+  }
+
   .sk-stage-layer > .sk-bubble[data-tail="right"] {
-    --sk-tail-x: calc(100% - var(--sk-tail-in) - 14px);
+    --sk-tail-x: calc(100% - var(--sk-tail-in) - var(--sk-tail-size));
   }
 
   .sk-stage-layer > .sk-caption {
@@ -56,18 +66,20 @@
     left: 2.5cqi;
   }
 
-  /* Verse: lines of a poem written onto the picture, top to bottom and right to left. */
+  /* Verse: lines of a poem written onto the picture, top to bottom and right to left. Its sizes are
+     in cqw, not cqi: in vertical writing cqi would mean the stage's height, which an inline-size
+     container does not give, so it fell back to the window's height and never shrank on a phone. */
   .sk-stage-layer > .sk-verse {
-    top: 4cqi;
-    right: 4cqi;
+    top: 4cqw;
+    right: 4cqw;
     /* Block, not flex: in vertical writing the lines then stack right to left by themselves. */
     display: block;
     writing-mode: vertical-rl;
     /* A set height, not a maximum: a vertical box in a horizontal page would otherwise be sized
        from the wrong axis and wrap every few characters. */
-    height: calc(100% - 8cqi);
+    height: calc(100% - 8cqw);
     font-family: var(--font-sk-hand);
-    font-size: clamp(0.75rem, 2.6cqi, var(--sk-text-xl, 1.5rem));
+    font-size: clamp(0.5rem, 2.1cqw, var(--sk-text-xl, 1.5rem));
     line-height: 1.3;
     letter-spacing: 0.12em;
     color: var(--color-sk-ink);
@@ -85,7 +97,7 @@
 
   .sk-stage-layer > .sk-verse[data-side="left"] {
     right: auto;
-    left: 4cqi;
+    left: 4cqw;
   }
 
   .sk-stage-layer > .sk-verse.is-across {
