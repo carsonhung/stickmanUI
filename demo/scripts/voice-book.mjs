@@ -35,10 +35,21 @@ const STYLE = {
   },
 };
 
-// Who sounds like what. Unknown speakers fall back to the narrator's voice.
+// Who sounds like what: a kind from STYLE, or a voice and a way of speaking of the speaker's own,
+// so the cousins can be told apart by ear. Unknown speakers fall back to the narrator's voice.
+const girl = (voice, how) => ({ 'zh-Hant': { voice, how: `用${how}，自然地用香港廣東話講：` } });
 const SPEAKERS = {
-  baoyu: 'male', qingwen: 'female', jiamu: 'old', daiyu: 'female', baochai: 'female', xifeng: 'female',
-  xiangyun: 'female', tanchun: 'female', liulaolao: 'old', sheyue: 'female', xiren: 'female',
+  baoyu: 'male', qingwen: 'female', jiamu: 'old',
+  daiyu: girl('Achernar', '斯文、柔弱、有啲多愁善感嘅少女聲'),
+  baochai: girl('Kore', '溫柔穩重嘅少女聲'),
+  xiangyun: girl('Zephyr', '爽朗活潑、成日笑嘅少女聲'),
+  tanchun: girl('Despina', '爽快醒目嘅少女聲'),
+  xifeng: girl('Laomedeia', '精明爽快、笑笑口嘅少奶奶聲'),
+  liwan: girl('Callirrhoe', '溫和斯文嘅大嫂聲'),
+  wangfuren: girl('Vindemiatrix', '端莊溫和嘅太太聲'),
+  liulaolao: girl('Gacrux', '鄉下老婆婆嘅聲，爽朗又搞笑'),
+  xiren: girl('Autonoe', '溫柔體貼嘅丫鬟聲'),
+  maid: girl('Erinome', '細細個、好活潑嘅小丫鬟聲'),
   liubei: 'male', guanyu: 'male', zhangfei: 'male', zhuge: 'male', caocao: 'male', zhaoyun: 'male',
 };
 
@@ -94,7 +105,9 @@ export const clipName = (text) => createHash('sha1').update(text).digest('hex').
 async function voiceLine(key, { text, who }, file) {
   const styles = STYLE[lang];
   if (!styles) throw new Error(`No voices set up for ${lang}`);
-  const s = styles[who ? (SPEAKERS[who] ?? 'narrator') : 'narrator'];
+  const own = who ? (SPEAKERS[who] ?? 'narrator') : 'narrator';
+  const s = typeof own === 'string' ? styles[own] : own[lang];
+  if (!s) throw new Error(`No ${lang} voice for ${who}`);
   const res = await fetch(ENDPOINT, {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
