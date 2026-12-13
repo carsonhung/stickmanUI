@@ -2,6 +2,7 @@
 // The same reader as the 三國演義 series (sango.ts), with its own shelf, cast and wording.
 // A page is one beat of the book's story: the picture animates, the words sit underneath.
 import { figureSVG, musicBox, pick, renderComic, speechVoice, Stage, StoryPlayer, type ClipName } from 'stickmanui-rig';
+import { clipVoice } from './clip-voice';
 import { BOOKS, CAST, SERIES, type Book, type CastId, type Character } from '../../stories/hongloumeng';
 
 type Locale = 'en' | 'zh-Hant' | 'zh-Hans';
@@ -98,7 +99,8 @@ const page = $('[data-page]');
 // A sound book: autoplay turns the pages, and a voice reads each page and every line aloud
 // (Cantonese for 繁中, Mandarin for 简中, where the device has those voices).
 // A little slower than normal speech: these are read to children.
-const voice = speechVoice({ rate: 0.88 });
+// Where a book has recorded lines (demo/public/voice), those are played instead.
+const voice = clipVoice(speechVoice({ rate: 0.88 }), () => (book ? `hongloumeng-${book.n}` : null));
 const autoplayBox = $<HTMLInputElement>('[data-autoplay]');
 const soundBox = $<HTMLInputElement>('[data-sound]');
 autoplayBox.checked = localStorage.getItem('stickmanui-autoplay') === '1';
