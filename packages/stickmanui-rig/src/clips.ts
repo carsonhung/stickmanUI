@@ -236,6 +236,18 @@ export const CLIPS = {
       { t: 1, pose: { y: 21, spine: 12, head: 18, legF: [88, 88], legB: [84, 86], armF: [40, 70], armB: [34, 64] } },
     ],
   },
+  // Sit down on a low bench and lie back along it, asleep: the body comes to rest a bench's height
+  // (15) above the ground, an arm thrown up by the head.
+  nap: {
+    duration: 1.4,
+    loop: false,
+    keys: [
+      { t: 0, pose: {} },
+      { t: 0.4, pose: { y: 14, spine: 18, legF: [55, 70], legB: [50, 66], armF: [30, 20], armB: [20, 20] } },
+      { t: 0.7, pose: { y: 18, spine: -40, head: 6, legF: [80, 40], legB: [78, 40], armF: [60, 20], armB: [40, 20] } },
+      { t: 1, pose: { y: 22, spine: -88, head: 4, armF: [150, 60], armB: [80, 10], legF: [88, 4], legB: [92, 10] } },
+    ],
+  },
   // Lift a cup high: hold `gear: 'cup'` in the front hand.
   toast: {
     duration: 0.8,

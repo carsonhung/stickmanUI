@@ -15,21 +15,21 @@ const TEXT: Record<Locale, Record<string, string>> = {
     kit: '← stickmanUI', shelf: 'The books', cast: 'Who’s who', castHint: 'Everyone is one pen: tell them apart by hair, what hangs at the neck and what they carry.',
     autoplay: 'Autoplay', sound: 'Read aloud', music: 'Music', toShelf: '← All books', read: 'Read', allPages: 'All pages', open: 'Open the book', prevPage: 'Back', nextPage: 'Turn the page', lastPage: 'Close the book',
     theEnd: 'The end', again: 'Read again', nextBook: 'Next: {t}', soon: 'Coming soon', readBook: 'Read', book: 'Book {n}',
-    chapter: 'Chapter {a}', chapters: 'Chapters {a}–{b}', pageOf: 'Page {i} of {n}', endNote: 'Book {n} of {total}. More are on the shelf, being drawn.',
+    chapter: 'Chapter {a}', chapters: 'Chapters {a}–{b}', pageOf: 'Page {i} of {n}', endNote: 'Book {n} of {total}. More are on the shelf, being drawn.', endNoteAll: 'Book {n} of {total}. That is the whole shelf: pick any book to read again.',
     hint: 'Click the picture, press Space or → to turn the page. ← goes back.', alias: 'also called {s}',
   },
   'zh-Hant': {
     kit: '← stickmanUI', shelf: '書架', cast: '人物', castHint: '人人都係一枝筆畫出嚟：睇髮型、頸上戴住乜同手上拎住乜就分得出。',
     autoplay: '自動揭頁', sound: '讀出嚟', music: '配樂', toShelf: '← 返書架', read: '睇書', allPages: '全部頁', open: '打開本書', prevPage: '上一頁', nextPage: '揭頁', lastPage: '合埋本書',
     theEnd: '完', again: '再睇一次', nextBook: '下一本：{t}', soon: '即將出版', readBook: '睇', book: '第{n}冊',
-    chapter: '第{a}回', chapters: '第{a}至{b}回', pageOf: '第{i}頁，共{n}頁', endNote: '全套第{n}冊，共{total}冊。其餘幾本仲畫緊。',
+    chapter: '第{a}回', chapters: '第{a}至{b}回', pageOf: '第{i}頁，共{n}頁', endNote: '全套第{n}冊，共{total}冊。其餘幾本仲畫緊。', endNoteAll: '全套第{n}冊，共{total}冊。成套書出齊喇，鍾意邊本就再睇邊本。',
     hint: '撳幅畫、空白鍵或者 → 揭頁，← 返轉頭。', alias: '又叫{s}',
   },
   'zh-Hans': {
     kit: '← stickmanUI', shelf: '书架', cast: '人物', castHint: '人人都是一支笔画出来的：看发髻、颈上挂着什么和手上拿着什么就能分辨。',
     autoplay: '自动翻页', sound: '朗读', music: '配乐', toShelf: '← 回书架', read: '阅读', allPages: '全部页面', open: '打开这本书', prevPage: '上一页', nextPage: '翻页', lastPage: '合上书',
     theEnd: '完', again: '再读一遍', nextBook: '下一本：{t}', soon: '即将出版', readBook: '阅读', book: '第{n}册',
-    chapter: '第{a}回', chapters: '第{a}至{b}回', pageOf: '第{i}页，共{n}页', endNote: '全套第{n}册，共{total}册。其余几本正在绘制中。',
+    chapter: '第{a}回', chapters: '第{a}至{b}回', pageOf: '第{i}页，共{n}页', endNote: '全套第{n}册，共{total}册。其余几本正在绘制中。', endNoteAll: '全套第{n}册，共{total}册。整套书已经出齐，想读哪本就再读哪本。',
     hint: '点击画面、按空格键或 → 翻页，← 返回。', alias: '又称{s}',
   },
 };
@@ -164,7 +164,7 @@ function renderCover(b: Book) {
     nb.textContent = next.story ? t('nextBook', { t: pick(next.title, lang) }) : `${t('nextBook', { t: pick(next.title, lang) })} · ${t('soon')}`;
     nb.disabled = !next.story;
   }
-  $('[data-end-note]').textContent = t('endNote', { n: num(b.n), total: num(BOOKS.length) });
+  $('[data-end-note]').textContent = t(BOOKS.every((x) => x.story) ? 'endNoteAll' : 'endNote', { n: num(b.n), total: num(BOOKS.length) });
 }
 
 function openBook(b: Book) {
