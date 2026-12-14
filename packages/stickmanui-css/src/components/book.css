@@ -139,6 +139,17 @@
     margin: 0;
   }
 
+  /* The reader shows one part at a time with `hidden`, and sizes its boxes border to border.
+     Tailwind's reset gives both; these keep them on a page without it. */
+  .sk-reader [hidden] {
+    display: none;
+  }
+
+  :where(.sk-reader),
+  :where(.sk-reader) :where(*, ::before, ::after) {
+    box-sizing: border-box;
+  }
+
   .sk-reader-view,
   .sk-reader-section {
     display: flex;

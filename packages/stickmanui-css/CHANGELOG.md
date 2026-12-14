@@ -7,6 +7,9 @@
   `sk-reader-narrow`, `sk-cover-blurb`, `sk-person-text` and `sk-portrait.is-accent`, so the reader
   needs no Tailwind utilities. `sk-reader[data-bleed]` lets a phone's book run to the screen's edges
   past side padding of `--sk-reader-bleed` (0.75rem).
+- The reader works on a page with no Tailwind reset: `sk-reader` keeps `hidden` parts hidden and
+  sizes its boxes border to border by itself. Without the reset the shelf, the cover and the end
+  page all showed at once.
 - On a screen narrower than 40rem, `sk-book` drops its side padding so the picture takes the
   book's whole width; the page text keeps a margin of its own.
 - A plain CSS build for Tailwind CSS v3 or v2, or no Tailwind: `stickmanui-css/dist/stickmanui.css`
