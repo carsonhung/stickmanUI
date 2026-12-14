@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- `bookReader(el, series, options)`: a whole series of animated books in one element, with a shelf,
+  the cast, covers, page turning, autoplay, voice, music, an all-pages view, `#book-<n>` links and
+  English, 繁中 and 简中 wording (`labels` adds or replaces words). It writes its own markup with the
+  `sk-reader` classes of stickmanui-css. `reader.setLang()`, `reader.open(n)`, `reader.destroy()`.
+- `clipVoice(fallback, folder)` plays recorded lines from a folder with a `manifest.json`, one
+  after another, and uses the fallback voice for a line with no clip.
+- `readAlong(el)` splits a page's text into sentences and marks the one being read with
+  `.is-reading`, from the player's `onRead`.
 - A bubble that lies across a neighbour's head is lifted just clear of it, on the stage and in
   `renderComic()` stills: a short or seated speaker beside a taller figure. `bubbleLift()` is the
   rule, and `actor.headBox()` gives a head's box on screen.

@@ -134,6 +134,84 @@
     }
   }
 
+  /* The reader (bookReader() in stickmanui-rig): a shelf view and a book view in one element. */
+  :where(.sk-reader) :where(h1, h2, p) {
+    margin: 0;
+  }
+
+  .sk-reader-view,
+  .sk-reader-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .sk-reader-shelf {
+    gap: 3rem;
+  }
+
+  .sk-reader-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    text-align: center;
+  }
+
+  .sk-reader-narrow {
+    max-width: 36rem;
+  }
+
+  .sk-cover-blurb {
+    max-width: 28rem;
+  }
+
+  .sk-reader-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .sk-reader-switches {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .sk-reader-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .sk-spine > .sk-btn,
+  .sk-spine > .sk-badge {
+    align-self: flex-start;
+  }
+
+  .sk-person-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .sk-portrait.is-accent {
+    color: var(--color-sk-accent);
+  }
+
+  /* With `bleed`, a phone's book runs past the page's side padding to the screen's edges and
+     drops its side borders. Set --sk-reader-bleed to that padding. */
+  @media (max-width: 40rem) {
+    .sk-reader[data-bleed] .sk-book {
+      margin-inline: calc(-1 * var(--sk-reader-bleed, 0.75rem));
+      border-inline-width: 0;
+    }
+  }
+
   /* A page turn: the new page slides in from the right edge. */
   .sk-page.is-turning {
     animation: sk-page-turn var(--sk-motion-slow) ease-out;

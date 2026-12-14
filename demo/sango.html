@@ -19,76 +19,8 @@
         </div>
       </header>
 
-      <!-- The shelf: every book in the series, then the cast. -->
-      <div class="flex flex-col gap-12" data-view="shelf">
-        <section class="flex flex-col items-center gap-3 text-center">
-          <span class="flex justify-center" data-hero></span>
-          <h1 class="sk-display m-0" data-series-title>Romance of the Three Kingdoms</h1>
-          <p class="sk-heading m-0" data-series-subtitle>An animated book in lines</p>
-          <p class="sk-hint m-0 max-w-xl" data-series-opening></p>
-        </section>
-
-        <section class="flex flex-col gap-4" aria-labelledby="shelf-h">
-          <h2 class="sk-title m-0" id="shelf-h" data-t="shelf">The books</h2>
-          <div class="sk-shelf" data-shelf></div>
-        </section>
-
-        <section class="flex flex-col gap-4" aria-labelledby="cast-h">
-          <h2 class="sk-title m-0" id="cast-h" data-t="cast">Who’s who</h2>
-          <p class="sk-hint m-0" data-t="castHint">Everyone is one pen: tell them apart by hat, beard and what they carry.</p>
-          <div class="sk-cast" data-cast></div>
-        </section>
-      </div>
-
-      <!-- One book: its cover, then a page per beat, then the end. -->
-      <div class="flex flex-col gap-4" data-view="book" hidden>
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <button class="sk-btn sk-btn-ghost sk-btn-sm" type="button" data-to-shelf data-t="toShelf">← All books</button>
-        <div class="flex flex-wrap items-center gap-4" data-sound-controls>
-          <label class="sk-field-row"><input type="checkbox" class="sk-switch" data-autoplay /><span data-t="autoplay">Autoplay</span></label>
-          <label class="sk-field-row"><input type="checkbox" class="sk-switch" data-sound /><span data-t="sound">Read aloud</span></label>
-          <label class="sk-field-row"><input type="checkbox" class="sk-switch" data-music /><span data-t="music">Music</span></label>
-        </div>
-          <div class="sk-segmented" role="group" aria-label="View" data-mode-group>
-            <button type="button" aria-pressed="true" data-mode="read" data-t="read">Read</button>
-            <button type="button" aria-pressed="false" data-mode="pages" data-t="allPages">All pages</button>
-          </div>
-        </div>
-
-        <!-- On a phone the book runs from edge to edge, without its side borders. -->
-        <article class="sk-book max-sm:-mx-3 max-sm:border-x-0" data-book>
-          <div class="sk-cover" data-cover>
-            <p class="sk-label m-0" data-cover-number></p>
-            <h1 class="sk-display m-0" data-cover-title></h1>
-            <p class="sk-hint m-0" data-cover-chapters></p>
-            <div class="sk-cover-cast" data-cover-cast></div>
-            <p class="m-0 max-w-md" data-cover-blurb></p>
-            <button class="sk-btn sk-btn-primary" type="button" data-open data-t="open">Open the book</button>
-          </div>
-
-          <div class="sk-page" data-page hidden>
-            <div data-stage></div>
-            <p class="sk-page-text" data-text></p>
-            <div class="sk-stage-bar">
-              <button class="sk-btn sk-btn-sm" type="button" data-prev data-t="prevPage">Back</button>
-              <span class="sk-stage-count" data-count></span>
-              <button class="sk-btn sk-btn-primary sk-btn-sm" type="button" data-next>Turn the page</button>
-            </div>
-          </div>
-
-          <div class="sk-cover" data-end hidden>
-            <p class="sk-display m-0" data-t="theEnd">The end</p>
-            <p class="sk-hint m-0" data-end-note></p>
-            <div class="flex flex-wrap justify-center gap-3">
-              <button class="sk-btn" type="button" data-again data-t="again">Read again</button>
-              <button class="sk-btn sk-btn-primary" type="button" data-next-book></button>
-            </div>
-          </div>
-        </article>
-        <p class="sk-hint m-0" data-hint data-t="hint">Click the picture, press Space or → to turn the page. ← goes back.</p>
-
-        <div data-all-pages hidden></div>
-      </div>
+      <!-- The books: the kit's reader fills this with the shelf, the cast and each book. -->
+      <div data-reader></div>
     </main>
     <script type="module" src="/src/sango.ts"></script>
   </body>

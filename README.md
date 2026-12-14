@@ -15,7 +15,7 @@ The design brief is [docs/BRIEF.md](docs/BRIEF.md).
 | `packages/stickmanui-css` | Tokens, type and one CSS file per component (`sk-shelf`, `sk-spine`, `sk-book`, `sk-cover`, `sk-page` for animated books, `sk-verse` for a poem on the picture, `sk-stage-bare`, `sk-textarea-hand`, `sk-btn`, `sk-card`, `sk-tabs`, `sk-switch`, `sk-check`, `sk-input`, `sk-progress`, `sk-stepper`, `sk-badge`, `sk-alert`, `sk-toast`, `sk-tooltip`, `sk-dialog`, `sk-bubble`, `sk-stage`, `sk-comic`, `sk-spinner`, `sk-quest`, `sk-versus` and more). Light paper and `data-sk-theme="chalk"`. |
 | `packages/stickmanui-rig` | Dependency-free TypeScript: a stick-figure skeleton seen side-on or from the front, 19 clips (idle, walk, run, jump, wave, cheer, think, sit, fall, point, push, shrug, draw, bow, salute, kneel, toast, guard, strike), costumes (hats, beards, held gear and a horse to ride), 28 clips in all with thrust, parry and more, 84 line props (including a moon gate, a pavilion, a folding screen, a thatched cottage, snow, a map, a well, straw boats, arrows, a war drum, warships, chains, a four-wheeled carriage, a peacock cloak on its stand, a western striking clock, a stone bench, bees, a zheng, and flowing water, rain, geese, fire, smoke and wind), a sleeping face, a voice and autoplay for sound books, a `Stage` with speech bubbles and a camera, a beat-by-beat `StoryPlayer`, and `renderComic()` to turn a story into a strip, and `aim()` to pose a figure by moving a joint. |
 | `stories` | Stories as data, one file each. `stories/sango` is 三國演義 as a series of animated books: the cast, the list of books, Book 1 桃園結義, Book 2 三英戰呂布, Book 3 三顧茅廬, Book 4 長坂坡, Book 5 草船借箭, Book 6 火燒赤壁, Book 7 空城計 and Book 8 死諸葛走生仲達. `stories/hongloumeng` is its sister series, 紅樓夢: a cast of the Jia household, a shelf of seven books, Book 1 黛玉進府, Book 2 黛玉葬花, Book 3 海棠詩社, Book 4 劉姥姥進大觀園, Book 5 白雪紅梅, Book 6 晴雯補裘 and Book 7 湘雲醉眠: the whole shelf. `stories/zheng` is 黃國彬's 聽陳蕾士的琴箏, a poem set to plucked strings, one page per stanza; the poem is not shipped: a reader pastes it into the box under the book, and it stays in their browser. |
-| `demo` | Four pages on port 5396. `zheng.html` is 聽陳蕾士的琴箏, with zheng notes made in the browser. `sango.html` is the 三國演義 bookshelf: covers, pages that animate as you turn them, and the cast. `hongloumeng.html` is the 紅樓夢 bookshelf, read the same way: both run on one reader, `demo/src/book-reader.ts`, so a new series is its story files and a twenty-line page. In 繁中 the books are read by recorded Cantonese voices, made once with `demo/scripts/voice-book.mjs`; a speaker's mouth moves, the sentence being read is underlined, and a tap on a character says the line again. `index.html` shows the stories "The Gap" and 桃園結義, the rig playground (every prop in a gallery, every costume piece, people from both book series, the ten music moods and a poem on the picture), a pose editor that exports clips, and every component, in English, 繁中 (Cantonese) and 简中. |
+| `demo` | Four pages on port 5396. `zheng.html` is 聽陳蕾士的琴箏, with zheng notes made in the browser. `sango.html` is the 三國演義 bookshelf: covers, pages that animate as you turn them, and the cast. `hongloumeng.html` is the 紅樓夢 bookshelf, read the same way: both run on the kit's reader, `bookReader()` in `stickmanui-rig`, so a new series is its story files and a short page. In 繁中 the books are read by recorded Cantonese voices, made once with `demo/scripts/voice-book.mjs`; a speaker's mouth moves, the sentence being read is underlined, and a tap on a character says the line again. `index.html` shows the stories "The Gap" and 桃園結義, the rig playground (every prop in a gallery, every costume piece, people from both book series, the ten music moods and a poem on the picture), a pose editor that exports clips, and every component, in English, 繁中 (Cantonese) and 简中. |
 
 ## Use
 
@@ -81,6 +81,24 @@ import { speechVoice, StoryPlayer } from 'stickmanui-rig';
 const player = new StoryPlayer(stage, story, { lang: () => 'zh-Hant', voice: speechVoice(), autoplay: true });
 player.goto(0); // reads each caption and line aloud (Cantonese here), turning the page when done
 ```
+
+A whole series of books, with a shelf, the cast, page turning, autoplay, read-along text and
+tap-to-repeat, is one call on an empty element (styled by `stickmanui-css`):
+
+```ts
+import { bookReader } from 'stickmanui-rig';
+
+const reader = bookReader(document.querySelector('#books')!, {
+  key: 'sango', // names the series: recorded lines are looked for in <clips>/sango-<book>/<lang>/
+  books: [{ n: 1, chapters: [1], title: { en: 'The Oath' }, blurb: { en: '…' }, cover: ['liu'], story }],
+  cast: { liu: { name: { en: 'Liu Bei' }, note: { en: 'A kind lord.' }, costume: { hat: 'crown' } } },
+  series: { title: { en: 'Romance of the Three Kingdoms' } },
+}, { lang: 'en', clips: '/voice' }); // clips is optional: without it the device's voice reads
+reader.setLang('zh-Hant');
+```
+
+`clipVoice(fallback, folder)` is the voice behind `clips`, and `readAlong(el)` marks the sentence
+being read; both work on their own with a `StoryPlayer`.
 
 Add background music, made in the browser as it plays: give pages a `mood` (`calm`, `warm`, `mystery`, `tense`, `march`, `battle`, `heroic`, `sad`, `comic` or `triumph`), the story a key and theme (`music: { key: 'D', theme }`), and the player
 a music box, started from a click.

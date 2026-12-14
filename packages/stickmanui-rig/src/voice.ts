@@ -113,3 +113,79 @@ export function speechVoice(o: { rate?: number; locales?: Record<string, string>
     },
   };
 }
+
+/**
+ * A voice that plays recorded clips where there are some and falls back to another voice where
+ * there are not. `folder(lang)` gives the address of the folder for the lines being read now (or
+ * null for none): it holds a `manifest.json`, `{ "lines": { "<the line's text>": "<file>" } }`,
+ * beside the audio files. Lines are said one after another, in the order they were asked for,
+ * since a story asks for a page's caption and each bubble's line while the picture moves.
+ */
+export function clipVoice(fallback: Voice, folder: (lang: string) => string | null): Voice {
+  type Lines = Record<string, string>;
+  const manifests = new Map<string, Promise<Lines>>();
+  const load = (dir: string): Promise<Lines> => {
+    let m = manifests.get(dir);
+    if (!m) {
+      m = fetch(`${dir}/manifest.json`)
+        .then((r) => (r.ok ? r.json() : { lines: {} }))
+        .then((j: { lines?: Lines }) => j.lines ?? {})
+        .catch(() => ({}));
+      manifests.set(dir, m);
+    }
+    return m;
+  };
+
+  let queue: Promise<void> = Promise.resolve();
+  let epoch = 0;
+  let audio: HTMLAudioElement | null = null;
+  const pending = new Set<() => void>();
+
+  const play = (url: string, text: string, o: SpeakOptions) =>
+    new Promise<void>((resolve) => {
+      const a = new Audio(url);
+      audio = a;
+      let timer = 0;
+      const done = () => {
+        clearTimeout(timer);
+        pending.delete(done);
+        if (audio === a) audio = null;
+        resolve();
+      };
+      pending.add(done);
+      a.onplaying = () => o.onStart?.();
+      a.ontimeupdate = () => a.duration && o.onProgress?.(Math.min(1, a.currentTime / a.duration));
+      a.onended = done;
+      // Not loaded, or the browser wants a click first: keep the line up as long as it takes to read.
+      const wait = () => {
+        timer = window.setTimeout(done, readingTime(text));
+      };
+      a.onerror = wait;
+      a.play().catch(wait);
+    });
+
+  return {
+    speak(text, o) {
+      if (!text.trim()) return Promise.resolve();
+      const mine = epoch;
+      const dir = folder(o.lang);
+      const line = queue.then(async () => {
+        if (mine !== epoch) return;
+        const lines = dir ? await load(dir) : {};
+        if (mine !== epoch) return;
+        const clip = lines[text];
+        if (clip) await play(`${dir}/${clip}`, text, o);
+        else await fallback.speak(text, o);
+      });
+      queue = line;
+      return line;
+    },
+    stop() {
+      epoch += 1;
+      audio?.pause();
+      for (const done of [...pending]) done();
+      fallback.stop();
+      queue = Promise.resolve();
+    },
+  };
+}
