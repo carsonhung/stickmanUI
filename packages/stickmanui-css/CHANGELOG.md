@@ -4,6 +4,10 @@
 
 - On a screen narrower than 40rem, `sk-book` drops its side padding so the picture takes the
   book's whole width; the page text keeps a margin of its own.
+- A plain CSS build for Tailwind CSS v3 or v2, or no Tailwind: `stickmanui-css/dist/stickmanui.css`
+  with `@theme` and `@layer` compiled away, and
+  `stickmanui-css/dist/tailwind-preset.cjs` for the `sk` colour and font utilities. Tailwind is now an
+  optional peer.
 - Read-along: in `sk-page-text`, a sentence span with `.is-reading` is underlined in the accent
   pen while it is read aloud.
 - Comic panels put their caption in a box above the picture instead of over its top corner, so a

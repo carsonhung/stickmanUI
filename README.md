@@ -1,6 +1,7 @@
 # stickmanUI (working name)
 
-Line-only UI, animation and storytelling for Tailwind CSS v4. Everything on screen, the people, the
+Line-only UI, animation and storytelling for Tailwind CSS v4, with a plain CSS build for v3 and
+lower. Everything on screen, the people, the
 world and the interface, is drawn with one pen: no fills, no shadows, hatching where a shape needs
 weight. A sister to [gamifiedUI](../gamifiedUI) and [inkpaperUI](../inkpaperUI): same component
 names with an `sk-` prefix, so a game can switch kits by swapping one import.
@@ -22,6 +23,24 @@ The design brief is [docs/BRIEF.md](docs/BRIEF.md).
 @import "tailwindcss";
 @import "stickmanui-css";
 ```
+
+On Tailwind CSS v3 or v2, or with no Tailwind, use the plain CSS build instead. It is the same kit
+with `@theme` and `@layer` compiled away, made by `npm run build --workspace=stickmanui-css`:
+
+```css
+@import "tailwindcss/base";
+@import "stickmanui-css/dist/stickmanui.css"; /* before the utilities, so m-0 and friends still win */
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+```
+
+```js
+// tailwind.config.js: adds bg-sk-paper, text-sk-ink, font-sk-hand and the rest
+module.exports = { presets: [require('stickmanui-css/dist/tailwind-preset.cjs')], content: ['./src/**/*.html'] };
+```
+
+Without Tailwind, link `dist/stickmanui.css` and use the `sk-` classes. The preset's colours are
+CSS variables, so an opacity modifier such as `bg-sk-ink/50` only works on v4.
 
 ```ts
 import { Stage, StoryPlayer, figureSVG } from 'stickmanui-rig';

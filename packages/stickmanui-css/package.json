@@ -1,7 +1,7 @@
 {
   "name": "stickmanui-css",
   "version": "0.2.0",
-  "description": "Tailwind CSS v4 line-only UI: one pen, one accent, hatching instead of fills, stick-figure stages and speech bubbles.",
+  "description": "Line-only UI for Tailwind CSS v4, with a plain CSS build and preset for v3, v2 or no Tailwind: one pen, one accent, hatching instead of fills, stick-figure stages and speech bubbles.",
   "license": "Apache-2.0",
   "author": "Carson Hung (https://github.com/carsonhung)",
   "style": "./src/index.css",
@@ -10,10 +10,12 @@
       "style": "./src/index.css",
       "default": "./src/index.css"
     },
+    "./dist/*": "./dist/*",
     "./*.css": "./src/*.css"
   },
   "files": [
     "src",
+    "dist",
     "CHANGELOG.md"
   ],
   "keywords": [
@@ -24,9 +26,16 @@
     "stickman"
   ],
   "scripts": {
-    "check": "node scripts/check.mjs"
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs && node scripts/build.mjs",
+    "prepack": "node scripts/build.mjs"
   },
   "peerDependencies": {
-    "tailwindcss": "^4.1.0"
+    "tailwindcss": ">=2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "tailwindcss": {
+      "optional": true
+    }
   }
 }
