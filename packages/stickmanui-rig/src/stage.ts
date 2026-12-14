@@ -102,6 +102,21 @@ export interface ActorOptions {
   drawOn?: boolean;
 }
 
+/**
+ * How far to lift a bubble, in px, so it clears the heads it lies across: `r` is the bubble's box
+ * on screen and `heads` the other figures' heads. A head more than about one and a half heads
+ * deep into the bubble is left alone, since lifting that far would leave the tail pointing at nobody.
+ */
+export function bubbleLift(r: DOMRect, heads: DOMRect[]): number {
+  let lift = 0;
+  for (const h of heads) {
+    if (!h.width || r.right <= h.left || r.left >= h.right || r.bottom <= h.top || r.top >= h.bottom) continue;
+    const need = Math.ceil(r.bottom - h.top) + 2;
+    if (need <= h.height * 1.5 + 2) lift = Math.max(lift, need);
+  }
+  return lift;
+}
+
 /** How far a talking mouth opens, shape after shape. */
 const MOUTH = [1, 0.3, 0.8, 0, 1, 0.5, 0.15, 0.9, 0];
 
@@ -280,6 +295,11 @@ export class Actor {
   }
 
   /** Top of the head in stage units, for anchoring speech. */
+  /** Where the head is on screen, for keeping other things off a face. */
+  headBox(): DOMRect {
+    return this.headEl.getBoundingClientRect();
+  }
+
   headTop() {
     const j = solve(this.pose, this.facing);
     return {
@@ -958,7 +978,18 @@ export class Stage implements Tickable {
     // Speakers on the right half get their tail on the right, so bubbles stay inside the stage.
     b.dataset.tail = sx > this.width * 0.6 ? 'right' : 'left';
     b.style.left = `${(sx / this.width) * 100}%`;
-    b.style.top = `${((top.y - 4) / this.height) * 100}%`;
+    const at = `${((top.y - 4) / this.height) * 100}%`;
+    b.style.top = at;
+    // A short or seated speaker's bubble can reach across a taller neighbour's face. Lift it just
+    // clear of that head, by no more than about a head and a half so the tail still points home.
+    // The lift only grows while the bubble is up, so a neighbour's idle bob cannot make it jitter.
+    const r = b.getBoundingClientRect();
+    if (!r.width) return;
+    const heads = [...this.actors.values()].filter((o) => o !== a).map((o) => o.headBox());
+    const lift = Math.max(Number(b.dataset.lift) || 0, bubbleLift(r, heads));
+    if (!lift) return;
+    b.dataset.lift = String(lift);
+    b.style.top = `calc(${at} - ${lift}px)`;
   }
 
   tick(dt: number) {

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- A bubble that lies across a neighbour's head is lifted just clear of it, on the stage and in
+  `renderComic()` stills: a short or seated speaker beside a taller figure. `bubbleLift()` is the
+  rule, and `actor.headBox()` gives a head's box on screen.
 - A speaker's mouth moves while its line is read aloud: `actor.talking`, and `facePath()` takes
   an `open` amount. The story player sets it for as long as the voice says the line.
 - `Voice.speak()` takes `onStart` and `onProgress` (how much of the line has been said, 0 to 1),

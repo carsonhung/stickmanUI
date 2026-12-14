@@ -5,7 +5,7 @@ import type { ClipName } from './clips.js';
 import type { Costume } from './costume.js';
 import type { PropKind } from './props.js';
 import type { Face, Facing } from './skeleton.js';
-import { Stage, type BubbleStyle, type StageOptions, type Tone } from './stage.js';
+import { bubbleLift, Stage, type BubbleStyle, type StageOptions, type Tone } from './stage.js';
 import type { Mood, Music, Score } from './music.js';
 import { readingTime, type Voice } from './voice.js';
 
@@ -385,6 +385,16 @@ export async function renderComic(story: Story, host: HTMLElement, lang = 'en', 
       panel.prepend(c);
     }
     host.append(panel);
+    // The still was made off screen, where nothing has a size: now that it is on the page, lift
+    // any bubble that lies across a neighbour's head, as the stage does while a story plays.
+    frame.querySelectorAll<HTMLElement>('.sk-bubble').forEach((b) => {
+      const heads = [...frame.querySelectorAll<SVGGElement>('[data-sk-actor]')]
+        .filter((g) => g.dataset.skActor !== b.dataset.speaker)
+        .map((g) => g.querySelector('circle')?.getBoundingClientRect())
+        .filter((h): h is DOMRect => !!h);
+      const lift = bubbleLift(b.getBoundingClientRect(), heads);
+      if (lift) b.style.top = `calc(${b.style.top} - ${lift}px)`;
+    });
   }
   stage.destroy();
 }
