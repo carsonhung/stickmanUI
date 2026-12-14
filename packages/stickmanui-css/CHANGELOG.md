@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- On a screen narrower than 40rem, `sk-book` drops its side padding so the picture takes the
+  book's whole width; the page text keeps a margin of its own.
 - Read-along: in `sk-page-text`, a sentence span with `.is-reading` is underlined in the accent
   pen while it is read aloud.
 - Comic panels put their caption in a box above the picture instead of over its top corner, so a

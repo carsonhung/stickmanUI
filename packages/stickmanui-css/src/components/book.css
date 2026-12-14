@@ -123,6 +123,17 @@
     text-underline-offset: 0.3em;
   }
 
+  /* On a phone the picture takes the book's whole width: the side padding moves to the words. */
+  @media (max-width: 40rem) {
+    .sk-book {
+      padding-inline: 0;
+    }
+
+    .sk-page-text {
+      margin-inline: 0.75rem;
+    }
+  }
+
   /* A page turn: the new page slides in from the right edge. */
   .sk-page.is-turning {
     animation: sk-page-turn var(--sk-motion-slow) ease-out;

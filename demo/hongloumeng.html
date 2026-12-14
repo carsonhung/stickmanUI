@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body class="sk-paper min-h-screen">
-    <main class="mx-auto flex max-w-5xl flex-col gap-10 px-6 py-8">
+    <main class="mx-auto flex max-w-5xl flex-col gap-10 px-3 py-8 sm:px-6">
       <header class="flex flex-wrap items-center justify-between gap-4">
         <a class="sk-btn sk-btn-ghost sk-btn-sm" href="./" data-t="kit">← stickmanUI</a>
         <div class="sk-tabs" role="tablist" aria-label="Language" data-lang-tabs>
@@ -55,7 +55,8 @@
           </div>
         </div>
 
-        <article class="sk-book" data-book>
+        <!-- On a phone the book runs from edge to edge, without its side borders. -->
+        <article class="sk-book max-sm:-mx-3 max-sm:border-x-0" data-book>
           <div class="sk-cover" data-cover>
             <p class="sk-label m-0" data-cover-number></p>
             <h1 class="sk-display m-0" data-cover-title></h1>
