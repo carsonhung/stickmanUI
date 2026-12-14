@@ -37,20 +37,37 @@ const STYLE = {
 
 // Who sounds like what: a kind from STYLE, or a voice and a way of speaking of the speaker's own,
 // so the cousins can be told apart by ear. Unknown speakers fall back to the narrator's voice.
-const girl = (voice, how) => ({ 'zh-Hant': { voice, how: `用${how}，自然地用香港廣東話講：` } });
+const part = (voice, how) => ({ 'zh-Hant': { voice, how: `用${how}，自然地用香港廣東話講：` } });
 const SPEAKERS = {
   baoyu: 'male', qingwen: 'female', jiamu: 'old',
-  daiyu: girl('Achernar', '斯文、柔弱、有啲多愁善感嘅少女聲'),
-  baochai: girl('Kore', '溫柔穩重嘅少女聲'),
-  xiangyun: girl('Zephyr', '爽朗活潑、成日笑嘅少女聲'),
-  tanchun: girl('Despina', '爽快醒目嘅少女聲'),
-  xifeng: girl('Laomedeia', '精明爽快、笑笑口嘅少奶奶聲'),
-  liwan: girl('Callirrhoe', '溫和斯文嘅大嫂聲'),
-  wangfuren: girl('Vindemiatrix', '端莊溫和嘅太太聲'),
-  liulaolao: girl('Gacrux', '鄉下老婆婆嘅聲，爽朗又搞笑'),
-  xiren: girl('Autonoe', '溫柔體貼嘅丫鬟聲'),
-  maid: girl('Erinome', '細細個、好活潑嘅小丫鬟聲'),
-  liubei: 'male', guanyu: 'male', zhangfei: 'male', zhuge: 'male', caocao: 'male', zhaoyun: 'male',
+  daiyu: part('Achernar', '斯文、柔弱、有啲多愁善感嘅少女聲'),
+  baochai: part('Kore', '溫柔穩重嘅少女聲'),
+  xiangyun: part('Zephyr', '爽朗活潑、成日笑嘅少女聲'),
+  tanchun: part('Despina', '爽快醒目嘅少女聲'),
+  xifeng: part('Laomedeia', '精明爽快、笑笑口嘅少奶奶聲'),
+  liwan: part('Callirrhoe', '溫和斯文嘅大嫂聲'),
+  wangfuren: part('Vindemiatrix', '端莊溫和嘅太太聲'),
+  liulaolao: part('Gacrux', '鄉下老婆婆嘅聲，爽朗又搞笑'),
+  xiren: part('Autonoe', '溫柔體貼嘅丫鬟聲'),
+  maid: part('Erinome', '細細個、好活潑嘅小丫鬟聲'),
+  // 三國演義
+  liu: part('Achird', '仁厚溫和嘅大哥聲'),
+  guan: part('Orus', '沉穩威嚴、講嘢慢而有力嘅聲'),
+  zhang: part('Fenrir', '粗豪大聲、火爆嘅大漢聲'),
+  zhuge: part('Sadaltager', '從容淡定、胸有成竹嘅軍師聲'),
+  zhao: part('Iapetus', '英勇爽朗嘅年輕將軍聲'),
+  cao: part('Algenib', '霸氣多疑、沉厚嘅梟雄聲'),
+  zhou: part('Algieba', '年輕、有啲傲氣嘅都督聲'),
+  lusu: part('Umbriel', '老實厚道嘅聲'),
+  huanggai: part('Charon', '忠心老將軍嘅沙啞聲'),
+  pangtong: part('Zubenelgenubi', '鬼馬聰明嘅謀士聲'),
+  simayi: part('Schedar', '老謀深算、小心多疑嘅老臣聲'),
+  simazhao: part('Sadachbia', '心急嘅年輕人聲'),
+  lu: part('Alnilam', '目中無人、勇猛嘅猛將聲'),
+  mi: part('Kore', '溫柔但好堅決嘅夫人聲'),
+  boy: part('Leda', '天真嘅細路仔聲'),
+  off1: part('Rasalgethi', '緊張報告嘅軍官聲'),
+  scout: part('Enceladus', '喘住氣趕嚟報信嘅探子聲'),
 };
 
 const args = process.argv.slice(2);
