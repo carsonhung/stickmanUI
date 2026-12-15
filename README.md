@@ -39,6 +39,15 @@ with `@theme` and `@layer` compiled away, made by `npm run build --workspace=sti
 module.exports = { presets: [require('stickmanui-css/dist/tailwind-preset.cjs')], content: ['./src/**/*.html'] };
 ```
 
+Tailwind v2 needs two changes. Name the files to scan `purge`, not `content`, or the build keeps
+every utility (about 4 MB). And add `postcss-import` before `tailwindcss` in `postcss.config.js`: v2's
+command line does not inline the kit's `@import` by itself, so the kit's styles would be missing.
+
+```js
+// postcss.config.js, for v2: npx tailwindcss --postcss postcss.config.js -i in.css -o out.css
+module.exports = { plugins: [require('postcss-import'), require('tailwindcss'), require('autoprefixer')] };
+```
+
 Without Tailwind, link `dist/stickmanui.css` and use the `sk-` classes. The preset's colours are
 CSS variables, so an opacity modifier such as `bg-sk-ink/50` only works on v4.
 
