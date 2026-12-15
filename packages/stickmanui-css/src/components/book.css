@@ -150,6 +150,16 @@
     box-sizing: border-box;
   }
 
+  /* A click on the picture turns the page. */
+  .sk-reader .sk-page .sk-stage {
+    cursor: pointer;
+  }
+
+  /* All pages: each panel's caption says who is there, so bubbles drop their name tags. */
+  .sk-reader .sk-comic-panel .sk-bubble-name {
+    display: none;
+  }
+
   .sk-reader-view,
   .sk-reader-section {
     display: flex;

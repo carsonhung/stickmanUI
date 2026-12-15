@@ -10,6 +10,8 @@
 - The reader works on a page with no Tailwind reset: `sk-reader` keeps `hidden` parts hidden and
   sizes its boxes border to border by itself. Without the reset the shelf, the cover and the end
   page all showed at once.
+- The reader's picture shows a pointer, as a click on it turns the page, and its all-pages view
+  drops bubble name tags. Both were styles of the demo's own, so other pages did not get them.
 - On a screen narrower than 40rem, `sk-book` drops its side padding so the picture takes the
   book's whole width; the page text keeps a margin of its own.
 - A plain CSS build for Tailwind CSS v3 or v2, or no Tailwind: `stickmanui-css/dist/stickmanui.css`
