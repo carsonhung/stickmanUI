@@ -350,7 +350,7 @@ function drawCard() {
     `<h2 class="sk-panel-title">${t('panelN', { n: at + 1 })}</h2>` +
     (at > 0 ? segmented('move', t('toShot'), [['', t('cut')], ['1', t('moveCam')]], p.move ? '1' : '') : '') +
     field(t('mood'), `<select class="sk-select" data-f="mood">${option('', t('moodSame'), p.mood)}${MOODS.map((m) => option(m, t(`mood_${m}`), p.mood)).join('')}</select>`) +
-    field(t('note'), `<textarea class="sk-textarea sb-short" rows="2" data-f="note" placeholder="${t('notePh')}">${esc(p.note)}</textarea>`) +
+    field(t('note'), `<textarea class="sk-textarea sb-short" rows="2" maxlength="2000" data-f="note" placeholder="${t('notePh')}">${esc(p.note)}</textarea>`) +
     `<div class="flex flex-wrap gap-2">
       <button type="button" class="sk-btn sk-btn-sm" data-do="earlier"${at === 0 ? ' disabled' : ''}>${t('earlier')}</button>
       <button type="button" class="sk-btn sk-btn-sm" data-do="later"${at === last ? ' disabled' : ''}>${t('later')}</button>
