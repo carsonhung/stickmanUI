@@ -1,6 +1,6 @@
 // Pure-geometry checks on the built rig: proportions hold, feet touch the ground at rest, mirroring
 // is exact, and every clip samples to finite numbers across its whole timeline.
-import { aim, BEARDS, CHARMS, ROBES, horsePath, mountedPose, MOUNTS, BONES, CLIPS, costumePaths, GEAR, HATS, keyPose, REST, propPath, PROPS, sample, solve, FLOWING, knockoutPath, liveText, splitPages, thinPath, voiceQuality, zhengFreq, zhengGeometry } from '../dist/index.js';
+import { aim, BEARDS, CHARMS, ROBES, horsePath, mountedPose, MOUNTS, BONES, CLIPS, costumePaths, GEAR, HATS, keyPose, REST, propPath, PROPS, sample, solve, FLOWING, knockoutPath, liveText, splitPages, thinPath, viewAt, voiceQuality, zhengFreq, zhengGeometry } from '../dist/index.js';
 
 const problems = [];
 const near = (a, b, eps = 1e-6) => Math.abs(a - b) < eps;
@@ -134,6 +134,18 @@ const ranked = [
   { name: 'Microsoft Tracy - Chinese (Traditional, Hong Kong SAR)', localService: true },
 ].map(voiceQuality);
 if (!(ranked[0] > ranked[1] && ranked[1] > ranked[2])) problems.push(`voiceQuality ranks ${ranked.join(' ')}`);
+
+// A shot centres on its spot and never looks above or below the stage.
+{
+  const size = { width: 800, height: 350, groundY: 310 };
+  const whole = viewAt(size, 1, 600);
+  if (whole.x !== 0 || whole.y !== 0 || whole.zoom !== 1) problems.push(`zoom 1 should show the whole stage, not ${JSON.stringify(whole)}`);
+  for (const z of [-200, 0, 70, 250, 900]) {
+    const v = viewAt(size, 2.5, 300, z);
+    if (!near(v.x + 160, 300)) problems.push(`a shot on x=300 is centred on ${v.x + 160}`);
+    if (v.y < 0 || v.y + 140 > 350 + 1e-6) problems.push(`a shot at z=${z} looks outside the stage (top ${v.y})`);
+  }
+}
 
 if (problems.length) {
   console.error(problems.join('\n'));

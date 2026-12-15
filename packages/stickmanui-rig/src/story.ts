@@ -32,6 +32,8 @@ export type Action =
   | { throw: string; to: number; z?: number; h?: number; duration?: number }
   | { ground: [number, number][] }
   | { pan: number; speed?: number }
+  /** A shot: how close the camera is (1 is the whole stage), centred on `x` and height `z`. `ms: 0` cuts to it. */
+  | { zoom: number; x?: number; z?: number; ms?: number }
   | { wait: number };
 
 export type Step = Action | Action[];
@@ -142,6 +144,7 @@ async function run(stage: Stage, a: Action, lang: string, voice?: Voice): Promis
   if ('throw' in a) return stage.prop(a.throw).throwTo(a.to, { z: a.z, h: a.h, duration: a.duration });
   if ('ground' in a) return stage.setGround(a.ground);
   if ('pan' in a) return stage.pan(a.pan, a.speed);
+  if ('zoom' in a) return stage.zoom(a.zoom, { x: a.x, z: a.z, ms: a.ms });
   if ('wait' in a) return stage.wait(a.wait);
 }
 

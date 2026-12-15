@@ -41,6 +41,12 @@ function el<K extends keyof SVGElementTagNameMap>(name: K, attrs: Record<string,
   return node;
 }
 
+/** A pen `w` px wide that keeps its width on screen however close the camera is (see `Stage.zoom()`). */
+const pen = <T extends SVGElement>(node: T, w: number): T => {
+  node.style.strokeWidth = `calc(${w}px / var(--sk-zoom, 1))`;
+  return node;
+};
+
 const prefersReduced = () =>
   typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -173,10 +179,10 @@ export class Actor {
     this.g.style.color = toneColor[o.tone ?? 'ink'];
     this.parts = [0, 1, 2].map(() => el('path', { pathLength: 1 }));
     this.headEl = el('circle', { r: BONES.headR, pathLength: 1 });
-    this.faceEl = el('path', { 'stroke-width': 1.6 });
-    this.wearEl = el('path', { 'stroke-width': 1.6 });
-    this.gearEl = el('path', { 'stroke-width': 2 });
-    this.gearBEl = el('path', { 'stroke-width': 2 });
+    this.faceEl = pen(el('path'), 1.6);
+    this.wearEl = pen(el('path'), 1.6);
+    this.gearEl = pen(el('path'), 2);
+    this.gearBEl = pen(el('path'), 2);
     this.mountEl = el('path');
     this.dress = o.costume ?? {};
     this.g.append(this.mountEl, this.gearBEl, this.headEl, ...this.parts, this.wearEl, this.faceEl, this.gearEl);
@@ -378,6 +384,12 @@ export class Actor {
     if (this.hands.F) Object.assign(j, ((r) => ({ elbowF: r.elbow, handF: r.hand }))(elbowFor(j.shoulder, toLocal(this.hands.F), this.facing === -1 ? -1 : 1)));
     if (this.hands.B) Object.assign(j, ((r) => ({ elbowB: r.elbow, handB: r.hand }))(elbowFor(j.shoulder, toLocal(this.hands.B), this.facing === 1 ? 1 : -1)));
     const parts = bodyParts(j);
+    // The small gap under the head reads as a neck on the whole stage, but as a cut in a close shot.
+    if (st.view.zoom > 1) {
+      const n = Math.hypot(j.head.x - j.neck.x, j.head.y - j.neck.y) || 1;
+      const to = 1 - BONES.headR / n;
+      parts[0] += `L${(j.neck.x + (j.head.x - j.neck.x) * to).toFixed(1)} ${(j.neck.y + (j.head.y - j.neck.y) * to).toFixed(1)}`;
+    }
     if (this.armsOver) {
       this.overArms.setAttribute('d', this.reveal > 0.95 ? parts[1] : '');
       parts[1] = '';
@@ -466,7 +478,7 @@ export class Prop {
     const thin = thinPath(spec.kind, spec);
     if (thin) {
       this.thin = el('path', { d: thin, pathLength: 1 });
-      this.thin.style.strokeWidth = '1px';
+      pen(this.thin, 1);
       this.g.append(this.thin);
     }
     if (spec.text) {
@@ -704,6 +716,25 @@ export interface StageOptions {
   label?: string;
 }
 
+/** What the camera sees, in stage units: the left edge, how far the top is below the stage's, and how close it is. */
+export interface View {
+  x: number;
+  y: number;
+  zoom: number;
+}
+
+/**
+ * The view that puts `x` (and `z`, a height above the ground) in the middle of the picture at
+ * `zoom` times life size. It never looks above or below the stage, so a close shot low on the page
+ * rests on the bottom edge.
+ */
+export function viewAt(size: { width: number; height: number; groundY: number }, zoom: number, x: number, z = 70): View {
+  const k = Math.max(1, zoom);
+  const h = size.height / k;
+  const y = Math.max(0, Math.min(size.height - h, size.groundY - z - h / 2));
+  return { x: k === 1 ? 0 : x - size.width / k / 2, y, zoom: k };
+}
+
 export type BubbleStyle = 'speech' | 'thought' | 'shout';
 
 export class Stage implements Tickable {
@@ -722,7 +753,8 @@ export class Stage implements Tickable {
   private bubbles = new Map<string, HTMLElement>();
   private said = new Map<string, string>();
   private captionEl: HTMLElement | null = null;
-  private cam = { x: 0, to: 0, speed: 0, resolve: null as null | (() => void) };
+  private cam = { x: 0, to: 0, speed: 0, resolve: null as null | (() => void), y: 0, k: 1 };
+  private zooming: { from: View; to: View; t: number; dur: number; resolve: () => void } | null = null;
   /** When true every action completes at once: used to replay earlier beats when scrubbing. */
   instant = false;
   private forceReduced = false;
@@ -936,6 +968,7 @@ export class Stage implements Tickable {
 
   /** Pan the camera so stage x `x` is at the left edge. */
   pan(x: number, speed = 240): Promise<void> {
+    this.endZoom();
     this.cam.resolve?.();
     if (this.instant || this.reduced) {
       this.cam.x = this.cam.to = x;
@@ -946,6 +979,48 @@ export class Stage implements Tickable {
     const d = deferred();
     Object.assign(this.cam, { to: x, speed, resolve: d.resolve });
     return d.promise;
+  }
+
+  /**
+   * Move the camera in to `zoom` times life size with stage x `x` (and height `z` above the ground,
+   * default 70, about a chest) in the middle; `zoom(1)` shows the whole stage again. `ms` is how
+   * long the move takes: 0 cuts straight to the shot. Lines keep their weight, and words their size.
+   */
+  zoom(zoom: number, o: { x?: number; z?: number; ms?: number } = {}): Promise<void> {
+    this.endZoom();
+    this.cam.resolve?.();
+    this.cam.resolve = null;
+    const to = viewAt(this, zoom, o.x ?? this.view.x + this.width / this.cam.k / 2, o.z);
+    const ms = o.ms ?? 700;
+    if (this.instant || this.reduced || ms <= 0) {
+      this.setView(to);
+      this.render();
+      return Promise.resolve();
+    }
+    const d = deferred();
+    this.cam.to = this.cam.x;
+    this.zooming = { from: this.view, to, t: 0, dur: ms / 1000, resolve: d.resolve };
+    return d.promise;
+  }
+
+  /** What the camera sees now. */
+  get view(): View {
+    return { x: this.cam.x, y: this.cam.y, zoom: this.cam.k };
+  }
+
+  private setView(v: View) {
+    this.cam.x = this.cam.to = v.x;
+    this.cam.y = v.y;
+    this.cam.k = v.zoom;
+  }
+
+  /** Finish a camera move in progress at once. */
+  private endZoom() {
+    const z = this.zooming;
+    if (!z) return;
+    this.zooming = null;
+    this.setView(z.to);
+    z.resolve();
   }
 
   wait(ms: number): Promise<void> {
@@ -965,7 +1040,8 @@ export class Stage implements Tickable {
     this.hush();
     this.caption(null);
     this.verse(null);
-    this.cam.x = this.cam.to = 0;
+    this.endZoom();
+    this.setView({ x: 0, y: 0, zoom: 1 });
     this.cam.resolve?.();
     this.cam.resolve = null;
     this.setGround([[-2000, 4000]]);
@@ -974,11 +1050,14 @@ export class Stage implements Tickable {
 
   private placeBubble(a: Actor, b: HTMLElement) {
     const top = a.headTop();
-    const sx = top.x - this.cam.x;
+    const { x: camX, y: camY, k } = this.cam;
+    // In a close shot someone out of the picture is still heard: their bubble stays at its edge.
+    const at0 = (top.x - camX) * k;
+    const sx = k > 1 ? Math.max(this.width * 0.04, Math.min(this.width * 0.96, at0)) : at0;
     // Speakers on the right half get their tail on the right, so bubbles stay inside the stage.
     b.dataset.tail = sx > this.width * 0.6 ? 'right' : 'left';
     b.style.left = `${(sx / this.width) * 100}%`;
-    const at = `${((top.y - 4) / this.height) * 100}%`;
+    const at = `${(((top.y - 4 - camY) * k) / this.height) * 100}%`;
     b.style.top = at;
     // A short or seated speaker's bubble can reach across a taller neighbour's face. Lift it just
     // clear of that head, by no more than about a head and a half so the tail still points home.
@@ -995,7 +1074,14 @@ export class Stage implements Tickable {
   tick(dt: number) {
     if (!this.host.isConnected) return;
     const c = this.cam;
-    if (c.x !== c.to) {
+    const z = this.zooming;
+    if (z) {
+      z.t = Math.min(1, z.t + dt / z.dur);
+      const e = 0.5 - Math.cos(Math.PI * z.t) / 2;
+      const mix = (a: number, b: number) => a + (b - a) * e;
+      this.setView({ x: mix(z.from.x, z.to.x), y: mix(z.from.y, z.to.y), zoom: mix(z.from.zoom, z.to.zoom) });
+      if (z.t >= 1) this.endZoom();
+    } else if (c.x !== c.to) {
       const step = c.speed * dt;
       if (Math.abs(c.to - c.x) <= step) {
         c.x = c.to;
@@ -1009,7 +1095,15 @@ export class Stage implements Tickable {
   }
 
   render() {
-    this.world.setAttribute('transform', `translate(${(-Math.round(this.cam.x)).toFixed(0)} 0)`);
+    const { x, y, k } = this.cam;
+    if (k === 1) {
+      this.world.setAttribute('transform', `translate(${(-Math.round(x)).toFixed(0)} 0)`);
+      this.world.removeAttribute('style');
+    } else {
+      this.world.setAttribute('transform', `scale(${k.toFixed(4)}) translate(${(-x).toFixed(2)} ${(-y).toFixed(2)})`);
+      this.world.style.setProperty('--sk-zoom', k.toFixed(4));
+      this.world.style.strokeWidth = 'calc(var(--sk-stroke, 2.5px) / var(--sk-zoom))';
+    }
     for (const a of this.actors.values()) a.render();
     for (const p of this.props.values()) p.render();
     for (const [id, b] of this.bubbles) {
