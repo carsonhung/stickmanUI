@@ -5,6 +5,9 @@
 A story is one TypeScript file in `stories/` that exports a `Story` (see
 [stories/sango/01-peach-garden-oath.ts](stories/sango/01-peach-garden-oath.ts)).
 
+To plan one first, draw it in `demo/storyboard.html`, go through **Check**, and take **Story code** as
+the starting file. Its words are in one language; add the other two.
+
 ### 三國演義 books
 
 The series lives in `stories/sango`: `cast.ts` holds every character's name, courtesy name, note
