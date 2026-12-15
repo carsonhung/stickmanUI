@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Shots: `stage.zoom(zoom, { x, z, ms })`, and `{ zoom: 3, x: 400 }` in a story, move the camera in on
+  a spot, or cut to it with `ms: 0`. Lines keep their one weight, speech bubbles their size, and
+  someone out of the picture is heard from its edge; a figure's neck is drawn. `stage.view` is what the camera sees, and
+  `viewAt()` works out a shot without a stage. `zoom(1)` goes back to the whole stage.
 - `bookReader(el, series, options)`: a whole series of animated books in one element, with a shelf,
   the cast, covers, page turning, autoplay, voice, music, an all-pages view, `#book-<n>` links and
   English, 繁中 and 简中 wording (`labels` adds or replaces words). It writes its own markup with the
