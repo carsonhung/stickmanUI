@@ -1,6 +1,7 @@
-import { type Story, musicBox, speechVoice, BEARDS, CHARMS, CLIPS, GEAR, HATS, MOODS, MOUNTS, PROPS, propPath, ROBES, type Mood, figureSVG, injectBoil, mountFigure, pick, renderComic, Stage, StoryPlayer, type ClipName, type Costume, type Face, type Facing, type PropKind } from 'stickmanui-rig';
+import { type Story, musicBox, speechVoice, CLIPS, MOODS, type Mood, figureSVG, injectBoil, mountFigure, pick, renderComic, Stage, StoryPlayer, type ClipName, type Costume, type Face, type Facing, type PropKind } from 'stickmanui-rig';
 import { TEXT, type Locale } from './i18n';
 import { addKitLabels } from './kit-labels';
+import { BIG, FACES, fitPropTiles, partLabel, partPrefix, PARTS, PROP_KINDS, propTiles, SKY, type Part } from './kit-parts';
 import { mountPoseEditor } from './pose-editor';
 import { THE_GAP } from './story-data';
 import { PEACH_GARDEN_OATH } from '../../stories/sango/01-peach-garden-oath';
@@ -178,9 +179,8 @@ clipsHost.addEventListener('click', (e) => {
   void fig.play(currentClip);
 });
 
-const faces: Face[] = ['calm', 'happy', 'sad', 'surprised', 'angry', 'sleepy', 'none'];
 const facesHost = $('[data-faces]');
-facesHost.innerHTML = faces
+facesHost.innerHTML = FACES
   .map((f) => `<button type="button" class="sk-chip" aria-pressed="${f === 'happy'}" data-face="${f}" data-i18n="face_${f}">${t(`face_${f}`)}</button>`)
   .join('');
 facesHost.addEventListener('click', (e) => {
@@ -210,10 +210,6 @@ costumesHost.innerHTML = ['plain', ...Object.keys(people)]
   .map((k) => `<button type="button" class="sk-chip" aria-pressed="${k === 'plain'}" data-costume="${k}">${castName(k)}</button>`)
   .join('');
 
-const PARTS = { hat: HATS, beard: BEARDS, robe: ROBES, charm: CHARMS, gear: GEAR, gearB: GEAR, mount: MOUNTS } as const;
-type Part = keyof typeof PARTS;
-const partLabel: Record<Part, string> = { hat: 'hat', beard: 'beard', robe: 'robe', charm: 'charm', gear: 'gearF', gearB: 'gearB', mount: 'mount' };
-const partPrefix = (p: Part) => (p === 'gearB' ? 'gear' : p);
 const partsHost = $('[data-costume-parts]');
 partsHost.innerHTML = (Object.keys(PARTS) as Part[])
   .map((p) => `<label class="flex flex-col gap-1"><span class="sk-hint" data-i18n="${partLabel[p]}">${t(partLabel[p])}</span>
@@ -262,31 +258,20 @@ $('[data-redraw]').addEventListener('click', async () => {
 });
 
 // Every prop, drawn small in a gallery; a tile toggles that prop on the playground stage.
-const propKinds = Object.keys(PROPS) as PropKind[];
-const SKY = new Set(['cloud', 'sun', 'moon', 'star', 'bird', 'geese', 'butterfly', 'heart', 'question', 'exclaim', 'zzz', 'lantern']);
-const BIG = new Set(['house', 'cottage', 'gate', 'moongate', 'pavilion', 'ship', 'mountain', 'tent', 'bridge', 'screen', 'bed', 'plum', 'peach', 'tree', 'bamboo', 'well', 'cart', 'table']);
 const propSpots: Record<string, { x: number; z?: number; scale?: number }> = {
   tree: { x: 70 }, peach: { x: 400 }, altar: { x: 400 }, jar: { x: 330 }, house: { x: 400, scale: 0.9 }, door: { x: 370 }, box: { x: 330 }, ball: { x: 300 },
   chair: { x: 150 }, sign: { x: 420 }, cloud: { x: 120, z: 240 }, sun: { x: 410, z: 250, scale: 0.7 }, moon: { x: 410, z: 250, scale: 0.7 },
 };
 // Props without a set place are spread over the right of the stage, so several do not stack.
 const spotFor = (k: PropKind) => {
-  const x = 300 + ((propKinds.indexOf(k) * 47) % 150);
+  const x = 300 + ((PROP_KINDS.indexOf(k) * 47) % 150);
   return propSpots[k] ?? (SKY.has(k) ? { x, z: 220 } : BIG.has(k) ? { x, scale: 0.7 } : { x });
 };
 const propsHost = $('[data-props]');
-propsHost.innerHTML = propKinds
-  .map((k) => `<button type="button" class="prop-tile" aria-pressed="false" data-prop="${k}"><svg aria-hidden="true"><path d="${propPath(k, { text: '' })}"/></svg><span data-i18n="prop_${k}">${t(`prop_${k}`)}</span></button>`)
-  .join('');
-$('[data-prop-count]').textContent = `· ${propKinds.length}`;
+propsHost.innerHTML = propTiles(t);
+$('[data-prop-count]').textContent = `· ${PROP_KINDS.length}`;
 // Fit each drawing to its tile once it is on the page and can be measured.
-requestAnimationFrame(() =>
-  $$<SVGSVGElement>('.prop-tile svg', propsHost).forEach((svg) => {
-    const b = (svg.firstElementChild as SVGPathElement).getBBox();
-    const pad = Math.max(b.width, b.height) * 0.08 + 2;
-    svg.setAttribute('viewBox', `${b.x - pad} ${b.y - pad} ${b.width + pad * 2} ${b.height + pad * 2}`);
-  }),
-);
+requestAnimationFrame(() => fitPropTiles(propsHost));
 propsHost.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('[data-prop]');
   if (!b) return;

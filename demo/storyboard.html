@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Storyboard · stickmanUI</title>
+    <meta name="description" content="Plan a story as still panels, check it, then animate it, drawn in lines with stickmanUI. English, 繁中 and 简中." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/storyboard.css" />
+  </head>
+  <body class="sk-paper min-h-screen">
+    <main class="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6" data-app>
+      <header class="sb-chrome flex flex-wrap items-center justify-between gap-4">
+        <a class="sk-btn sk-btn-ghost sk-btn-sm" href="./" data-t="kit">← stickmanUI</a>
+        <div class="sk-tabs" role="tablist" aria-label="Language" data-lang-tabs>
+          <button class="sk-tab" role="tab" aria-selected="true" data-lang="en" lang="en">English</button>
+          <button class="sk-tab" role="tab" aria-selected="false" data-lang="zh-Hant" lang="zh-Hant">繁中</button>
+          <button class="sk-tab" role="tab" aria-selected="false" data-lang="zh-Hans" lang="zh-Hans">简中</button>
+        </div>
+      </header>
+
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <h1 class="m-0 min-w-0 grow basis-64"><input class="sk-input sb-title" data-title maxlength="120" data-t-label="title" data-t-ph="untitled" /></h1>
+        <div class="sb-chrome flex flex-wrap gap-2">
+          <button type="button" class="sk-btn sk-btn-sm" data-do="undo" data-t="undo">Undo</button>
+          <button type="button" class="sk-btn sk-btn-sm" data-do="redo" data-t="redo">Redo</button>
+          <button type="button" class="sk-btn sk-btn-sm" data-do="new" data-t="new">New</button>
+          <button type="button" class="sk-btn sk-btn-sm" data-do="open" data-t="open">Open</button>
+          <button type="button" class="sk-btn sk-btn-sm" data-do="save" data-t="save">Save file</button>
+          <input type="file" accept=".json,application/json" hidden data-file />
+        </div>
+      </div>
+
+      <div class="sb-chrome flex flex-wrap items-center justify-between gap-3">
+        <div class="sk-segmented" role="group" data-t-label="steps" data-views>
+          <button type="button" aria-pressed="true" data-view="plan" data-t="v_plan">1 Plan</button>
+          <button type="button" aria-pressed="false" data-view="check" data-t="v_check">2 Check</button>
+          <button type="button" aria-pressed="false" data-view="animate" data-t="v_animate">3 Animate</button>
+        </div>
+        <button type="button" class="sk-btn sk-btn-ghost sk-btn-sm" data-do="guide" data-t="guide">What is a storyboard?</button>
+      </div>
+      <p class="sk-field-error m-0" role="alert" data-message hidden></p>
+
+      <section data-pane="plan" class="flex flex-col gap-5">
+        <div class="sb-strip" data-strip role="group" data-t-label="panels"></div>
+        <div class="sb-plan">
+          <div class="flex min-w-0 flex-col gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" class="sk-btn sk-btn-sm" data-do="addPerson" data-t="addPerson">+ Person</button>
+              <button type="button" class="sk-btn sk-btn-sm" data-do="addThing" data-t="addThing">+ Thing</button>
+              <span class="grow"></span>
+              <div class="sk-segmented" role="group" data-t-label="shot" data-shots>
+                <button type="button" data-shot="wide" data-t="shot_wide">Wide</button>
+                <button type="button" data-shot="medium" data-t="shot_medium">Medium</button>
+                <button type="button" data-shot="close" data-t="shot_close">Close-up</button>
+              </div>
+              <select class="sk-select sb-on" data-on data-t-label="cameraOn"></select>
+            </div>
+            <div data-stage tabindex="0" data-t-label="picture"></div>
+            <div class="flex flex-wrap items-center gap-2" data-here role="group" data-t-label="here"></div>
+            <p class="sk-hint m-0" data-t="stageHint"></p>
+            <label class="sk-field"><span class="sk-field-label" data-t="caption">What happens</span>
+              <textarea class="sk-textarea sb-short" rows="2" data-caption data-t-ph="captionPh"></textarea></label>
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-3"><h2 class="sk-heading m-0" data-t="lines">What is said</h2>
+                <button type="button" class="sk-btn sk-btn-sm" data-do="addLine" data-t="addLine">+ Line</button></div>
+              <div class="flex flex-col gap-3" data-lines></div>
+            </div>
+          </div>
+          <aside class="flex min-w-0 flex-col gap-6">
+            <div class="sk-panel flex flex-col gap-4" data-inspector></div>
+            <div class="sk-panel flex flex-col gap-4" data-panel-card></div>
+          </aside>
+        </div>
+      </section>
+
+      <section data-pane="check" class="flex flex-col gap-5" hidden>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="sk-heading m-0" data-summary></p>
+          <div class="sb-chrome flex flex-wrap gap-2">
+            <button type="button" class="sk-btn sk-btn-sm" data-do="print" data-t="print">Print or PDF</button>
+            <button type="button" class="sk-btn sk-btn-sm" data-do="code" data-t="code">Story code</button>
+          </div>
+        </div>
+        <ol class="sb-sheet" data-sheet></ol>
+      </section>
+
+      <section data-pane="animate" class="flex flex-col gap-3" hidden>
+        <div class="sk-book sk-page">
+          <div data-play-stage></div>
+          <p class="sk-page-text" data-play-text></p>
+          <div class="sk-stage-bar">
+            <div class="flex gap-2">
+              <button class="sk-btn sk-btn-sm" type="button" data-do="prev" data-t="back">Back</button>
+              <button class="sk-btn sk-btn-ghost sk-btn-sm" type="button" data-do="restart" data-t="restart">From the start</button>
+            </div>
+            <span class="sk-stage-count" data-count></span>
+            <button class="sk-btn sk-btn-primary sk-btn-sm" type="button" data-do="next" data-t="next">Next</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+          <label class="sk-field-row"><input type="checkbox" class="sk-switch" data-autoplay checked /><span data-t="autoplay">Autoplay</span></label>
+          <label class="sk-field-row"><input type="checkbox" class="sk-switch" data-aloud /><span data-t="aloud">Read aloud</span></label>
+          <label class="sk-field-row"><input type="checkbox" class="sk-switch" data-music /><span data-t="music">Music</span></label>
+          <button type="button" class="sk-btn sk-btn-ghost sk-btn-sm" data-do="fix" data-t="fix">Change this panel</button>
+        </div>
+      </section>
+    </main>
+
+    <dialog class="sk-dialog sb-dialog" data-dialog aria-labelledby="sb-dialog-title">
+      <h2 class="sk-dialog-title" id="sb-dialog-title" data-dialog-title></h2>
+      <div class="sb-dialog-body" data-dialog-body></div>
+      <form method="dialog" class="sk-dialog-actions"><button class="sk-btn sk-btn-sm" data-t="close">Close</button></form>
+    </dialog>
+    <div class="sb-scratch" data-scratch aria-hidden="true"></div>
+    <script type="module" src="/src/storyboard.ts"></script>
+  </body>
+</html>

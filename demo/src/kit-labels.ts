@@ -5,6 +5,8 @@
 type Three = [en: string, hant: string, hans: string];
 
 export const KIT_LABELS: Record<string, Three> = {
+  // The link to the storyboard page.
+  storyboardLink: ['Make a storyboard →', '整分鏡 →', '制作分镜 →'],
   // Playground headings and buttons.
   costumeParts: ['Or dress piece by piece', '或者逐件着', '或者逐件穿'],
   hat: ['Hat or hair', '帽 / 髮型', '帽子 / 发型'],

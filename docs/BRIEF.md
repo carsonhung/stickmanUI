@@ -82,6 +82,18 @@ list of beats; each beat runs its actions together (enter, move, play a clip, sa
 pan) and then waits for the reader. Back steps replay instantly to the previous beat, so a story
 can be scrubbed like a comic. Comic panels (`.sk-comic`) lay out still frames of the same stage.
 
+**Shots.** The camera has three distances: wide shows where we are, medium what people do, close-up
+what someone feels. The pen keeps its one weight at every distance, and words keep their size.
+
+## Storyboards
+
+A storyboard settles a story before anything moves. Each panel is a whole still: who is where, what
+they do, how close the camera is, what is said. One panel holds one change. Animating fills in
+between panels, so a panel is always the frame its movement ends on, and the moving story can never
+differ from the plan. Checks run on the stills, where a mistake costs one drawing: a speaker out of
+the shot, two people swapping sides, someone vanishing, a walk lost in a close-up, too many words
+(`demo/storyboard.html`).
+
 ## Animated books
 
 A book is a story read a page at a time: one beat per page, the picture animating above and the
