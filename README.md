@@ -40,7 +40,7 @@ module.exports = { presets: [require('stickmanui-css/dist/tailwind-preset.cjs')]
 ```
 
 Tailwind v2 needs two changes. Name the files to scan `purge`, not `content`, or the build keeps
-every utility (about 4 MB). And add `postcss-import` before `tailwindcss` in `postcss.config.js`: v2's
+every utility (about 4 MB), or none of them with `mode: 'jit'`. And add `postcss-import` before `tailwindcss` in `postcss.config.js`: v2's
 command line does not inline the kit's `@import` by itself, so the kit's styles would be missing.
 
 ```js
