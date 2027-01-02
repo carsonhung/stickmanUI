@@ -1,7 +1,8 @@
 # stickmanui-css changelog
 
-## Unreleased
+## 0.3.0
 
+- First version on npm.
 - Layout for `bookReader()` in stickmanui-rig: `sk-reader`, `sk-reader-view`, `sk-reader-shelf`,
   `sk-reader-section`, `sk-reader-hero`, `sk-reader-bar`, `sk-reader-switches`, `sk-reader-row`,
   `sk-reader-narrow`, `sk-cover-blurb`, `sk-person-text` and `sk-portrait.is-accent`, so the reader

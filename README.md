@@ -1,9 +1,9 @@
-# stickmanUI (working name)
+# stickmanUI
 
 Line-only UI, animation and storytelling for Tailwind CSS v4, with a plain CSS build for v3 and
 lower. Everything on screen, the people, the
 world and the interface, is drawn with one pen: no fills, no shadows, hatching where a shape needs
-weight. A sister to [gamifiedUI](../gamifiedUI) and [inkpaperUI](../inkpaperUI): same component
+weight. A sister to [gamifiedUI](https://github.com/carsonhung/gamifiedUI) and [inkpaperUI](https://github.com/carsonhung/inkpaperUI): same component
 names with an `sk-` prefix, so a game can switch kits by swapping one import.
 
 The design brief is [docs/BRIEF.md](docs/BRIEF.md).
@@ -18,6 +18,10 @@ The design brief is [docs/BRIEF.md](docs/BRIEF.md).
 | `demo` | Five pages on port 5396. `storyboard.html` is a storyboard maker: plan a story as still panels (people, things, wide, medium and close-up shots, words), check them for mistakes that are slow to fix once they move, then animate the same panels. It saves to the browser or a file, prints, and gives the story as code. `zheng.html` is 聽陳蕾士的琴箏, with zheng notes made in the browser. `sango.html` is the 三國演義 bookshelf: covers, pages that animate as you turn them, and the cast. `hongloumeng.html` is the 紅樓夢 bookshelf, read the same way: both run on the kit's reader, `bookReader()` in `stickmanui-rig`, so a new series is its story files and a short page. In 繁中 the books are read by recorded Cantonese voices, made once with `demo/scripts/voice-book.mjs`; a speaker's mouth moves, the sentence being read is underlined, and a tap on a character says the line again. `index.html` shows the stories "The Gap" and 桃園結義, the rig playground (every prop in a gallery, every costume piece, people from both book series, the ten music moods and a poem on the picture), a pose editor that exports clips, and every component, in English, 繁中 (Cantonese) and 简中. |
 
 ## Use
+
+```bash
+npm i stickmanui-css stickmanui-rig
+```
 
 ```css
 @import "tailwindcss";
@@ -52,7 +56,7 @@ Without Tailwind, link `dist/stickmanui.css` and use the `sk-` classes. The pres
 CSS variables, so an opacity modifier such as `bg-sk-ink/50` only works on v4.
 
 ```ts
-import { Stage, StoryPlayer, figureSVG } from 'stickmanui-rig';
+import { Stage, StoryPlayer, type Story } from 'stickmanui-rig';
 
 const stage = new Stage(document.querySelector('#stage')!, { width: 800, height: 340 });
 const dot = stage.addActor({ id: 'dot', x: 160, tone: 'accent', face: 'happy' });
@@ -63,7 +67,7 @@ stage.say('dot', 'Hello!');
 A story is data: beats of steps, where an array step runs its actions together.
 
 ```ts
-const story = {
+const story: Story = {
   title: 'Hello',
   beats: [
     { caption: 'A blank page.', steps: [{ enter: 'dot', x: 170 }, { play: 'dot', clip: 'wave' }, { say: 'dot', text: 'Hi!' }] },
