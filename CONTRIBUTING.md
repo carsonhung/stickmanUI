@@ -74,6 +74,6 @@ same pull request, with a changelog entry. Make clips in the demo's pose editor 
 - `packages/<pkg>/CHANGELOG.md` has a `## X.Y.Z` heading per release, newest first, with bullets
   written for users: the class, token or export and what it now does.
 - Bump with `npm version X.Y.Z --no-git-tag-version --workspace=<pkg>` so the lockfile stays in
-  sync. The changelog and the version change go in one commit, `release: <pkg> X.Y.Z`, tagged
-  `<pkg>@X.Y.Z` and pushed with `git push --follow-tags`.
+  sync. The changelog and the version change go in one commit, `release: <pkg> X.Y.Z`.
 - `npm test` and `npm run build` pass before a release.
+- The Publish workflow puts new versions on npm and tags them `<pkg>@X.Y.Z`: see [docs/RELEASING.md](docs/RELEASING.md).

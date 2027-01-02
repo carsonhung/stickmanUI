@@ -1,7 +1,8 @@
 # stickmanui-rig changelog
 
-## Unreleased
+## 0.7.0
 
+- First version on npm.
 - Shots: `stage.zoom(zoom, { x, z, ms })`, and `{ zoom: 3, x: 400 }` in a story, move the camera in on
   a spot, or cut to it with `ms: 0`. Lines keep their one weight, speech bubbles their size, and
   someone out of the picture is heard from its edge; a figure's neck is drawn. `stage.view` is what the camera sees, and
